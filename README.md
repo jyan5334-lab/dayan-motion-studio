@@ -1,24 +1,33 @@
-# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能
+# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能（v1.17.15）
 
-把一条口播原片交给 AI 助手，说一句"帮我剪辑好"，它会把口误剪掉，配字幕、音效、转场和 MG 动画，交出 60 帧成片和一份能继续改的工程（剪映 / Premiere / 达芬奇）。
+把一条口播原片（或纯音频/纯录屏）交给 AI 助手，说一句"帮我剪辑好"，它会先按 5 步确认规格，再自动完成转写、去口误气口、中英双语字幕、语义编排 MG 动画、录屏放大聚焦、转场音效与 60 帧渲染，同步输出可继续精修的剪辑工程（剪映 / Premiere / 达芬奇）与语义驱动横竖版封面。
 
-这是一个 **Agent Skill**：放进 Claude、Codex、WorkBuddy、豆包这四个 AI 助手里使用。动画是代码实时生成的（HTML 时间轴引擎逐帧渲染），不是视频模型生成的。
+这是一个 **Agent Skill**：支持 **Antigravity、Claude Code、Codex、WorkBuddy、豆包** 等主流 AI 助手。全部动画由 HTML 时间轴引擎逐帧实时渲染（纯时间函数、可拖动预览），不依赖视频生成模型。
 
 ![12 类动效](assets/effects-overview.jpg)
 
-## 它能做什么
+---
 
-- **画面跟着口播的字走**：字级时间码 + `cue` 对齐。说到数字，数字跳出来；讲以前和现在，画面做前后对比；讲步骤，就一步一步演示；讲一个工具，人物让到一侧，另一侧出演示区。
-- **人物是一个连续对象**：全屏、侧边人物卡、圆窗、小方窗、软件窗口、侧推讲解之间平滑迁移，按人脸自动裁切。横屏 16:9、4:3 和竖屏 9:16 都能出。
-- **40 个组件 + 76 个动效 + 328 张原卡，还能装行业 Motion 模板包**：大字、印章、划掉改写、数字滚动、对比、流程、清单、对话框、提示词输入、文档标注、软件窗口、任务进度、叠卡讲解……全部是时间的纯函数，可以任意拖动预览。
-- **动效不够就现做**：剪辑时没有贴切的动效，助手会按标准现做一个新的，三种画幅检查通过后存进 `effects/` 动效库，下次直接复用。目前已沉淀 76 个，按 12 类组织（开场·标识 / 数据·报表 / 对比·论证 / 流程·关系 / 引用·社媒 / 人物·字幕 / 收尾·CTA / 转场 / 界面演示 / 背景 / 浮窗·画中画 / 质感·调色层，每类至少 5 个，清单见 `references/components.md`）。早期的 16 个：前后对比滑块、剪辑工程时间线、三连按钮、开源仓库卡、评论区挑选、电影感地平线片头、播放键小精灵（原创角色，会跑、跳、翻跟斗、点按钮、放技能）、口播原片、字卡听写 / 口误剪除、分镜翻牌、音效台、导演检查扫描、三画幅落地、交付文件发牌、流水线传送带、全景收束。
-- **行业 Motion 模板包**：主技能负责调用、填参、语义编排、人物站位和内容区；行业包只提供这个行业的模板和专用动效。`pack install <仓库地址>` 安装，edit.json 写 `"packs": ["包名"]` 就会按语义优先匹配包里的模板；不装包时照常剪辑。规范见 `references/motion-templates.md`，参照包 `examples/packs/demo/`。
-- **转场**：推移、甩镜、白闪、斜擦、中线拉开、圆角框放大、百叶窗、文字镂空、元素承接（morph）、翻书……
-- **声音**：动作自带接触点音效（CC0 真实采样），可选按分镜能量曲线原创配乐，侧链闪避混音到 −15 LUFS。默认只有人声 + 音效。
-- **两道检查**：`direct` 导演检查（大字照抄字幕、一段讲两件事、画面静止、口播里的数字画面上没有、元素出现错位、字幕读不过来），`sweep` 渲染前逐帧试跑查报错。
-- **交付**：成片、无字幕画面、SRT / ASS 字幕、人声 / 音效 / 配乐分轨、Premiere / 达芬奇 XML（带每段标记点）、剪映导入说明、HTML 动画工程，可选透明动效层（ProRes 4444 / VP9）。
-- **品牌是你自己的**：每次做新作品都会问文字墙品牌（主行 + 副行），可以一键「沿用上次」；技能里不写死任何人的品牌。
-- **封面可以不用模板**：选「按口播自定义」，AI 按这期的内容自己设计配色、元素和版式；封面上的字和元素都环绕人物排。
+## 核心能力（v1.17.15 最新特性）
+
+- **全画幅通用 & 有无真人精准分流**：**横屏 16:9 / 4:3、竖屏 3:4 / 9:16** 四画幅同一套高标准；支持**有真人出镜**与**无真人纯口播/纯录屏（`--no-presenter`）**自动分流，兼顾零遮挡与高信息密度。
+- **画面跟着口播的字走**：字级时间码 + `cue` 对齐。说到数字就跳数字；讲对比就做滑块/分屏；讲步骤就逐格点亮；讲到现实可模拟操作（如「评论区打某某」「发消息」）自动触发**真实模拟手机/软件交互界面**（如 `fx-phone-comment-send` 手机评论区逐字输入并点击发送、`fx-ai-chat-app`）。
+- **人物连续迁移 + 精准抠像 + 额头后方滚动大字**：全屏、侧推、侧卡、圆窗、小方窗、角落抠像（`cutout`）之间平滑过渡，按人脸自动裁切；重点段可短暂退场把全画布交给演示；支持人物前景抠像 + **额头后方纯白大字滚动穿过**（`fx-depth-word`，不压脖子、不挡脸）。
+- **真·录屏放大居中 & 精准避边圈选**：`window.zoom` 自动将目标控件平移至视口正中并夹紧不露黑边（原片自带缩放时以 `selfZoom: true` 锁定防二次叠加）；`highlight` 圈选支持 `out`/`dur` 自动退场防双框叠压，靠顶/靠右标签自动下翻/右对齐防裁切。
+- **40 个引擎组件 + 81 个动效库 + 57 个官方高清 SVG Logo + 328 张原卡**：覆盖 12 大分类（含最新入库的 `fx-quota-drain` 夜间偷跑额度警报、`fx-context-compact` 上下文滚雪球压缩、`fx-cheat-sheet` 口诀截屏收藏卡、`fx-phone-comment-send` 手机评论区打字留言），并支持安装/扩展行业 Motion 模板包。
+- **动效不够就现做并沉淀**：找不到语义贴切的动效时按可编辑十条规范现做新动效，通过 **16:9 / 4:3 / 3:4 / 9:16 四画幅渲染 + `editcheck` 零错**并经确认后自动入库复用。
+- **零配额语义驱动封面系统（默认推荐 + 3 套模板）**：除内置 A/B/C 三套模板外，默认推荐按口播/文章语义 + 本地人物资产自动设计「参考图极客精简风 / 四卡 Bento 矩阵」横竖版封面（纯本地 HTML/CSS 渲染、0 AI 生图配额、零美颜零改脸、自动排版与对比度体检）。
+
+![四卡矩阵封面标准样张](assets/cover/custom/四卡矩阵_标准样张.jpg)
+
+- **三道代码级硬质检闭环（杜绝有规不执行）**：
+  - `lint`：硬拦层间重叠、压人物窗、压字幕禁区、脖子区静态背后字、`fx-settings-toggle` 右沿外溢、多圈选框重叠不退场与 16:9 演示框比例失真；
+  - `direct`：13 项导演语义检查（含**录屏未放大聚焦**、**语义模拟不到位**、照抄字幕、一段两件事、画面静止、口播有画面没有、出现错位、样式单一、画面单调、版面太空、动效断档、同句重复）；
+  - `sweep`：全片按 1/30 秒逐帧真 DOM 试跑，硬拦真实像素碰撞、文字冲出画布/圆角底框容器、短标题孤字折行与控制台报错。
+- **声音与交付**：默认人声 + CC0 动作音效（−15 LUFS，无背景音乐；需要时可选原创配乐）；一次交付 60fps 成片、无字幕净版、**中英双语 SRT/ASS 字幕**、人声/音效分轨、Premiere/达芬奇 XML、段落标记 CSV、HTML 动画工程 zip、剪映导入说明与横竖版封面。
+- **品牌完全属于你**：每次新作品通过 5 步 `kickoff` 确认画幅/字幕/品牌文字墙（支持「沿用上次」或自定义主副行），技能内不写死任何个人品牌。
+
+---
 
 ## 安装
 
@@ -32,65 +41,74 @@ npm install
 python scripts/dms.py doctor      # 检查环境，缺什么会告诉你
 ```
 
-Windows 可以用 `winget install Gyan.FFmpeg` 和 `winget install OpenJS.NodeJS.LTS` 装 FFmpeg 和 Node。语音识别模型（约 230MB）第一次使用时自动下载。详细说明见 [references/platforms.md](references/platforms.md)。
+Windows 可用 `winget install Gyan.FFmpeg` 和 `winget install OpenJS.NodeJS.LTS` 安装 FFmpeg 与 Node。语音识别模型（约 230MB）首次使用时自动下载，详见 [references/platforms.md](references/platforms.md)。
 
-把整个文件夹放进你的助手的技能目录：
+将整个目录放入对应 AI 助手的技能目录：
 
-| 助手 | 放在哪里 |
+| 助手 | 放置路径 / 调用方式 |
 |---|---|
+| Antigravity | 放入工作区技能目录，或在对话中指定读取 `<路径>/SKILL.md` |
 | Claude Code | `~/.claude/skills/dayan-motion-studio/` |
 | Codex | `~/.codex/skills/dayan-motion-studio/`（Windows：`C:\Users\<你>\.codex\skills\`） |
-| WorkBuddy | WorkBuddy 的技能目录，或在对话里说"读取 <路径>/SKILL.md" |
-| 豆包 | 在对话里说"读取 <路径>/SKILL.md"（「工作任务」模式，允许它操作电脑） |
+| WorkBuddy | WorkBuddy 技能目录，或在对话中说「读取 `<路径>/SKILL.md`」 |
+| 豆包 | 对话中说「读取 `<路径>/SKILL.md`」（开启「工作任务」模式） |
 
-联网取材：Claude 和 Codex 要装 Chrome 扩展，WorkBuddy 和豆包用技能自带的取材命令，详见 `references/sourcing.md`。
+联网取材：Claude 与 Codex 使用 Chrome 扩展，WorkBuddy 与豆包使用技能内置 `grab` 命令，详见 [references/sourcing.md](references/sourcing.md)。
+
+---
 
 ## 怎么用
 
-在助手里说：
+直接对助手说：
 
-> 用 dayan-motion-studio 剪辑这条口播：D:\视频\口播.mp4，口播稿在 D:\视频\稿子.txt
+> 用 dayan-motion-studio 剪辑这条口播：`D:\视频\口播.mp4`，素材在 `D:\视频\素材\`
 
-第一次做新作品时，助手会先问四个问题：画幅（横屏 16:9 / 4:3 / 竖屏 9:16）、分辨率、帧率、文字墙品牌。之后按下面的流程自动完成，最后把成片和工程交给你：
+开启新作品时，助手会按 5 步确认视频规格（画幅/分辨率/帧率/双语字幕/有无真人）、文字墙品牌、封面方式与人物资产，然后自动走完以下流水线：
 
 ```
-转写 asr → 剪口误 cut → 字幕对齐 subs → 分镜草稿 scaffold → 编排 edit.json
-→ 检查 lint / build / direct / stills / sweep → 声音 audio → 渲染 render → 导出 export
+转写 asr → 剪口误 cut → 双语字幕 subs → 分镜草稿 scaffold → 编排 edit.json
+→ 三道硬检 lint / build / direct / stills / sweep → 混音 audio → 60fps 渲染 render → 交付包 export
 ```
 
-也可以手动跑命令：
+也可以手动运行各子命令：
 
 ```bash
 python scripts/dms.py asr 原片.mp4 work
 python scripts/dms.py cut 原片.mp4 cut.json work
 python scripts/dms.py subs work lines.txt
-python scripts/dms.py scaffold work edit.json --canvas 1920x1080 --fps 60
+python scripts/dms.py scaffold work edit.json --canvas 1440x1080 --fps 60
+python scripts/dms.py lint edit.json
 python scripts/dms.py build edit.json proj
 python scripts/dms.py direct proj
 python scripts/dms.py sweep proj
 python scripts/dms.py audio proj
-python scripts/dms.py render proj 成片.mp4 --workers 2
+python scripts/dms.py render proj 成片.mp4 --workers 4
 python scripts/dms.py export proj
 ```
 
-只想单独做一段片头、章节页或对比页：`python scripts/dms.py template list`，再 `template render`。
+单独渲染封面：`python scripts/dms.py cover proj`；检索动效库：`python scripts/dms.py catalog 关键词`；单独渲染行业包模板：`python scripts/dms.py template list` / `template render`。
 
-## 目录
+---
+
+## 目录结构
 
 ```
-SKILL.md          技能说明（助手读这个）
-references/       剪辑语法 playbook、组件、字段、质量标准、声音、安装说明
-engine/           HTML 时间轴引擎（组件、转场、人物窗、字幕）
-effects/          动效库：剪辑时现做并沉淀的新动效
-scripts/          dms.py 命令入口、渲染器、声音、导出
-assets/           CC0 音效、人脸模型、大琰DAYAN 动效库原卡
-examples/         样片的 edit.json / cut.json / lines.txt
+SKILL.md          技能主规则（含全画幅通用总纲、有无真人分流与六条执行硬边界）
+CHANGELOG.md      完整版本演进记录（最新 v1.17.15）
+references/       编排手册、剪辑语法 playbook、封面规范、组件/字段/质量/音效/取材文档
+engine/           HTML 时间轴引擎（组件、转场、人物窗、抠像、字幕、57 个官方 SVG Logo）
+effects/          81 个可复用语义动效库 + index.json 自动索引
+scripts/          dms.py 命令入口、逐帧渲染器、混音、抠像、封面、导出、质检脚本
+assets/           CC0 音效包、封面骨架与标准样张、文字墙示例
+examples/         完整样片工程（edit.json / cut.json / lines.txt）与行业包示例
 ```
+
+---
 
 ## 许可
 
-代码、模板、文档和动效库按 [MIT](LICENSE) 发布，可以自由使用、修改、商用，保留署名即可。随附的音效（CC0）、人脸模型（MIT）、字体（OFL）保留各自原许可，见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+代码、模板、文档和动效库按 [MIT](LICENSE) 发布，可自由使用、修改与商用（保留署名）。随附音效（CC0）、人脸模型（MIT）、字体（OFL）保留各自原许可，见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
-更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 作者：大琰DAYAN
