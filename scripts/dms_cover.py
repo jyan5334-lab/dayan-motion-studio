@@ -274,7 +274,9 @@ def extract_shot(P, master, s, i, out_dir, TL):
 
 # ------------------------------------------------------------------ 主流程
 def make_covers(P, brand, out=None, person='auto', frames=None):
-    P = Path(P).resolve(); E = jload(P / 'edit.json'); TL = jload(P / 'timeline.json')
+    P = Path(P).resolve(); E = jload(P / 'edit.json')
+    # 只做封面（没有视频工程）时允许没有 timeline.json：最小 edit.json + 本地人物图即可出图（cover.md「零配额边界」）
+    TL = jload(P / 'timeline.json') if (P / 'timeline.json').exists() else {'duration': E.get('duration') or 0}
     pj = jload(P / 'project.json') if (P / 'project.json').exists() else {}
     master = Path(pj['master']) if pj.get('master') else None
     cfg = dict(E.get('cover') or {})
@@ -361,7 +363,7 @@ def make_covers(P, brand, out=None, person='auto', frames=None):
     r = subprocess.run([NODE, str(HERE / 'cover.mjs'), str(wk), str(out)], cwd=str(ROOT), capture_output=True, text=True)
     if r.returncode: raise RuntimeError('封面截图失败：' + (r.stderr or r.stdout)[-800:])
     for l in (r.stdout or '').splitlines():
-        if l.startswith('[对比度]') or l.startswith('[排版]'): log(l)
+        if l.startswith('[对比度]') or l.startswith('[排版]') or l.startswith('[版面]'): log(l)
     files = [out / f"{j['name']}_{tag}.png" for j in jobs for _, _, tag in SIZES]
     sheet(files, out / '封面_总览.jpg')
     log(f'封面 {len(files)} 张 → {out}')

@@ -1,0 +1,77 @@
+{
+ "id": "fx-phone-comment-send",
+ "name": "手机评论区打字留言",
+ "use": "讲评论区打某关键词、评论区留言免费领资料/工具箱时，出现真实模拟手机评论区界面，逐字输入关键词、点击高亮发送、留言置顶并弹出进群领取提示",
+ "triggers": [
+  "评论区",
+  "打",
+  "留言",
+  "免费领",
+  "粉丝群",
+  "扣",
+  "回复"
+ ],
+ "cat": "05 引用 · 社媒",
+ "ref": "B 真实手机端互动模拟",
+ "created": "2026-11-29",
+ "version": "1.0.0",
+ "props": "title 帖子标题；count 初始评论数；keyword 逐字输入的关键词；placeholder 输入框提示；sendText 发送按钮字；myName 本人昵称；toast 底部成功提示；comments:[{name,t,likes}]；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
+ "example": {
+  "dur": 5.0,
+  "props": {
+   "title": "评论区打「调教」领工具箱",
+   "count": 128,
+   "keyword": "调教",
+   "placeholder": "善语结善缘，输入关键词…",
+   "sendText": "发送",
+   "myName": "我",
+   "toast": "已收到「调教」· 进群免费领工具箱",
+   "comments": [
+    {
+     "name": "阿杰",
+     "t": "调教！太实用了",
+     "likes": 86
+    },
+    {
+     "name": "林夕",
+     "t": "已三连，调教求工具箱",
+     "likes": 64
+    },
+    {
+     "name": "小周",
+     "t": "调教，马上去改设置",
+     "likes": 42
+    }
+   ],
+   "typeAt": 1.1,
+   "typeDur": 0.9,
+   "sendAt": 2.3
+  },
+  "box": {
+   "landscape": [
+    0.06,
+    0.06,
+    0.5,
+    0.72
+   ],
+   "portrait": [
+    0.08,
+    0.16,
+    0.84,
+    0.56
+   ]
+  }
+ },
+ "editable": {
+  "checked": "2026-11-29 23:26",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-11-29 23:26",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

@@ -591,7 +591,9 @@ def cmd_scaffold(ns):
                 sc['template'] = ok[0][1]; sc['draftTemplate'] = True
                 sc['slots'] = {x['id']: (x['default'] if 'default' in x else f"（填：{x.get('desc', x['id'])}）") for x in c.get('inputSlots', []) if x.get('required') or 'default' in x}
                 sc['layers'] = []
-    keys = layout_plan(scenes, cw, ch, info.get('w') or 1080, info.get('h') or 1920)
+    no_pres = bool(getattr(ns, 'no_presenter', False)) or not (info.get('w') and info.get('h'))
+    keys = [{'t': 0, 'state': 'hidden'}] if no_pres else layout_plan(scenes, cw, ch, info.get('w') or 1080, info.get('h') or 1920)
+    if no_pres: log('无真人模式：presenter 设为 hidden，全画面交由动效与录屏（豁免人物重叠，严守素材间/字幕零重叠与饱满度 ≥ 55%）')
     BR = ({'name': ns.brand_name or re.split(r'[-·\s]', ns.wall_main)[0], 'wall': [ns.wall_main, ns.wall_sub or ns.wall_main], 'mark': (ns.brand_name or ns.wall_main)[:1]}
           if getattr(ns, 'wall_main', None) else (load_brand(Path(ns.out).resolve().parent) or dict(NEUTRAL_BRAND)))
     if getattr(ns, 'wall_main', None): save_brand(BR)
@@ -1073,13 +1075,13 @@ def cmd_effect(ns):
         if not d.exists(): raise SystemExit(f'✗ 动效库和已装行业包里都没有 {fid}')
         _editcheck(d, jload(d / 'effect.json')); return
     if ns.action == 'check':
-        """三种画幅（16:9 1920×1080 / 4:3 1440×1080 / 9:16 1080×1920）各渲染 4 帧，拼成 sheet.png；页面报错直接失败"""
+        """四种画幅（16:9 1920×1080 / 4:3 1440×1080 / 3:4 1080×1440 / 9:16 1080×1920）各渲染 4 帧，拼成 sheet.png；页面报错直接失败"""
         if not d.exists(): raise SystemExit(f'✗ 动效库和已装行业包里都没有 {fid}')
         from PIL import Image, ImageDraw
         m = jload(d / 'effect.json'); ex = m.get('example') or {}; dur = float(ex.get('dur', 4))
         work = d / '_check'; shutil.rmtree(work, ignore_errors=True); work.mkdir()
         rows = []
-        for tag, (w, h) in (('16:9', (1920, 1080)), ('4:3', (1440, 1080)), ('9:16', (1080, 1920))):
+        for tag, (w, h) in (('16:9', (1920, 1080)), ('4:3', (1440, 1080)), ('3:4', (1080, 1440)), ('9:16', (1080, 1920))):
             bx = (ex.get('box') or {}).get('portrait' if h > w else 'landscape', 'center')
             edit = {'schema': 'dayan-edit/1', 'title': fid, 'canvas': {'w': w, 'h': h, 'fps': 30}, 'theme': ex.get('theme', 'dark-tech'), 'duration': dur,
                     'brand': EXAMPLE_BRAND, 'signature': {'enabled': False}, 'subtitles': {'enabled': False}, 'music': {'mode': 'none'},
@@ -1111,8 +1113,8 @@ def cmd_effect(ns):
             import dms_catalog as K
             if d.parent == ROOT / 'effects': K.build_index()   # 新动效检查通过 → 分配编号、进索引
         except Exception as e: log('索引没更新（不影响样张）：', e)
-        m['checked'] = time.strftime('%Y-%m-%d %H:%M'); m['layouts'] = ['16:9', '4:3', '9:16']; jsave(d / 'effect.json', m)
-        print(f'✓ 三种画幅都渲染通过 → {d / "sheet.png"}（必须打开看：文字有没有溢出、有没有压到人物和字幕区）')
+        m['checked'] = time.strftime('%Y-%m-%d %H:%M'); m['layouts'] = ['16:9', '4:3', '3:4', '9:16']; jsave(d / 'effect.json', m)
+        print(f'✓ 四种画幅（16:9 / 4:3 / 3:4 / 9:16）都渲染通过 → {d / "sheet.png"}（必须打开看：文字有没有溢出、有没有压到人物和字幕区）')
 
 # =================================================================== show（把示例图真正发给用户看）
 SHOW_IMAGES = {
@@ -1177,7 +1179,12 @@ def cmd_kickoff(ns):
     print('2. 分辨率：1080P（默认）/ 2K / 4K / 720P')
     print('3. 帧率：60（默认）/ 30 / 25 / 24')
     print('4. 字幕：中英双语（中文在上、英文在下）/ 纯中文（默认）/ 不要字幕 → edit.json subtitles.lang = zh-en / zh / none；双语要给每条字幕写英文 en')
-    print('第 2 步 · 5. 文字墙品牌（每次都问）：背景文字墙会循环显示你的品牌，分两行——主行写品牌名，副行写英文名或口号。')
+    print('5. 正片有没有真人出镜：有真人出镜（默认，有真人视频时）/ 无真人纯口播或纯录屏（scaffold 加 --no-presenter，不放人物窗，全画面给动效与录屏）')
+    print('【全局触发规则（所有画幅 16:9 / 4:3 / 3:4 / 9:16 一律通用，无例外）】：')
+    print('   · 共同铁律：动效间零重叠 · 动效与字幕零重叠 · 非全屏内容区覆盖 ≥ 55% · 录屏讲到局部必须放大居中（原片自带缩放则标 selfZoom: true）· 封面走全比例满幅四卡骨架。')
+    print('   · 有真人分支：同时执行动效与人物窗/人脸零重叠（lint + sweep 硬拦）、黄金前 5 秒控流失、重点段允许短暂退场 5s。')
+    print('   · 无真人分支：不考虑人物重叠；严守素材与素材零重叠、素材与字幕零重叠、开头 1 秒明确交代主题与解决思路、全画面高丰富度不留空。')
+    print('第 2 步 · 6. 文字墙品牌（每次都问）：背景文字墙会循环显示你的品牌，分两行——主行写品牌名，副行写英文名或口号。')
     print(f'   第一次用先发示例图「什么是文字墙」：dms.py show 文字墙示例，回复正文贴 → {_md_image("什么是文字墙", wall_img)}')
     last = (f"沿用上次：主行「{b['wall'][0]}」/ 副行「{b['wall'][1]}」" + (f'（来自 {src}）' if src else '')) if b else None
     print('   弹窗选项：' + (last + ' / ' if last else '') + '输入新的品牌 / 先不用（中性占位字 MOTION · STUDIO）')
@@ -1185,9 +1192,9 @@ def cmd_kickoff(ns):
     print('   拿到答案后：dms.py scaffold … --wall-main "主行" --wall-sub "副行"')
     print('封面（视频设置问完后，最后问，分步；规则见 references/cover.md「开工时问的封面问题」）：')
     print('  第 3 步 · 6. 要不要封面（单独一个弹窗）：同时生成（默认）/ 不要封面（选不要，后面不问）')
-    print('  第 4 步 · 7. 封面怎么做（cover.mode）：按口播自定义（AI 按标题和口播自己设计配色、元素、版式）/ 用模板（A 手账 / B 科技 / C 电影）/ 两种都出 / 我发一张参考封面')
+    print('  第 4 步 · 7. 封面怎么做（cover.mode）：参考图极客精简风·按文章/口播语义+人物资产自动设计（默认推荐，1套横竖+2-3张透气卡+氛围光，不再追问套数与风格方向）/ 用模板（A 手账 / B 科技 / C 电影）/ 两种都出 / 我发一张新参考封面')
     print(f'     选了模板：先发样张（dms.py show 风格样张），回复正文贴 → {_md_image("封面风格样张", cover_img)}，再问 三种都出 / A / B / C（cover.styles）')
-    print('     选了自定义：问出几套（1 / 2 / 3，每套横竖各一张）+ 风格方向（AI 按口播自己定 / 我说个方向 / 发参考图）')
+    print('     选了默认自定义：直接按文章语义提炼主副标题 + 2-3张演示卡，进入第 5 步选人物（无需再问套数/方向）')
     print('  第 5 步 · 8. 封面有没有人物（模板和自定义都问）：有人物 / 没有人物（文字 + 背景版）')
     print('     有人物 → 9. 人物从哪来：工作库里的人物图（发总览图，让用户选编号或说"随意"由 AI 按每套风格挑动作）/ 我自己准备新图 / 从视频里自动挑（有真人出镜时）')
     ps = _find_people_sheet()
@@ -1297,17 +1304,45 @@ def cmd_lint(ns):
             lk = s.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else (lk or '')
             if L.get('c') == 'fx-mind-tree' and (lk_name in ('b-paper', 'wall-porcelain') or (isinstance(lk, dict) and lk.get('light'))):
                 warns.append(f"{s.get('id')}/fx-mind-tree: 放在浅底 {lk_name} 上叶子白字看不清，换深底或改用 panel-stack")
-        # 2026-11-26：同屏非背景图层的显式 box 严禁互相重叠（防止文字与动效元素搭在一起）
+            # 2026-11-30 v1.17.14 硬规则 1：fx-settings-toggle 外延悬浮标注 note 在 left:100%，box 右沿 > 0.80 必被画布裁切
+            _lbx = _resolve_box_for_lint(E, float(at if at is not None else s['t0']) + 0.05, b)
+            if L.get('c') == 'fx-settings-toggle' and str(pr.get('note') or '').strip() and _lbx and (_lbx[0] + _lbx[2]) > 0.80:
+                probs.append(f"{s.get('id')}/fx-settings-toggle: 带外延标注 note=「{pr.get('note')}」且右沿 {_lbx[0]+_lbx[2]:.2f} > 0.80，文字会冲出画布右边界——请整体左移（利用人物头顶上方空间使 x+w ≤ 0.78）或将 note 置空")
+            # 2026-11-30 v1.17.14 硬规则 2：人物背后大字严禁压在脖子/脸部正中遮挡核心字，必须在额头后方或用 mode:'scroll' 横向滑过
+            if L.get('c') == 'fx-depth-word' and s.get('personFront') and _lbx:
+                _dw_mode = pr.get('mode', 'pop')
+                _dw_cy = _lbx[1] + _lbx[3] * (float(pr.get('y', 46)) / 100.0)
+                if _dw_mode == 'pop' and _dw_cy > 0.42:
+                    probs.append(f"{s.get('id')}/fx-depth-word: 静态 pop 大字中心落在 y={_dw_cy:.2f}（脖子/口鼻后方会被人物挡死）——请移至额头上方（中心 ≤ 0.36）或改用 mode:\"scroll\" 从额头后方横向滑过（默认纯白 #FFFFFF）")
+            # 2026-11-30 v1.17.14 硬规则 3：window 多个 highlight 重叠时前一个必须写 out/dur 退场；演示框比例偏离 16:9 过大给提醒
+            if L.get('c') == 'window':
+                _hls = [h for h in (pr.get('highlight') or []) if isinstance(h, dict) and isinstance(h.get('box'), list) and len(h['box']) == 4]
+                for _hi in range(len(_hls)):
+                    for _hj in range(_hi + 1, len(_hls)):
+                        _h1, _h2 = _hls[_hi], _hls[_hj]
+                        _b1, _b2 = _h1['box'], _h2['box']
+                        _ix = max(0.0, min(_b1[0] + _b1[2], _b2[0] + _b2[2]) - max(_b1[0], _b2[0]))
+                        _iy = max(0.0, min(_b1[1] + _b1[3], _b2[1] + _b2[3]) - max(_b1[1], _b2[1]))
+                        if _ix * _iy > 0.05 * min(max(1e-6, _b1[2] * _b1[3]), max(1e-6, _b2[2] * _b2[3])):
+                            if _h1.get('out') is None and _h1.get('dur') is None:
+                                probs.append(f"{s.get('id')}/window: 第 {_hi+1} 与第 {_hj+1} 个 highlight 圈选框重叠，且前框未写 out 或 dur 退场——请加 out/dur 或错开区域，严禁双框叠压")
+                if _lbx and (pr.get('seq') or pr.get('image')) and pr.get('fit') == 'contain':
+                    _ar = (_lbx[2] * W) / max(1.0, _lbx[3] * H - 46.0)
+                    if _ar > 2.25 or _ar < 1.25:
+                        warns.append(f"{s.get('id')}/window: 演示框有效宽高比 {_ar:.2f} 偏离 16:9(1.78) 过大，fit:contain 会留大黑边并致圈选框偏移，建议调整 box 宽高比至 1.55–1.95")
+        # 2026-11-26 / 11-28 / 11-29 全画幅通用硬规则：同屏非背景图层（含显式坐标、命名 zone 与预设 BOXES）严禁互相重叠
         _OV_SKIP = {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'callout', 'sticker'}
-        _s_dur = max(0.0, float(s.get('end', 0)) - float(s.get('start', 0)))
+        _s_t0 = float(s.get('t0', s.get('start', 0)))
+        _s_t1 = float(s.get('t1', s.get('end', 0)))
+        E_HAS_PRES[0] = _has_real_presenter(E)
         _placed = []
         for idx, L in enumerate(s.get('layers', [])):
             c_name = L.get('c', '')
             if c_name.startswith('bg-') or c_name in _OV_SKIP: continue
-            bx = L.get('box')
-            if not (isinstance(bx, list) and len(bx) == 4): continue
-            t0 = float(L.get('at', 0) or 0)
-            t1 = float(L.get('out', _s_dur) if L.get('out') is not None else _s_dur)
+            t0 = float(L.get('at', _s_t0) or _s_t0)
+            t1 = float(L.get('out', _s_t1) if L.get('out') is not None else _s_t1)
+            bx = _resolve_box_for_lint(E, t0 + 0.05, L.get('box'))
+            if not bx: continue
             _placed.append((idx, c_name, bx, t0, t1))
         for i in range(len(_placed)):
             i1, c1, b1, a1, e1 = _placed[i]
@@ -1316,33 +1351,46 @@ def cmd_lint(ns):
                 if min(e1, e2) - max(a1, a2) < 0.25: continue
                 ix = max(0.0, min(b1[0] + b1[2], b2[0] + b2[2]) - max(b1[0], b2[0]))
                 iy = max(0.0, min(b1[1] + b1[3], b2[1] + b2[3]) - max(b1[1], b2[1]))
-                if ix * iy > 0.08 * min(b1[2] * b1[3], b2[2] * b2[3]):
-                    warns.append(f"{s.get('id')}: 图层 #{i1}({c1}) 与 #{i2}({c2}) 存在画面重叠（元素之间必须精准分离，不能搭在一起）")
+                if ix * iy > 0.04 * min(b1[2] * b1[3], b2[2] * b2[3]):
+                    probs.append(f"{s.get('id')}: 图层 #{i1}({c1}) 与 #{i2}({c2}) 存在画面重叠（全画幅通用硬规则：素材与动效之间必须彻底分离，严禁重叠）")
     if D and abs(last - D) > 0.1: probs.append(f'分镜结束于 {last:.2f}s，片长 {D:.2f}s')
     keys = sorted([k for k in ((E.get('presenter') or {}).get('keys') or []) if 't' in k], key=lambda k: k['t'])
     for a, b in zip(keys, keys[1:]):
         if a['t'] < 0.05 and a.get('state') == 'hidden': continue   # 允许开场第 1 秒全屏钩子封面（0.5–1.0s）后快速切入人物
         if b['t'] - a['t'] < 0.8: warns.append(f"人物窗 {a['t']:.2f}→{b['t']:.2f} 变化太快（<0.8s），观众会晕")
-    # 2026-11-27 硬规则：抠像人物（cutout，支持 bl / br / tr）作为不重叠的静止禁区，画面动效不得与其重叠
-    for s in scenes:
-        if s.get('personFront'): continue
-        for idx, L in enumerate(s.get('layers', [])):
-            c_name = L.get('c', '')
-            if c_name.startswith('bg-') or c_name in ('fx-depth-word', 'burst', 'confetti', 'scrim', 'vignette', 'grain'): continue
-            bx = L.get('box')
-            if not (isinstance(bx, list) and len(bx) == 4): continue
-            lt0 = float(L.get('at', s['t0']) or s['t0'])
-            pk = presenter_at(E, lt0 + 0.05)
-            if pk.get('state') != 'cutout': continue
-            ppos = pk.get('pos') or 'bl'
-            sc = float(pk.get('scale') or (0.42 if ppos == 'tr' else 0.56))
-            pw = min(0.32, sc * 0.52); ph = sc
-            px = (1.0 - pw - 0.02) if ppos in ('br', 'tr', 'r') else 0.02
-            py = 0.025 if ppos == 'tr' else (1.0 - ph)
-            ix = max(0.0, min(bx[0] + bx[2], px + pw) - max(bx[0], px))
-            iy = max(0.0, min(bx[1] + bx[3], py + ph) - max(bx[1], py))
-            if ix * iy > 0.06 * min(bx[2] * bx[3], pw * ph):
-                warns.append(f"{s.get('id')}/{c_name}: 显式 box 与抠像人物（cutout·{ppos}）重叠——抠像人物是静止禁区，动效必须放在人物以外的安全区（或用 box:\"zone\"）")
+    # 2026-11-27 / 11-29 全画幅通用硬规则：有真人时，所有非全屏人物窗形态（circle/pip/card/story/window/cutout/竖屏side）均是严格静止禁区，严禁动效遮挡；无真人时自动跳过
+    if _has_real_presenter(E):
+        E_HAS_PRES[0] = True
+        for s in scenes:
+            if s.get('personFront'): continue
+            for idx, L in enumerate(s.get('layers', [])):
+                c_name = L.get('c', '')
+                if c_name.startswith('bg-') or c_name in ('fx-depth-word', 'burst', 'confetti', 'scrim', 'vignette', 'grain'): continue
+                lt0 = float(L.get('at', s['t0']) or s['t0'])
+                bx = _resolve_box_for_lint(E, lt0 + 0.05, L.get('box'))
+                if not bx: continue
+                pr_info = _presenter_rect(E, lt0 + 0.05)
+                if not pr_info: continue
+                p_label, (px, py, pw, ph) = pr_info
+                ix = max(0.0, min(bx[0] + bx[2], px + pw) - max(bx[0], px))
+                iy = max(0.0, min(bx[1] + bx[3], py + ph) - max(bx[1], py))
+                if ix * iy > 0.05 * min(bx[2] * bx[3], pw * ph):
+                    probs.append(f"{s.get('id')}/{c_name}: 与人物窗（{p_label}）重叠——全画幅通用硬规则：有真人时严禁动效遮挡人物，请改放安全区或用 box:\"zone\"")
+    # 2026-11-28 / 11-29 全画幅通用硬规则：字幕区是全局静止禁区，严禁任何动效/卡片/印章与字幕重叠（16:9 / 4:3 / 9:16 / 3:4 通用，有无真人都生效）
+    _sub_ceil_v = _sub_ceil(E)
+    if _sub_ceil_v < 0.90:
+        E_HAS_PRES[0] = _has_real_presenter(E)
+        _SUB_SKIP = {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'fx-depth-word'}
+        for s in scenes:
+            for idx, L in enumerate(s.get('layers', [])):
+                c_name = L.get('c', '')
+                if c_name.startswith('bg-') or c_name in _SUB_SKIP or L.get('allowSubs'): continue
+                lt0 = float(L.get('at', s['t0']) or s['t0'])
+                bx = _resolve_box_for_lint(E, lt0 + 0.05, L.get('box'))
+                if bx:
+                    bot = float(bx[1]) + float(bx[3])
+                    if bot > _sub_ceil_v + 0.005:
+                        probs.append(f"{s.get('id')}/{c_name}: 底边 y+h={bot:.2f} 超出字幕安全线 {_sub_ceil_v:.2f}（全画幅通用硬规则：严禁动效与字幕重叠）")
     from dms_packs import get_pack
     for pid in E.get('packs') or []:
         p = get_pack(pid)
@@ -1484,10 +1532,10 @@ def _vis_comps(L):
     return [c]
 
 def visual_monotony(T):
-    """画面单调（用户 2026-11-13：除了文字没有别的动画 = 失败；几百种动效不用、一个自制动效套到底 = 千篇一律）"""
+    """画面单调与丰富度（全画幅通用：除了文字没有别的动画 = 失败；几百种动效不用、一个自制动效套到底 = 千篇一律）"""
     from collections import Counter
     out = []; scenes = T['scenes']; n = len(scenes)
-    if n < 4: return out
+    if not scenes: return out
     per = []
     for S in scenes:
         comps = [x for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') for x in _vis_comps(L)]
@@ -1495,6 +1543,7 @@ def visual_monotony(T):
         per.append((S, comps, vis))
         if S['t1'] - S['t0'] >= 3 and not vis:
             out.append(f"{S['id']} {S['t0']:.1f}–{S['t1']:.1f}s 只有文字（{'、'.join(sorted(set(comps))) or '空'}）：字幕已经在说了，画面要“证明”它——数字 → number / gauge，对比 → compare / bars / fx-before-after，步骤 → flow / checklist，工具 / 界面 → window / phone / 录屏放大，物件和比喻 → 现做一个动效；先 `dms.py catalog 关键词` 找现成的")
+    if n < 4: return out
     cnt = Counter(x for _, _, vis in per for x in set(vis))
     for c, k in cnt.most_common():
         limit = 3 if c.startswith('fx-') else max(4, int(n * 0.35))
@@ -1523,8 +1572,8 @@ CONTENT_SKIP = {'bg-wall', 'bg-solid', 'bg-glow', 'bg-grid', 'bg-paper', 'bg-fil
     'fx-glitch-hit', 'fx-zoom-burst', 'fx-shutter', 'fx-swipe-bands', 'fx-light-sweep'}
 def layout_density(T):
     """版面太空 / 动效断档：每 0.25s 采样，人物不是全屏时，内容区被动效盒子覆盖多少；有没有超过 0.8s 的空档"""
-    E = {'canvas': T['canvas'], 'presenter': T.get('presenter')}
-    E_HAS_PRES[0] = T.get('presenter') is not None
+    E = {'canvas': T['canvas'], 'presenter': T.get('presenter'), 'subtitles': T.get('subtitles')}
+    E_HAS_PRES[0] = _has_real_presenter(T)
     pr = T.get('presenter') or {}; cw, ch = T['canvas']['w'], T['canvas']['h']
     a = (pr.get('srcW') or 0) / (pr.get('srcH') or 1)
     E_PILLAR[0] = (ch * a / cw) if a and a / (cw / ch) < 0.75 else 0
@@ -1556,13 +1605,13 @@ def layout_density(T):
             else:
                 if run is not None and t - run > 0.8: gaps.append(f"{run:.1f}–{t:.1f}s 人物不是全屏，画面里没有动效（{t - run:.1f}s）：上一个动效留到下一句再走，或补一个辅助动效")
                 run = None
-            if vis and cov < 0.42: low = low if low is not None else (t, cov)
+            if vis and cov < 0.55: low = low if low is not None else (t, cov)
             else:
-                if low is not None and t - low[0] > 0.9: empty.append(f"{low[0]:.1f}–{t:.1f}s 内容区只用了约 {low[1] * 100:.0f}%：动效 box 改用 \"zone\" 撑满，或加一个辅助动效（zone-main + zone-aside）")
+                if low is not None and t - low[0] > 0.9: empty.append(f"{low[0]:.1f}–{t:.1f}s 内容区只用了约 {low[1] * 100:.0f}%（全画幅通用 ≥ 55%）：动效 box 改用 \"zone\" 撑满，或加一个辅助动效（zone-main + zone-aside）")
                 low = None
             t += 0.25
         if run is not None and t1 - run > 0.8: gaps.append(f"{run:.1f}–{t1:.1f}s 人物不是全屏，画面里没有动效：上一个动效留到段尾，或补一个辅助动效")
-        if low is not None and t1 - low[0] > 0.9: empty.append(f"{low[0]:.1f}–{t1:.1f}s 内容区只用了约 {low[1] * 100:.0f}%：动效 box 改用 \"zone\" 撑满，或加辅助动效")
+        if low is not None and t1 - low[0] > 0.9: empty.append(f"{low[0]:.1f}–{t1:.1f}s 内容区只用了约 {low[1] * 100:.0f}%（全画幅通用 ≥ 55%）：动效 box 改用 \"zone\" 撑满，或加辅助动效")
     return empty, gaps
 
 def cmd_direct(ns):
@@ -1579,7 +1628,14 @@ def cmd_direct(ns):
             j = norm(c['t']).find(k)
             if j >= 0: return char_time(c, j)
         return None
-    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
+    _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
+    def _has_screen_focus(pr):
+        zs = pr.get('zoom') if isinstance(pr.get('zoom'), list) else []
+        has_zoom = any((isinstance(k, dict) and float(k.get('s', 1) or 1) >= 1.25) for k in zs)
+        has_annot = bool(pr.get('highlight') or pr.get('highlights') or pr.get('cursor') or pr.get('callouts'))
+        return has_zoom, has_annot
     port = T['canvas']['h'] > T['canvas']['w']; maxc = 12 if port else 16
     for c in cues:
         n = _vlen(norm(c['t'])); d = c['e'] - c['s']
@@ -1607,8 +1663,43 @@ def cmd_direct(ns):
             m = re.match(TURN, norm(c['t']))
             if m and not any(c['s'] - 1.0 <= e <= c['s'] + 2.5 for e in evs):
                 R['一段两件事'].append(f"{sid} {c['s']:.1f}s 说「{c['t'][:14]}」换了意思，画面没跟着变：从这里拆成新段，或在这句上加一个元素")
-        # 3 画面静止
-        live = [(L.get('at') or 0, L.get('out') if L.get('out') is not None else t1) for L in layers if L.get('c') in DYNAMIC or (L.get('props') or {}).get('kenburns') or L.get('float')]
+        # 3 画面静止（平铺无缩放无标注的 window/media 不再豁免！）
+        live = []
+        for L in layers:
+            cn = L.get('c', ''); pr = L.get('props') or {}
+            a_l = L.get('at') or 0; b_l = L.get('out') if L.get('out') is not None else t1
+            if cn in ('window', 'media'):
+                hz, ha = _has_screen_focus(pr)
+                if hz or ha or pr.get('kenburns') or pr.get('selfZoom'):
+                    live.append((a_l, b_l))
+            elif cn in DYNAMIC or pr.get('kenburns') or L.get('float'):
+                live.append((a_l, b_l))
+        # 3.5 全画幅通用 · 录屏/界面素材聚焦放大居中检查（2026-11-29 硬规则：杜绝“木瞪瞪”平铺看不清）
+        has_mag = any(L.get('c') in ('fx-cursor-tour', 'fx-magnify') for L in layers)
+        if not has_mag:
+            for L in layers:
+                cn = L.get('c', ''); pr = L.get('props') or {}
+                if cn not in ('window', 'media'): continue
+                if not (pr.get('seq') or pr.get('image') or pr.get('src')): continue
+                if pr.get('selfZoom'): continue   # 原录屏自带放大缩小特效时严禁二次叠加缩放，放行
+                a_l = float(L.get('at') if L.get('at') is not None else t0)
+                b_l = float(L.get('out') if L.get('out') is not None else t1)
+                ldur = b_l - a_l
+                if ldur < 2.5: continue
+                hz, ha = _has_screen_focus(pr)
+                if hz: continue
+                seg_say = (S.get('say') or '') + ' ' + ''.join(c.get('t', '') for c in say_between(a_l, b_l))
+                m_ui = _UI_FOCUS_RE.search(seg_say)
+                if m_ui:
+                    R['录屏未放大聚焦'].append(f"{sid}/{cn} ({a_l:.1f}–{b_l:.1f}s) 口播提到「{m_ui.group(1)}」但素材木瞪瞪平铺未放大居中：请截帧叠网格量坐标，加 zoom（s 1.6–2.4，引擎自动放大居中）+ highlight/cursor；若原录屏已自带缩放特效则显式标 selfZoom: true")
+                elif ldur >= 4.5 and not ha and not pr.get('kenburns'):
+                    R['录屏未放大聚焦'].append(f"{sid}/{cn} ({a_l:.1f}–{b_l:.1f}s) 录屏/界面素材静止平铺 {ldur:.1f}s 无推近聚焦：请加 zoom 放大居中突出重点，或标 selfZoom: true")
+        # 3.6 语义级真实交互模拟硬检查（2026-11-30 v1.17.14：讲「评论区打XX/留言」等必须出现真实手机模拟界面，严禁扁平框敷衍）
+        _seg_full_say = (S.get('say') or '') + ' ' + ''.join(c.get('t', '') for c in says)
+        if _COMMENT_CTA_RE.search(_seg_full_say):
+            _cnames = {L.get('c', '') for L in layers}
+            if 'fx-comment-ask' in _cnames or not (_cnames & {'fx-phone-comment-send', 'fx-phone-comments', 'window', 'media'}):
+                R['语义模拟不到位'].append(f"{sid} 口播提到「{_COMMENT_CTA_RE.search(_seg_full_say).group(0)}」，画面缺少真实手机评论区交互模拟：请改用 fx-phone-comment-send（真实手机输入框打字发送留言），严禁用扁平 fx-comment-ask 或纯文字敷衍")
         for L in layers:   # 演示区：自己在动的一拍（录屏/打字/进度/动效库动效等）从这一拍开始到下一拍
             if L.get('c') != 'demo-zone': continue
             bs = sorted([b for b in (L.get('props') or {}).get('beats') or [] if isinstance(b.get('at'), (int, float))], key=lambda b: b['at'])
@@ -1682,8 +1773,18 @@ def cmd_direct(ns):
         for a, b in zip(keys, keys[1:] + [{'t': T['duration']}]):
             if a.get('state') == 'hidden' and a['t'] >= 1.2 and (b['t'] - a['t']) > 9.5:
                 tips.append(f"人物 {a['t']:.1f}–{b['t']:.1f}s 连续隐身 {b['t'] - a['t']:.1f}s：有真人出镜的口播建议人物单次消失约 5 秒左右（3–8s）后再出现 3–5 秒，避免长时间不见人")
+    # 开头主题明确性检查（无真人开场时，前 1 秒必须出现明确的视觉主题/钩子，不能空白干等）
+    if scenes:
+        s0 = scenes[0]
+        p0 = presenter_at(T, s0['t0'] + 0.05) if _has_real_presenter(T) else {'state': 'hidden'}
+        if p0.get('state') == 'hidden':
+            early = [L for L in s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and float(L.get('at', s0['t0']) or 0) <= s0['t0'] + 1.0]
+            if not early:
+                R['版面太空'].append(f"{s0.get('id')} 无真人开场前 1.0s 缺少明确主题画面：人物不出镜时，第 0–1s 必须出现主题大字/产品标识/核心钩子交代本期讲什么与怎么解决")
     n = sum(len(v) for v in R.values())
-    print(f"导演检查 · {T.get('title', '')} · {len(scenes)} 段 · {T['duration']:.1f}s")
+    _has_p = _has_real_presenter(T)
+    _cw0, _ch0 = T['canvas']['w'], T['canvas']['h']
+    print(f"导演检查 · {T.get('title', '')} · {_cw0}×{_ch0} · {'有真人出镜' if _has_p else '无真人纯画面'} · {len(scenes)} 段 · {T['duration']:.1f}s")
     for k, v in R.items():
         print(f"\n【{k}】{'✓ 无' if not v else f'{len(v)} 处'}")
         for x in v: print('  · ' + x)
@@ -1755,13 +1856,108 @@ ZONES = {
         'card-r': [0.04, 0.08, 0.56, 0.76], 'card-l': [0.4, 0.08, 0.56, 0.76], 'story-r': [0.04, 0.08, 0.5, 0.76], 'story-l': [0.46, 0.08, 0.5, 0.76],
         'corner-r': [0.05, 0.08, 0.64, 0.76], 'corner-l': [0.31, 0.08, 0.64, 0.76], 'cutout-l': [0.32, 0.08, 0.64, 0.76], 'cutout-r': [0.04, 0.08, 0.64, 0.76], 'cutout-tr': [0.04, 0.08, 0.64, 0.76],
         'window-l': [0.05, 0.62, 0.9, 0.2], 'window-r': [0.05, 0.62, 0.9, 0.2], 'big-c': [0.05, 0.08, 0.9, 0.12], 'none': [0.06, 0.08, 0.88, 0.76]},
-    'portrait': {  # 9:16：人物多在上方，内容在中下部（字幕在 0.78 以下）
-        'full': [0.06, 0.46, 0.88, 0.3], 'side-r': [0.05, 0.4, 0.9, 0.37], 'side-l': [0.05, 0.4, 0.9, 0.37],
-        'card-r': [0.05, 0.47, 0.9, 0.3], 'card-l': [0.05, 0.47, 0.9, 0.3], 'story-r': [0.05, 0.6, 0.9, 0.18], 'story-l': [0.05, 0.6, 0.9, 0.18],
-        'corner-r': [0.05, 0.1, 0.9, 0.44], 'corner-l': [0.05, 0.1, 0.9, 0.44], 'cutout-l': [0.05, 0.1, 0.9, 0.46], 'cutout-r': [0.05, 0.1, 0.9, 0.46], 'cutout-tr': [0.05, 0.40, 0.9, 0.38],
-        'window-l': [0.05, 0.47, 0.9, 0.3], 'window-r': [0.05, 0.47, 0.9, 0.3], 'big-c': [0.05, 0.06, 0.9, 0.08], 'none': [0.06, 0.12, 0.88, 0.64]},
+    'portrait': {  # 9:16 & 3:4：吃满人物以外且严格停在字幕安全线（0.68）以上，杜绝竖屏窄条留空与压字幕
+        'full': [0.04, 0.39, 0.92, 0.28], 'side-r': [0.04, 0.39, 0.92, 0.28], 'side-l': [0.04, 0.39, 0.92, 0.28],
+        'card-r': [0.04, 0.46, 0.92, 0.21], 'card-l': [0.04, 0.46, 0.92, 0.21], 'story-r': [0.04, 0.52, 0.92, 0.15], 'story-l': [0.04, 0.52, 0.92, 0.15],
+        'corner-tr': [0.04, 0.34, 0.92, 0.33], 'corner-tl': [0.04, 0.34, 0.92, 0.33],
+        'corner-r': [0.04, 0.05, 0.92, 0.48], 'corner-l': [0.04, 0.05, 0.92, 0.48],
+        'cutout-l': [0.04, 0.05, 0.92, 0.50], 'cutout-r': [0.04, 0.05, 0.92, 0.50], 'cutout-tr': [0.04, 0.38, 0.92, 0.29],
+        'window-l': [0.04, 0.45, 0.92, 0.22], 'window-r': [0.04, 0.45, 0.92, 0.22], 'big-c': [0.04, 0.05, 0.92, 0.10], 'none': [0.04, 0.05, 0.92, 0.62]},
 }
 def _aspect_kind(w, h): return 'portrait' if h > w else ('narrow' if w / h < 1.5 else 'wide')
+def _has_real_presenter(E):
+    pr = E.get('presenter')
+    if not pr: return False
+    ks = pr.get('keys') or []
+    return bool(ks) and any((k.get('state') or 'full') != 'hidden' for k in ks)
+def _sub_ceil(E):
+    cv = E.get('canvas') or {}; cw, ch = int(cv.get('w', 1920)), int(cv.get('h', 1080))
+    sc = E.get('subtitles') or {}; lang = sc.get('lang', 'zh')
+    if lang == 'none' or sc.get('enabled') is False: return 0.94
+    return (0.68 if lang == 'zh-en' else 0.72) if ch > cw else (0.78 if lang == 'zh-en' else 0.82)
+LINT_BOXES = {
+    'landscape': {
+        'full': [0, 0, 1, 1], 'center': [0.10, 0.10, 0.80, 0.64], 'wide': [0.04, 0.08, 0.92, 0.68],
+        'left': [0.04, 0.10, 0.445, 0.66], 'right': [0.515, 0.10, 0.445, 0.66],
+        'left-narrow': [0.04, 0.14, 0.38, 0.60], 'right-narrow': [0.58, 0.14, 0.38, 0.60],
+        'top': [0.04, 0.06, 0.92, 0.26], 'top-left': [0.04, 0.06, 0.445, 0.30], 'top-right': [0.515, 0.06, 0.445, 0.30],
+        'bottom-left': [0.04, 0.44, 0.445, 0.32], 'bottom-right': [0.515, 0.44, 0.445, 0.32],
+        'side-l': [0.04, 0.10, 0.24, 0.66], 'side-r': [0.72, 0.10, 0.24, 0.66],
+        'demo': [0.04, 0.05, 0.50, 0.59], 'quote': [0.04, 0.66, 0.50, 0.11],
+    },
+    'portrait': {
+        'full': [0, 0, 1, 1], 'center': [0.05, 0.14, 0.90, 0.48], 'wide': [0.04, 0.08, 0.92, 0.58],
+        'top': [0.04, 0.06, 0.92, 0.22], 'upper': [0.04, 0.06, 0.92, 0.29], 'lower': [0.04, 0.38, 0.92, 0.28],
+        'left': [0.04, 0.14, 0.445, 0.48], 'right': [0.515, 0.14, 0.445, 0.48],
+        'top-left': [0.04, 0.06, 0.445, 0.22], 'top-right': [0.515, 0.06, 0.445, 0.22],
+        'side-l': [0.04, 0.16, 0.30, 0.46], 'side-r': [0.66, 0.16, 0.30, 0.46],
+        'demo': [0.04, 0.44, 0.92, 0.23], 'quote': [0.04, 0.38, 0.92, 0.05],
+    },
+    'narrow': {'demo': [0.03, 0.05, 0.535, 0.59], 'quote': [0.035, 0.66, 0.52, 0.11]},
+}
+def _resolve_box_for_lint(E, t, bx):
+    if isinstance(bx, list) and len(bx) == 4: return [float(v) for v in bx]
+    if isinstance(bx, str):
+        if bx.startswith('zone'): return zone_box(E, t, bx)
+        cv = E.get('canvas') or {}; cw, ch = int(cv.get('w', 1920)), int(cv.get('h', 1080))
+        if ch <= cw and cw / ch < 1.5 and bx in LINT_BOXES['narrow']: return list(LINT_BOXES['narrow'][bx])
+        bmap = LINT_BOXES['portrait' if ch > cw else 'landscape']
+        if bx in bmap and bx != 'full': return list(bmap[bx])
+    return None
+def _presenter_rect(E, t):
+    """估算 t 时刻非全屏人物窗的归一化矩形 [x, y, w, h]（与 engine/presenter.js 对齐，全画幅通用）"""
+    if not _has_real_presenter(E): return None
+    k = presenter_at(E, t); st = k.get('state', 'full')
+    if st in ('hidden', 'full'): return None
+    cv = E.get('canvas') or {}; cw, ch = int(cv.get('w', 1920)), int(cv.get('h', 1080))
+    port = ch > cw; pos = k.get('pos') or ('tr' if port else 'br')
+    if isinstance(k.get('box'), list) and len(k['box']) == 4:
+        return (st, [float(v) for v in k['box']])
+    def _corner(dw, dh):
+        mx = 0.05 if port else 0.035; top = 0.06 if port else 0.07; bot = 0.24 if port else 0.17
+        m = {'tl': (mx, top), 'tr': (1 - dw - mx, top), 'bl': (mx, 1 - dh - bot), 'br': (1 - dw - mx, 1 - dh - bot),
+             'l': (mx, (1 - dh) / 2 - 0.04), 'r': (1 - dw - mx, (1 - dh) / 2 - 0.04), 'c': ((1 - dw) / 2, (1 - dh) / 2 - 0.04),
+             't': ((1 - dw) / 2, top), 'b': ((1 - dw) / 2, 1 - dh - bot)}
+        return (pos[0], pos[1]) if isinstance(pos, list) else m.get(pos, m['br'])
+    if st == 'circle':
+        d = float(k.get('size') or (0.34 if port else 0.255))
+        dw = d if port else d * ch / cw; dh = d * cw / ch if port else d
+        x, y = _corner(dw, dh); return (f'circle·{pos}', [x, y, dw, dh])
+    if st == 'pip':
+        d = float(k.get('size') or (0.30 if port else 0.24))
+        dw = d if port else d * ch / cw; dh = d * cw / ch if port else d
+        x, y = _corner(dw, dh); return (f'pip·{pos}', [x, y, dw, dh])
+    if st == 'circle-big':
+        d = float(k.get('size') or (0.62 if port else 0.50))
+        dw = d if port else d * ch / cw; dh = d * cw / ch if port else d
+        x = pos[0] if isinstance(pos, list) else (1 - dw) / 2
+        y = pos[1] if isinstance(pos, list) else (0.16 if port else 0.10)
+        return ('circle-big', [x, y, dw, dh])
+    if st in ('card', 'story'):
+        big = st == 'story'
+        w = (0.90 if big else 0.84) if port else (0.36 if big else 0.30)
+        h = (0.50 if big else 0.38) if port else (0.80 if big else 0.64)
+        if isinstance(pos, list): x, y = pos[0], pos[1]
+        elif port: x, y = (1 - w) / 2, (0.46 if pos == 'b' else 0.07)
+        else: x, y = (0.055 if pos == 'l' else ((1 - w) / 2 if pos == 'c' else 1 - w - 0.055)), (1 - h) / 2 - 0.04
+        return (f'{st}·{pos}', [x, y, w, h])
+    if st == 'side':
+        if port:
+            w = float(k.get('size') or 0.86); return ('side·top', [(1 - w) / 2, 0.04, w, 0.335])
+        return None
+    if st == 'window':
+        w = 0.86 if port else float(k.get('size') or 0.44); h = 0.36 if port else w * 0.62 * cw / ch
+        x = pos[0] if isinstance(pos, list) else (1 - w - 0.05 if pos == 'r' else ((1 - w) / 2 if pos == 'c' else 0.05))
+        y = pos[1] if isinstance(pos, list) else (0.08 if port else (1 - h) / 2 - 0.03)
+        return (f'window·{pos}', [x, y, w, h])
+    if st == 'cutout':
+        ppos = pos if isinstance(pos, str) else 'bl'
+        sc = float(k.get('scale') or (0.34 if (port and ppos in ('tr', 'tl')) else 0.42 if ppos in ('tr', 'tl') else 0.40 if port else 0.56))
+        pw = min(0.32, sc * 0.52); ph = sc
+        px = (1.0 - pw - 0.02) if ppos in ('br', 'tr', 'r') else 0.02
+        py = 0.025 if ppos in ('tr', 'tl') else (1.0 - ph)
+        return (f'cutout·{ppos}', [px, py, pw, ph])
+    return None
 def presenter_at(E, t):
     keys = sorted(((E.get('presenter') or {}).get('keys') or [{'t': 0, 'state': 'full'}]), key=lambda k: k['t'])
     cur = keys[0]
@@ -1775,7 +1971,9 @@ def zone_key(k):
     if st == 'hidden' or not E_HAS_PRES[0]: return 'none'
     if st == 'full': return 'full-v' if E_PILLAR[0] else 'full'
     if st in ('side', 'card', 'story'): return f"{st}-{'r' if right else 'l'}"
-    if st in ('circle', 'pip'): return 'corner-r' if right else 'corner-l'
+    if st in ('circle', 'pip'):
+        if pos in ('tr', 'tl', 't'): return 'corner-tr' if right else 'corner-tl'
+        return 'corner-r' if right else 'corner-l'
     if st == 'cutout': return 'cutout-tr' if pos == 'tr' else ('cutout-r' if pos in ('br', 'r') else 'cutout-l')
     if st == 'window': return 'window-r' if pos == 'r' else 'window-l'
     if st == 'circle-big': return 'big-c'
@@ -1801,18 +1999,25 @@ def zone_box(E, t, name):
     if zk == 'full-v':   # 竖拍放在横屏中间：内容放在人物左侧那一条（不压脸）
         pw = E_PILLAR[0]; z = [0.03, 0.1, max(0.2, 0.5 - pw / 2 - 0.05), 0.68]
     elif zk == 'full' and _full_zone_by_face(cw, ch): z = _full_zone_by_face(cw, ch)
-    else: z = ZONES[_aspect_kind(cw, ch)][zk]
-    x, y, w, h = z; port = ch > cw; g = 0.025
+    else:
+        ak = _aspect_kind(cw, ch)
+        z = ZONES[ak].get(zk) or ZONES[ak].get('corner-r' if zk == 'corner-tr' else 'corner-l' if zk == 'corner-tl' else 'none')
+    x, y, w, h = list(z); g = 0.025
+    # 全画幅自动夹紧字幕安全线：无论 16:9 / 4:3 / 3:4 / 9:16、双语/纯中文/无字幕，zone 绝不压字幕
+    ceil = _sub_ceil(E)
+    if y + h > ceil: h = max(0.10, ceil - y)
+    # 按内容区实际像素宽高比决定左右切还是上下切（宽屏区左右切，高瘦区上下切），避免 3:4 宽带被切成 8% 极扁条导致文字溢出重叠
+    wide_zone = (w * cw) >= (h * ch * 1.15)
     sub = name.split('-', 1)[1] if '-' in name else ''
     if sub == 'top': return [x, y, w, h * 0.56 - g / 2]
     if sub == 'bottom': return [x, y + h * 0.56 + g / 2, w, h * 0.44 - g / 2]
-    if sub == 'left': return [x, y, w / 2 - g / 2, h] if not port else [x, y, w, h / 2 - g / 2]
-    if sub == 'right': return [x + w / 2 + g / 2, y, w / 2 - g / 2, h] if not port else [x, y + h / 2 + g / 2, w, h / 2 - g / 2]
-    if sub == 'main': return [x, y, w * 0.64 - g / 2, h] if not port else [x, y, w, h * 0.66 - g / 2]
-    if sub == 'aside': return [x + w * 0.64 + g / 2, y, w * 0.36 - g / 2, h] if not port else [x, y + h * 0.66 + g / 2, w, h * 0.34 - g / 2]
+    if sub == 'left': return [x, y, w / 2 - g / 2, h] if wide_zone else [x, y, w, h / 2 - g / 2]
+    if sub == 'right': return [x + w / 2 + g / 2, y, w / 2 - g / 2, h] if wide_zone else [x, y + h / 2 + g / 2, w, h / 2 - g / 2]
+    if sub == 'main': return [x, y, w * 0.64 - g / 2, h] if wide_zone else [x, y, w, h * 0.66 - g / 2]
+    if sub == 'aside': return [x + w * 0.64 + g / 2, y, w * 0.36 - g / 2, h] if wide_zone else [x, y + h * 0.66 + g / 2, w, h * 0.34 - g / 2]
     return [x, y, w, h]
 def resolve_zones(E, scenes):
-    E_HAS_PRES[0] = E.get('presenter') is not None
+    E_HAS_PRES[0] = _has_real_presenter(E)
     E_FACE[0] = E.get('_face') if isinstance(E.get('_face'), dict) else None
     a = E.get('_srcAspect'); cw, ch = E['canvas']['w'], E['canvas']['h']
     E_PILLAR[0] = (ch * a / cw) if a and a / (cw / ch) < 0.75 else 0
@@ -2279,8 +2484,8 @@ def cmd_sweep(ns):
     if ov_warn:
         print(f'⚠ 文字超出自己的 box {len(ov_warn)} 处（打开对应帧看有没有压到别的东西）：'); [print('  · ' + l.split('] ', 1)[1]) for l in ov_warn[:12]]
     if ov_err:
-        print(f'✗ 文字超出画布 {len(ov_err)} 处（观众看不到，必须改：缩短文字、加大 box 或换小字号）：'); [print('  · ' + l.split('] ', 1)[1]) for l in ov_err[:12]]
-        if not (r.returncode or errs): sys.exit(1)
+        print(f'✗ 页面排版/重叠/越界硬错误 {len(ov_err)} 处（全画幅通用铁律，必须改）：'); [print('  · ' + l.split('] ', 1)[1]) for l in ov_err[:20]]
+        sys.exit(1)
     if r.returncode or errs:
         print(f'✗ 逐帧试跑发现 {len(errs)} 次页面报错（{len(set(errs))} 种）：'); [print('  · ' + e) for e in sorted(set(errs))[:12]]
         sys.exit(1)
@@ -2322,7 +2527,7 @@ def main():
     a = sp.add_parser('asr'); a.add_argument('video'); a.add_argument('workdir'); a.add_argument('--engine'); a.add_argument('--fix', help='识别纠错表 json')
     a = sp.add_parser('cut'); a.add_argument('video'); a.add_argument('spec'); a.add_argument('workdir')
     a = sp.add_parser('face'); a.add_argument('video'); a.add_argument('workdir'); a.add_argument('--step', default='0.25')
-    a = sp.add_parser('scaffold'); a.add_argument('workdir'); a.add_argument('out'); a.add_argument('--canvas', default='1920x1080'); a.add_argument('--fps', default='60'); a.add_argument('--theme', default='dark-tech'); a.add_argument('--title'); a.add_argument('--wall-main', dest='wall_main', help='文字墙主行（品牌名）'); a.add_argument('--wall-sub', dest='wall_sub', help='文字墙副行（英文名/口号）'); a.add_argument('--brand-name', dest='brand_name'); a.add_argument('--packs', help='启用的行业包（逗号分隔），分镜时优先匹配包里的模板')
+    a = sp.add_parser('scaffold'); a.add_argument('workdir'); a.add_argument('out'); a.add_argument('--canvas', default='1920x1080'); a.add_argument('--fps', default='60'); a.add_argument('--theme', default='dark-tech'); a.add_argument('--title'); a.add_argument('--wall-main', dest='wall_main', help='文字墙主行（品牌名）'); a.add_argument('--wall-sub', dest='wall_sub', help='文字墙副行（英文名/口号）'); a.add_argument('--brand-name', dest='brand_name'); a.add_argument('--packs', help='启用的行业包（逗号分隔），分镜时优先匹配包里的模板'); a.add_argument('--no-presenter', dest='no_presenter', action='store_true', help='无真人出镜（纯口播/纯录屏），不生成人物窗关键帧')
     a = sp.add_parser('words'); a.add_argument('workdir'); a.add_argument('keys', nargs='+')
     a = sp.add_parser('subs'); a.add_argument('workdir'); a.add_argument('lines', help='每行一条润色后的字幕')
     a = sp.add_parser('direct', help='导演检查：大字照抄字幕 / 一段两件事 / 画面静止 / 口播有画面没有 / 出现错位'); a.add_argument('project'); a.set_defaults(fn=cmd_direct)

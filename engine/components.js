@@ -726,11 +726,17 @@
         const src = p.seq.replace('%06d', String(fr + 1).padStart(6, '0'));
         if (p._img.getAttribute('src') !== src) p._img.setAttribute('src', src);
       }
-      /* 推近：zoom:[{at, x, y, s, dur}]  x,y 为目标中心（0–1） */
-      let z = { s: 1, x: .5, y: .5 };
-      for (const zk of p.zoom) { if (lt < zk.at) break; const f = E.glide(seg(lt, zk.at, zk.at + (zk.dur || .7))); z = { s: lerp(z.s, zk.s || 1, f), x: lerp(z.x, zk.x == null ? .5 : zk.x, f), y: lerp(z.y, zk.y == null ? .5 : zk.y, f) }; }
-      p._canvas.style.transformOrigin = `${z.x * 100}% ${z.y * 100}%`;
-      p._canvas.style.transform = `scale(${z.s})`;
+      /* 推近并居中：zoom:[{at, x, y, s, dur, center}]，默认 center=true 将目标点移至视口中心并夹紧边缘 */
+      let z = { s: 1, x: .5, y: .5, center: true };
+      for (const zk of p.zoom) { if (lt < zk.at) break; const f = E.glide(seg(lt, zk.at, zk.at + (zk.dur || .7))); z = { s: lerp(z.s, zk.s || 1, f), x: lerp(z.x, zk.x == null ? .5 : zk.x, f), y: lerp(z.y, zk.y == null ? .5 : zk.y, f), center: zk.center !== false }; }
+      if (z.center && z.s > 1) {
+        const tx = Math.max(1 - z.s, Math.min(0, .5 - z.x * z.s)), ty = Math.max(1 - z.s, Math.min(0, .5 - z.y * z.s));
+        p._canvas.style.transformOrigin = '0 0';
+        p._canvas.style.transform = `translate(${(tx * 100).toFixed(3)}%, ${(ty * 100).toFixed(3)}%) scale(${z.s.toFixed(4)})`;
+      } else {
+        p._canvas.style.transformOrigin = `${z.x * 100}% ${z.y * 100}%`;
+        p._canvas.style.transform = `scale(${z.s})`;
+      }
       /* 光标：cursor:[{at,x,y,click}] */
       let c = null, cp = null;
       for (const ck of p.cursor) { if (lt < ck.at) break; cp = c; c = ck; }

@@ -25,13 +25,13 @@
       const txt = String(p.word == null ? '急' : p.word);
       const len = Math.max(1, txt.length);
       const w = el('div', 'w', '', e);
-      if (p.color) w.style.setProperty('--wc', p.color);
-      if (p.y != null) w.style.top = p.y + '%';
-      /* 按字数自适应字号：1–2 字超大巨字，3–6 字关键词，更长自动收小避免裁切 */
-      const fz = p.size || (len <= 1 ? 'min(82cqh, 52cqw)' : len <= 2 ? 'min(74cqh, 42cqw)' : len <= 4 ? 'min(48cqh, 24cqw)' : len <= 8 ? 'min(32cqh, 15cqw)' : 'min(24cqh, 11cqw)');
+      w.style.setProperty('--wc', p.color || '#FFFFFF');
+      w.style.top = (p.y != null ? p.y : 46) + '%';
+      /* 按字数自适应字号（v1.17.14：默认纯白 #FFFFFF、增大字号突出额头后方视觉冲击） */
+      const fz = p.size || (len <= 1 ? 'min(84cqh, 54cqw)' : len <= 2 ? 'min(78cqh, 44cqw)' : len <= 4 ? 'min(68cqh, 26cqw)' : len <= 8 ? 'min(42cqh, 17cqw)' : 'min(28cqh, 12cqw)');
       w.style.setProperty('--fz', fz);
       if (mode === 'scroll') {
-        const rep = p.repeat || 3;
+        const rep = p.repeat || 6;
         const unit = `<b>${esc(txt)}</b>`;
         w.innerHTML = `<div class="track">${new Array(rep).fill(unit).join('<span class="dot">·</span>')}</div>`;
       } else {
@@ -48,7 +48,7 @@
         const fin = E.outCubic(prog(lt, 0, 0.35));
         const op = clamp(fin * outFade);
         const dir = p.dir === 'right' ? 1 : -1;
-        const spd = p.speed == null ? 34 : p.speed;
+        const spd = p.speed == null ? 20 : p.speed;
         const startX = dir < 0 ? 18 : -48;
         const x = startX + dir * lt * spd;
         s.w.style.opacity = op.toFixed(3);

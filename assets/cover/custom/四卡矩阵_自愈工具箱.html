@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="fontlist.js"></script><script src="data.js"></script><script src="cover-kit.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box} html,body{background:#000;overflow:hidden}
+#root{background:#0C0A09;color:#FAFAF9;font-weight:900;overflow:hidden}
+.bg-amber{position:absolute;inset:0;background:
+  radial-gradient(62% 50% at 20% 12%, rgba(245,158,11,.34), transparent 68%),
+  radial-gradient(52% 46% at 85% 84%, rgba(234,88,12,.26), transparent 66%),
+  linear-gradient(155deg,#1A140C 0%,#0C0A09 58%,#060505 100%);}
+.hazard{position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(-45deg,#F59E0B,#F59E0B 18px,#1C1917 18px,#1C1917 36px);z-index:5}
+.top-bar{position:absolute;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:7px 22px;border-radius:10px;border:2px solid rgba(251,191,36,.68);background:rgba(28,25,23,.94);color:#FDE68A;font-family:var(--en);font-weight:900;white-space:nowrap}
+.top-bar .tag-r{background:#F59E0B;color:#0C0A09;padding:4px 16px;border-radius:6px;font-weight:900}
+.ttl{z-index:4;font-weight:900}
+.ttl .l1{color:#FFFFFF;text-shadow:0 6px 20px rgba(0,0,0,.80)}
+.ttl .l2{color:#FBBF24;text-shadow:0 6px 20px rgba(0,0,0,.80)}
+.ttl .hl{color:#22D3EE}
+.subbar{position:absolute;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#FBBF24;color:#0C0A09;font-weight:900;border-radius:12px;white-space:nowrap}
+.subbar em{font-style:normal;background:#0C0A09;color:#22D3EE;padding:5px 15px;border-radius:8px;font-size:.86em;flex:none}
+.tcard{position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:rgba(26,23,21,.96);border:2.5px solid rgba(251,191,36,.56);border-left:8px solid #F59E0B;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.56)}
+.tcard.cyan{border-color:rgba(34,211,238,.60);border-left-color:#22D3EE}
+.t-kicker{display:flex;align-items:center;justify-content:space-between;line-height:1.15}
+.t-kicker i{font-style:normal;font-family:var(--en);color:#FDE68A;background:rgba(245,158,11,.20);border:1px solid rgba(251,191,36,.44);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.t-kicker b{color:#6EE7B7;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.tcard.cyan .t-kicker i{color:#A5F3FC;background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.45)}
+.t-hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.12}
+.t-hero strong{color:#FFFFFF;white-space:nowrap;font-weight:900}
+.t-hero span{font-family:var(--en);color:#FBBF24;white-space:nowrap;font-weight:900;flex:none}
+.tcard.cyan .t-hero span{color:#22D3EE}
+.t-lines{display:flex;flex-direction:column;gap:6px;width:100%}
+.t-lines p{color:#FEF3C7;font-weight:800;line-height:1.28;white-space:nowrap}
+.tcard.cyan .t-lines p{color:#CFFAFE}
+.t-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.t-pills span{background:rgba(255,255,255,.11);border:1.5px solid rgba(255,255,255,.20);color:#FAFAF9;font-weight:900;padding:9px 6px;border-radius:8px;text-align:center;white-space:nowrap;line-height:1.18}
+.t-cta{background:linear-gradient(90deg,#F59E0B,#FBBF24);color:#0C0A09;font-weight:900;padding:10px 10px;border-radius:9px;text-align:center;white-space:nowrap;line-height:1.2}
+</style></head><body><div id="root"></div><script>
+const D = KIT.boot(), W = KIT.W, H = KIT.H, V = KIT.V, px = KIT.px, root = KIT.root;
+KIT.el('div', 'bg-amber', '', root);
+KIT.el('div', 'hazard', '', root);
+(async () => {
+  await KIT.fonts();
+  const m = px(V ? 34 : 38);
+  KIT.init(root, W, H, { margin: m, gap: px(16) });
+
+  const pBox = V
+    ? { x: Math.round(W * .43), y: Math.round(H * .525), w: Math.round(W * .57), h: Math.round(H * .475) }
+    : { x: Math.round(W * .52), y: Math.round(H * .415), w: Math.round(W * .48), h: Math.round(H * .585) };
+  if (KIT.PER) {
+    const p = await KIT.person(KIT.PER, pBox, 'r');
+    p.style.filter = `drop-shadow(0 0 ${px(22)}px rgba(245,158,11,.34))`;
+    p.style.zIndex = 2;
+  }
+
+  const topBar = KIT.el('div', 'top-bar',
+    `<span>ANTIGRAVITY AUTO-HEAL · 智能自愈工具箱</span><span class="tag-r">免Python · 免Node</span>`,
+    root, { left: m + 'px', top: px(V ? 22 : 15) + 'px', width: (W - m * 2) + 'px', fontSize: px(V ? 23 : 21) + 'px' });
+  KIT.track(topBar);
+
+  // 一级视觉：超巨号通栏主标题（~145-158px）
+  const tTop = topBar.offsetTop + topBar.offsetHeight + px(V ? 10 : 6);
+  const t = KIT.el('div', 'ttl',
+    `<span class="ln l1">官方更新变英文？</span><span class="ln l2">双击<span class="hl">3秒</span>自动恢复</span>`,
+    root);
+  KIT.fitFullTitle(t, tTop, { fullWidth: true, maxH: H * (V ? 0.25 : 0.286), lineGap: px(V ? 6 : 4) });
+  KIT.track(t);
+
+  // 二级视觉：通栏高亮横幅
+  const subTop = t.offsetTop + t.offsetHeight + px(V ? 10 : 6);
+  const subH = px(V ? 60 : 48);
+  const sub = KIT.el('div', 'subbar',
+    `<span>告别手动重打补丁 · 直接复用软件内置原生内核</span><em>即解即用</em>`,
+    root, { left: m + 'px', top: subTop + 'px', width: (W - m * 2) + 'px', height: subH + 'px', fontSize: px(V ? 29 : 27) + 'px' });
+  KIT.track(sub);
+
+  // 三级视觉：4 步 Bento 流程矩阵环绕人物，卡片副标严格受控，双行卖点+底部标签饱满扎实
+  const top0 = subTop + subH + px(V ? 14 : 12), bot = H - px(V ? 28 : 22);
+  const gap = px(V ? 14 : 12), padY = px(13), padX = px(16);
+  const maxWAt = (y0, y1) => {
+    const fr = KIT.free(y0, y1);
+    const l = fr.find(f => f.side === 'l' || f.side === 'o');
+    return l ? Math.floor(l.b - m) : Math.floor(W * .46);
+  };
+
+  let boxes;
+  if (V) {
+    const pTop = Math.min(KIT.personTop() - gap, top0 + Math.round((bot - top0) * 0.34));
+    const hTop = pTop - top0;
+    const wHalf = Math.floor((W - m * 2 - gap) / 2);
+    const yMid = pTop + gap, remH = bot - yMid - gap;
+    const hL1 = Math.round(remH * 0.50), hL2 = remH - hL1;
+    boxes = [
+      { x: m, y: top0, w: wHalf, h: hTop },
+      { x: m + wHalf + gap, y: top0, w: W - m * 2 - wHalf - gap, h: hTop },
+      { x: m, y: yMid, w: maxWAt(yMid, yMid + hL1), h: hL1 },
+      { x: m, y: yMid + hL1 + gap, w: maxWAt(yMid + hL1 + gap, bot), h: hL2 }
+    ];
+  } else {
+    const remH = bot - top0 - gap, hR1 = Math.round(remH * 0.50), hR2 = remH - hR1;
+    const wR1 = maxWAt(top0, top0 + hR1), w1A = Math.floor((wR1 - gap) / 2);
+    const yR2 = top0 + hR1 + gap, wR2 = maxWAt(yR2, bot), w2A = Math.floor((wR2 - gap) / 2);
+    boxes = [
+      { x: m, y: top0, w: w1A, h: hR1 },
+      { x: m + w1A + gap, y: top0, w: wR1 - w1A - gap, h: hR1 },
+      { x: m, y: yR2, w: w2A, h: hR2 },
+      { x: m + w2A + gap, y: yR2, w: wR2 - w2A - gap, h: hR2 }
+    ];
+  }
+
+  const heroMax = px(V ? 44 : 40), lineMax = px(V ? 28 : 26), kickFs = px(V ? 21 : 19), pillFs = px(V ? 25 : 22);
+  const place = (b, cls, html) => KIT.el('div', cls, html, root, {
+    left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', padding: padY + 'px ' + padX + 'px'
+  });
+
+  const c1 = place(boxes[0], 'tcard',
+    `<div class="t-kicker"><i>STEP 01 · INSTALL</i><b>一键双注入 ✓</b></div>
+     <div class="t-hero"><strong>双击安装与恢复</strong><span>100%</span></div>
+     <div class="t-lines"><p>自动检测运行进程安全释放锁</p><p>汉化包与额度看板一次性装齐</p></div>
+     <div class="t-pills"><span>✓ 零命令行操作</span><span>✓ 自动重启生效</span></div>`);
+
+  const c2 = place(boxes[1], 'tcard cyan',
+    `<div class="t-kicker"><i>STEP 02 · SHORTCUT</i><b>桌面自愈 ✓</b></div>
+     <div class="t-hero"><strong>桌面生成恢复图标</strong><span>3.0s</span></div>
+     <div class="t-lines"><p>官方版本升级覆盖原始核心包</p><p>双击桌面图标3秒自动恢复模块</p></div>
+     <div class="t-pills"><span>✓ 免找安装目录</span><span>✓ 配置永久保留</span></div>`);
+
+  const c3 = place(boxes[2], 'tcard cyan',
+    `<div class="t-kicker"><i>STEP 03 · SYNC</i><b>多镜像加速 ✓</b></div>
+     <div class="t-hero"><strong>GitHub 自动追新</strong><span>SYNC</span></div>
+     <div class="t-lines"><p>启动即拉取最新看板与翻译词库</p><p>内置镜像加速断网直跑本地版</p></div>
+     <div class="t-pills"><span>✓ 词库实时同步</span><span>✓ 离线兜底可用</span></div>`);
+
+  const c4 = place(boxes[3], 'tcard',
+    `<div class="t-kicker"><i>STEP 04 · RESTORE</i><b>备份校验 ✓</b></div>
+     <div class="t-hero"><strong>无损还原官方英文</strong><span>FREE</span></div>
+     <div class="t-lines"><p>注入前自动校验并备份原始文件</p><p>随时一键清补丁切回纯净原版</p></div>
+     <div class="t-cta">评论区打「工具箱」进群免费领</div>`);
+
+  [c1, c2, c3, c4].forEach((c, idx) => {
+    const iw = boxes[idx].w - padX * 2;
+    c.querySelector('.t-kicker').style.fontSize = kickFs + 'px';
+    KIT.fitLine(c.querySelector('.t-hero'), iw, heroMax, px(24));
+    c.querySelectorAll('.t-lines p').forEach(p => KIT.fitLine(p, iw, lineMax, px(18), true));
+    const pills = c.querySelector('.t-pills');
+    if (pills) pills.style.fontSize = pillFs + 'px';
+    const cta = c.querySelector('.t-cta');
+    if (cta) KIT.fitLine(cta, iw - px(20), px(V ? 28 : 25), px(18));
+    KIT.track(c);
+  });
+
+  KIT.ready('#0C0A09');
+})();
+</script></body></html>

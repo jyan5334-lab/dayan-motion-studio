@@ -42,12 +42,12 @@
 ## 界面与媒体
 | 组件 | 用途 | 主要 props |
 |---|---|---|
-| `window` | 软件 / 浏览器窗口：真录屏或截图；局部放大、光标点击、便签、圈选；`sim:true` 标"界面示意" | `seq`/`image` `title` `badge` `chrome: mac/browser/none` `dark` `zoom:[{at,x,y,s,dur}]` `cursor:[{at,x,y,click}]` `callouts:[{at,x,y,text,out}]` `highlight:[{at,box,label}]` `sim` |
+| `window` | 软件 / 浏览器窗口：真录屏或截图；**局部放大居中**、光标点击、便签、圈选；`sim:true` 标"界面示意" | `seq`/`image` `title` `badge` `chrome: mac/browser/none` `dark` `zoom:[{at,x,y,s,dur,center}]`（默认 `center:true` 自动将 `(x,y)` 平滑放大居中且不露黑边） `cursor:[{at,x,y,click}]` `callouts:[{at,x,y,text,out,followZoom}]` `highlight:[{at,box,label}]` `selfZoom`（原片自带缩放时标 `true` 锁定） `sim` |
 | `phone` | 手机：通知角标跳涨 / 消息列表 / 录音波形 / 截图 | `mode: list/record` `title` `badge:{from,to,at,dur,max}` `items:[{who,t,icon,at}]` `image`/`seq` |
 | `doc` | 文档：逐行高亮 + 批注 + 字数计数 | `title` `tag` `text:[…]`/`lines` `highlights:[{line, at, tone, note}]` `counter:{from,to,max,at,dur,label}` `typing` |
 | `chat` | 对话回放（AI 先打点再出字） | `msgs:[{who: me/ai, t, at|cue, think}]` `title` `icon` `dark` |
 | `progress` | 任务进度 + 确认弹窗 + 完成 | `title` `from` `to` `at` `dur` `steps` `dialog:{at, pressAt, title, text}` `done:{at, text}` |
-| `media` | 素材卡（截图 / 录屏帧 / 照片） | `src`/`seq` `fit` `frame: card/glass/polaroid/none` `radius` `tilt` `kenburns` `caption` |
+| `media` | 素材卡（截图 / 录屏帧 / 照片），支持局部放大居中 | `src`/`seq` `fit` `frame: card/glass/polaroid/none` `radius` `tilt` `zoom:[{at,x,y,s,dur,center}]` `kenburns` `selfZoom` `caption` |
 | `logo` | 品牌字卡 / 玻璃 Logo / 金属大字（真实 logo 图放 `src`，提到这个品牌时出现） | `text` `sub` `src` `icon` `style: glass/solid/metal` `brand`（用引擎自带官方图标：claude / codex / openai / doubao / workbuddy / deepseek …，见 engine/logos/） `size`（logo 图高度 px，字号随之，默认 90） `row`（logo 和名字横排） `litAt`（先占位、念到才亮：图层 `at` 时先出一张虚线空卡、不露 logo 和名字，到 `litAt` 秒（相对图层 at）亮起、logo 弹进去；用在下文已经定好的列举，见 playbook「先占位，念到才亮」） |
 | `sticker` | 图标 / emoji 贴纸 | `icon` `text` `style: round/plain/hl` `rotate` `bob` |
 | `mark` | 圈选 / 下划线 / 荧光笔 | `style: box/circle/under/marker` `label` `dur` |

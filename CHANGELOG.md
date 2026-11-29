@@ -1,5 +1,54 @@
 # 更新记录
 
+- **1.17.15**（用户 2026-11-30 验收《谷歌反重力新手必改6项设置与防踩坑指南》v3 后定稿：六条剪辑执行硬边界锁进引擎与代码质检 + 4 个新动效正式入库）：
+  - **人物背后大字升级（`effects/fx-depth-word/component.js` / `scripts/dms.py` `cmd_lint` / `engine/core.js`）**：默认字色改为纯白 `#FFFFFF`、3–4 字默认字号提升至 `min(68cqh, 26cqw)`、`mode:"scroll"` 默认 `repeat:6 / speed:20`；`lint` 硬拦截落在脖子/口鼻区的静态 `pop` 大字（`centerY > 0.42`），强制改为额头后方或横向滚动；`core.js` 豁免 `.m-scroll` 内层 `.track` 误报。
+  - **录屏圈选精度与防裁切闭环（`engine/components-ui.js` / `engine/themes.css` / `scripts/dms.py`）**：`window` `highlight` 新增 `dur` 退场与自动避边（`y < 0.09` 自动下翻 `.lbl-bot` 防顶栏裁切、`x > 0.68` 自动右对齐 `.lbl-right` 防右边界裁切）；`lint` 硬拦截同一 `window` 内重叠且未写 `out`/`dur` 的多圈选框，并校验 `fit:contain` 演示框宽高比贴近 16:9（1.55–1.95）。
+  - **语义级真实交互模拟硬拦截（`scripts/dms.py` `cmd_direct`）**：新增【语义模拟不到位】检查项，口播提到「评论区打/扣/留言/回复」等可模拟现实操作时，若未使用真实模拟手机交互动效（如 `fx-phone-comment-send`）或仍用扁平 `fx-comment-ask`，直接拦截。
+  - **防外延标注入画 + 防底框溢出 + 短标题单行不换行 + 下划线居中（`scripts/dms.py` / `engine/core.js` / `engine/themes.css`）**：`lint` 硬拦 `fx-settings-toggle` 带非空 `note` 且右沿 `> 0.80`；`core.js` 新增圆角底框容器文字溢出硬错与短标题/标签折行检测；`.c-chapter.ch-bar` 装饰线改为居中不穿字。
+  - **隐身人物免 404 修复（`engine/presenter.js`）**：`if (on && g.o > 0.001)` 彻底根治 `cutout → hidden` 时触发的无效 `matte/` 请求。
+  - **4 个新建高精语义动效经验收正式入库（均过四比例 `effect check` + `editcheck` 零错）**：`#02-06 fx-quota-drain`（夜间偷跑额度警报）、`#09-09 fx-context-compact`（上下文膨胀与压缩）、`#07-07 fx-cheat-sheet`（口诀截屏收藏卡）、`#05-07 fx-phone-comment-send`（手机评论区打字留言）。
+
+- **1.17.14**（用户 2026-11-30 验收定稿：语义驱动 + 参考图极客精简骨架封面规范写入 `kickoff` 与 `cover.md`）：
+  - **优化剪辑前 `kickoff` 第 4 步封面提问（`SKILL.md` / `references/cover.md` / `scripts/dms.py`）**：将「参考图极客精简风 · 按文章/口播语义 + 人物资产自动设计」设为默认推荐项，出 1 套横 4:3 + 竖 3:4，**去掉原先选自定义后还需追问套数与风格方向的冗余步骤**；
+  - **固化「语义驱动 + 参考图黄金骨架」规范（`references/cover.md`）**：明确背景/配色/光影/悬浮 Logo 随文章语义（如 Antigravity / Codex / Claude / 宇宙等）动态切换，固定采用「顶部胶囊 + 2 行大标题 + 亮色副标题条 + 一侧 2–3 张透气玻璃卡 + 另一侧锁五官人物氛围光互动」主次结构。
+
+- **1.17.13**（用户 2026-11-29 全链路排查定稿：打通 kickoff 触发条件 + 有无真人精准分流 + 全比例全形态零重叠闭环）：
+  - **打通 `kickoff` → `scaffold` 有无真人触发链（`scripts/dms.py` / `SKILL.md` / `AGENTS.md`）**：`kickoff` 第 1 步新增「正片有没有真人出镜」提问并输出全画幅全局铁律与有无真人触发分支；`scaffold` 新增 `--no-presenter` 参数并自动识别纯音频母版（自动将 `presenter.keys` 设为 `hidden`，不再给无真人片生成虚假全屏/圆窗人物关键帧）。
+  - **全形态人物零重叠闭环（`scripts/dms.py` / `engine/core.js`）**：
+    - `cmd_lint` 新增 `_presenter_rect()` 与 `_resolve_box_for_lint()`，从原先仅检查 `cutout` 升级为覆盖**全部非全屏人物窗形态**（`circle`/`circle-big`/`pip`/`card`/`story`/`window`/`cutout`/竖屏 `side`）与**全部 `box` 写法**（显式坐标 / 命名 `zone` / 内置预设 `BOXES`）的硬错误拦截；无真人时自动豁免人物重叠，专守素材间与字幕零重叠；
+    - `core.js` `DMS.overflowCheck` 新增全屏人物（`full`）**人脸遮挡硬拦截**（`动效遮挡人物面部`），并修复 `DMS.BOXES` 中 `left`/`right`/`top-left`/`top-right` 互叠与 `demo`/`lower`/`quote`/`wide` 越过双语字幕线的内置隐患；
+    - `zone_box()` 新增 `_sub_ceil()` 自动夹紧，确保 16:9 / 4:3 / 3:4 / 9:16 下无论双语/纯中文/无字幕，`zone` 永不压字幕；
+    - `cmd_direct` 新增无真人开场前 1 秒主题明确性检查、短片（< 4 段）同样查纯文字空洞，并在首行打印画幅与有无真人分支模式。
+
+- **1.17.12**（用户 2026-11-29 定稿：视频剪辑包装与录屏放大居中全比例通用升级）：
+  - **真·录屏放大居中（`engine/components-ui.js` / `engine/components.js`）**：修复 `window.zoom` 此前仅用 `transformOrigin + scale` 导致目标按钮仍钉在角落不居中的底层缺陷——升级为 `translate + scale` 自动将目标 `(x, y)` 平滑移至视口正中并夹紧边缘不露黑边（默认 `center: true`），光标 `cursor` 与便签 `callouts` 同步像素锁定跟随；同时为 `media` 组件补齐同款 `zoom` 放大居中能力。
+  - **杜绝录屏“木瞪瞪”平铺（`scripts/dms.py` `cmd_direct`）**：不再把静止平铺的 `window` / `media` 无条件豁免为动态组件，新增全比例通用的 **【录屏未放大聚焦】** 导演检查——凡口播提到界面按钮/菜单/设置/顶栏/文件等局部细节，或素材静态平铺 ≥ 4.5s 且未做 `zoom` 聚焦的，一律拦截（原片自带缩放特效时写 `selfZoom: true` 锁定原画放行）。
+  - **彻底拉齐 3:4 / 9:16 与 4:3 / 16:9 动效包装标准（`scripts/dms.py` / `engine/core.js`）**：
+    - `dms.py effect check` 补齐 **3:4（1080×1440）**，所有新建动效必过 `16:9 / 4:3 / 3:4 / 9:16` 四画幅渲染与逐帧试跑；
+    - 重修 `ZONES['portrait']`（区分上/下角人物窗 `corner-tr/tl` 与 `corner-r/l`，消除竖屏 16% 空白带）并改由内容区实际像素宽高比决定 `zone-main/aside` 左右切或上下切，消灭 3:4 极扁压缩条；
+    - `cmd_lint` 补齐命名 `zone` 解析，使层间重叠、字幕禁区、抠像人物（升级为硬错误）全比例无盲区；`layout_density` 统一饱满度下限从 42% 提至 **55%**；
+    - `core.js` `DMS.overflowCheck` 新增真实 DOM **动效压人物窗** 硬错误拦截与**非全屏段真实渲染留空**告警，对所有画幅用同一把像素尺子；
+  - **全套文档同步（`SKILL.md` / `AGENTS.md` / `references/orchestration.md` / `references/playbook.md` / `references/components.md`）**：统一写入全比例通用剪辑包装与录屏放大居中铁律。
+
+- **1.17.11**（用户 2026-11-29 封面验收后定稿：全比例通用封面版式标准 + 自动留空/主次校验）：
+  - **排查并根治 3:4 效果弱于 4:3 的 5 项规则根因（`references/cover.md` / `SKILL.md` / `AGENTS.md`）**：废除「横版用 `KIT.free` 铺满、竖版走 `KIT.flow` 放 1–3 个元素」的分叉写法；所有画幅（3:4 / 4:3 / 9:16 / 16:9 / 1:1）统一采用「顶栏 + 两行通栏主标题（≥ 110u）+ 通栏副标题条 + 四卡 Bento 矩阵（`KIT.personTop()` 头顶双栏 + `KIT.free(y0, y1)` 人物身侧阶梯贴边）」骨架，卡内 4 层（状态条 + 40–44u 副标 + 双行描述/数据 + 底部标签/CTA），确立「补文案 → 改布局 → 加卡」的防留空处理顺序。
+  - **固化标准样例入技能库（`assets/cover/custom/`）**：存入用户验收通过的 `四卡矩阵_极客汉化.html`、`四卡矩阵_自愈工具箱.html`、`四卡矩阵_上下文看板.html` 与 `四卡矩阵_标准样张.jpg`。
+  - **代码级硬校验升级（`assets/cover/cover-kit.js` / `scripts/cover.mjs` / `scripts/dms_cover.py`）**：
+    - `cover-kit.js` 新增 `KIT.fitFullTitle`（全比例通栏 + 缩高后自动重算字距）、`KIT.fitLine`（子项真实宽防 flex 挤压重叠）、`KIT.personTop()`（人物最高像素行）与 `KIT.layoutStd()`（全比例统一校验：主标题 ≥ 110u、卡片字 ≤ 主标题 42%、卡片最小字 ≥ 16u、卡片真实字高 ≥ 56%、人物外覆盖 ≥ 86%、最大空洞 ≤ 2.5%、自动忽略人物侧边 < 14% 画宽的呼吸缝）；
+    - `cover.mjs` 与 `dms_cover.py` 每张输出一行 `[版面]` 实测指标，并允许无 `timeline.json` 时用最小 `edit.json` 单独出封面；
+    - 正反例回归通过：3 套标准样例 6 张全部 0 告警（人物外覆盖 94–100%、空洞 0.1–1.0%、主次比 0.25–0.33），复刻旧稀疏版式反例在 3:4 / 4:3 上全部触发拦截。
+
+- **1.17.10**（用户 2026-11-27 定，补全全球及中国主流 AI Agent 高清矢量 Logo + 明确生图配额边界）：
+  - **补全 19 个主流 AI Agent 官方矢量 SVG（`engine/logos/`）**：新增 `antigravity`（谷歌反重力）、`manus`、`coze`、`dify`、`n8n`、`perplexity`、`lovable`、`v0`、`devin`、`cline`、`roocode`、`openclaw`、`opencode`、`replit`、`notebooklm`、`yuanbao`（腾讯元宝）、`stepfun`（阶跃星辰）、`baichuan`、`skywork`（天工），均可在视频 `logo` 组件和封面 HTML 中直接调用（无需现找或假画）。
+  - **明确封面生图配额边界（`references/cover.md`）**：只要人物来自本地资产库，做氛围灯光、彩色轮廓光、发光 Logo 与语义 UI 一律走 `cover.mode: "custom"` 本地 HTML + `dms.py cover` 零配额链路，严禁误调 AI 生图模型；仅在需要新造人物动作或纯写实 3D 背景时才调用生图模型。
+
+- **1.17.9**（用户 2026-11-27 定，封面人物零美颜零改脸硬约束）：
+  - **禁止对已有/补发人物资产美颜或改脸（`references/cover.md` / `SKILL.md` / `AGENTS.md`）**：只要工作库已有对应人物资产或用户补发了人物照，在无特定条件时**严禁美颜、磨皮或过度美化，严禁改变人物任何面部特征与表情**（优先原图直接抠像合成，杜绝 AI 生图重绘导致五官形变、表情失真或额外生痣）；**仅允许适当处理人物的光线明暗度、色温对比以匹配封面风格，或叠加有颜色的环境光 / 轮廓光**。
+
+- **1.17.8**（用户 2026-11-27 封面试跑验收后定稿）：
+  - **封面语境 Logo 人物互动 + 语义 UI 编排（`references/cover.md` / `SKILL.md` / `AGENTS.md`）**：口播提到哪个产品、Agent 或品牌（如谷歌反重力、Codex、豆包、苹果等），封面必须出现对应官方 Logo；从人物资产库挑选契合动作的本人照片，编排手托发光 Logo、食指指向 Logo 等自然互动（保持五官与痣不变、不镜像），并围绕口播核心功能编排语义 UI 模块（如汉化开关、额度/上下文小窗等）。
+  - **封面零遮挡人物全躯干（含手部/手臂/肩膀）硬规则**：严禁任何标题、卡片、徽章或底条与人物主体重叠或遮挡人物任何部位（重点防底部提醒条压住人物手部或手臂）；无论模板、自定义 HTML 还是 AI 生图封面，出现压手/压人即判不合格，写入交付前自检清单。
+
 - **1.17.7**（用户 2026-11-27 定，人物背后嵌字 + 开场双模式 + 退场节拍 + 抠像编排与禁区）：
   - **人物背后嵌入文字升级（`effects/fx-depth-word`）**：配合 `scene.personFront: true` 在抠像人物后方嵌入标题、数字或关键词，新增 `pos: "center"`（居中正后方）、`mode: "scroll"`（人物后方横向滚动穿过）、按字数自适应字号及 `hold` 自动平滑消失退场。
   - **黄金前 5 秒控流失与灵活开场模式（`SKILL.md` / `playbook.md` / `orchestration.md` / `AGENTS.md`）**：明确前 2 秒控流失（目标 ≤30%）、前 5 秒亮清重点的核心指标，开场不强绑全屏封面标题——**横拍**支持「第 1s 钩子封面切人物全屏」或「第一帧直接人物全屏 + 安全区适中动效 / 人物背后嵌字」；**竖拍**支持「前 0.5–1s 钩子标题切分屏」或「第一帧直接人物+演示区并存 + 本期重点标题」（均不切全景）。`dms.py lint` 放行开场第 1 秒从钩子封面切入人物的快切，不再误报。

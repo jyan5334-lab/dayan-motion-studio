@@ -41,6 +41,8 @@ for (const j of jobs) for (const [w, h, tag] of [[1080, 1440, '竖屏3比4'], [1
   if (low.length) console.log(`[对比度] ${j.name} ${tag} 还有 ${low.length} 处偏低：` + low.join('；'));
   const iss = await p.evaluate(() => window.__coverIssues || []);
   if (iss.length) console.log(`[排版] ${j.name} ${tag}：` + iss.join('；'));
+  const mt = await p.evaluate(() => window.__coverMetrics || null);   // 全比例通用版面标准的实测值（自定义封面）
+  if (mt) console.log(`[版面] ${j.name} ${tag}：人物外覆盖 ${Math.round(mt.fill * 100)}% · 最大空洞 ${(mt.hole * 100).toFixed(1)}% · 主标题 ${mt.titlePx[0]}–${mt.titlePx[1]}px · 卡片字 ${mt.cardPx[0]}–${mt.cardPx[1]}px（卡片/主标题 ${mt.ratio}）`);
   await p.screenshot({ path: path.join(out, `${j.name}_${tag}.png`), clip: { x: 0, y: 0, width: w, height: h } });
   await p.close();
 }

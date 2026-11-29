@@ -52,25 +52,69 @@
       if (p.image || p.seq) { img = el('img', 'wimg', null, cam); if (p.image) img.src = p.image; if (p.fit) img.style.objectFit = p.fit; }
       if (p.html) el('div', 'whtml', p.html, cam);
       if (p.sim) el('div', 'simtag', '界面示意', e);
-      const marks = (p.highlight || []).map(h => { const m = el('div', 'wmark', h.label ? `<span>${esc(h.label)}</span>` : '', cam); Object.assign(m.style, { left: h.box[0] * 100 + '%', top: h.box[1] * 100 + '%', width: h.box[2] * 100 + '%', height: h.box[3] * 100 + '%' }); return { m, h }; });
+      const marks = (p.highlight || []).map(h => {
+        const cls = 'wmark' + (h.box[1] < 0.09 ? ' lbl-bot' : '') + (h.box[0] > 0.68 ? ' lbl-right' : '');
+        const m = el('div', cls, h.label ? `<span>${esc(h.label)}</span>` : '', cam);
+        Object.assign(m.style, { left: h.box[0] * 100 + '%', top: h.box[1] * 100 + '%', width: h.box[2] * 100 + '%', height: h.box[3] * 100 + '%' });
+        return { m, h };
+      });
       const notes = (p.callouts || []).map(c => { const n = el('div', 'wnote', esc(c.text), vp); n.style.left = c.x * 100 + '%'; n.style.top = c.y * 100 + '%'; return { n, c }; });
       const cur = p.cursor ? el('div', 'wcur', '<svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><i class="rip"></i>', vp) : null;
       return { img, cam, marks, notes, cur };
     },
     update(e, lt, p, s) {
       if (s.img && p.seq) setImg(s.img, seqSrc(p.seq, lt));
-      /* 镜头：zoom 关键帧 [{at, x, y, s, dur}]，x/y 为放大中心（0..1） */
-      let z = { x: 0.5, y: 0.5, s: 1 };
-      (p.zoom || []).forEach(k => { if (lt >= k.at) { const q = E.smooth(prog(lt, k.at, k.dur || 0.7)); z = { x: lerp(z.x, k.x == null ? 0.5 : k.x, q), y: lerp(z.y, k.y == null ? 0.5 : k.y, q), s: lerp(z.s, k.s || 1, q) }; } });
-      s.cam.style.transformOrigin = `${z.x * 100}% ${z.y * 100}%`;
-      s.cam.style.transform = `scale(${z.s})`;
-      s.marks.forEach(({ m, h }) => { const k = E.inOutCubic(prog(lt, h.at || 0, 0.45)); m.style.opacity = k > 0 ? 1 : 0; m.style.setProperty('--mk', k.toFixed(3)); if (h.out != null && lt > h.out) m.style.opacity = 1 - prog(lt, h.out, 0.3); });
-      s.notes.forEach(({ n, c }) => { const k = prog(lt, c.at || 0, 0.4); n.style.opacity = clamp(k * 3) * (c.out != null ? 1 - prog(lt, c.out, 0.3) : 1); n.style.transform = `translate(-50%,-100%) scale(${lerp(0.6, 1, E.spring(k))}) rotate(-2deg)`; });
+      /* 镜头推近并居中：zoom 关键帧 [{at, x, y, s, dur, center}]，x/y 为目标中心（0..1）；
+         默认 center=true 将目标点平滑移到视口正中（0.5, 0.5）并夹紧边缘绝不露黑边（全比例通用） */
+      let z = { x: 0.5, y: 0.5, s: 1, center: true };
+      (p.zoom || []).forEach(k => {
+        if (lt >= k.at) {
+          const q = E.smooth(prog(lt, k.at, k.dur || 0.7));
+          z = {
+            x: lerp(z.x, k.x == null ? 0.5 : k.x, q),
+            y: lerp(z.y, k.y == null ? 0.5 : k.y, q),
+            s: lerp(z.s, k.s || 1, q),
+            center: k.center !== false,
+          };
+        }
+      });
+      let tx = 0, ty = 0;
+      if (z.center && z.s > 1) {
+        tx = clamp(0.5 - z.x * z.s, 1 - z.s, 0);
+        ty = clamp(0.5 - z.y * z.s, 1 - z.s, 0);
+        s.cam.style.transformOrigin = '0 0';
+        s.cam.style.transform = `translate(${(tx * 100).toFixed(3)}%, ${(ty * 100).toFixed(3)}%) scale(${z.s.toFixed(4)})`;
+      } else {
+        s.cam.style.transformOrigin = `${z.x * 100}% ${z.y * 100}%`;
+        s.cam.style.transform = `scale(${z.s.toFixed(4)})`;
+      }
+      const mapPt = (px, py) => (z.center && z.s > 1)
+        ? [px * z.s + tx, py * z.s + ty]
+        : [z.x + (px - z.x) * z.s, z.y + (py - z.y) * z.s];
+      s.marks.forEach(({ m, h }) => {
+        const k = E.inOutCubic(prog(lt, h.at || 0, 0.45));
+        const outT = h.out != null ? h.out : (h.dur != null ? (h.at || 0) + h.dur : null);
+        let op = k > 0 ? 1 : 0;
+        if (outT != null && lt > outT) op = clamp(1 - prog(lt, outT, 0.3));
+        m.style.opacity = op.toFixed(3);
+        m.style.setProperty('--mk', (k * op).toFixed(3));
+      });
+      s.notes.forEach(({ n, c }) => {
+        const k = prog(lt, c.at || 0, 0.4);
+        n.style.opacity = clamp(k * 3) * (c.out != null ? 1 - prog(lt, c.out, 0.3) : 1);
+        if (c.followZoom !== false && z.s > 1) {
+          const [nx, ny] = mapPt(c.x, c.y);
+          n.style.left = (clamp(nx, 0.14, 0.86) * 100) + '%';
+          n.style.top = (clamp(ny, 0.18, 0.92) * 100) + '%';
+        }
+        n.style.transform = `translate(-50%,-100%) scale(${lerp(0.6, 1, E.spring(k))}) rotate(-2deg)`;
+      });
       if (s.cur) {
         const ks = p.cursor; let x = ks[0].x, y = ks[0].y, rip = -1;
         ks.forEach((k, i) => { if (i === 0) return; const pv = ks[i - 1]; const d = k.dur || 0.6; const st = k.at - d; if (lt >= st) { const q = E.inOutCubic(prog(lt, st, d)); x = lerp(pv.x, k.x, q); y = lerp(pv.y, k.y, q); } if (k.click && lt >= k.at) rip = lt - k.at; });
         if (ks[0].click && lt >= ks[0].at) rip = lt - ks[0].at;
-        s.cur.style.left = x * 100 + '%'; s.cur.style.top = y * 100 + '%';
+        const [cx, cy] = mapPt(x, y);
+        s.cur.style.left = cx * 100 + '%'; s.cur.style.top = cy * 100 + '%';
         s.cur.style.opacity = clamp(prog(lt, ks[0].at - 0.3, 0.3) * 3);
         const r = s.cur.querySelector('.rip'); r.style.opacity = rip >= 0 && rip < 0.5 ? 1 - rip * 2 : 0; r.style.transform = `translate(-50%,-50%) scale(${rip >= 0 ? 0.3 + rip * 3 : 0})`;
         s.cur.querySelector('svg').style.transform = `scale(${rip >= 0 && rip < 0.15 ? 0.82 : 1})`;
@@ -181,7 +225,28 @@
     },
     update(e, lt, p, s) {
       if (p.seq) setImg(s.img, seqSrc(p.seq, lt));
-      if (p.kenburns) { const k = p.kenburns; const q = prog(lt, 0, k.dur || 6); s.img.style.transform = `scale(${lerp(k.from || 1, k.to || 1.1, q)}) translate(${lerp(0, k.x || 0, q)}%,${lerp(0, k.y || 0, q)}%)`; }
+      if (Array.isArray(p.zoom) && p.zoom.length) {
+        let z = { x: 0.5, y: 0.5, s: 1, center: true };
+        p.zoom.forEach(k => {
+          if (lt >= k.at) {
+            const q = E.smooth(prog(lt, k.at, k.dur || 0.7));
+            z = { x: lerp(z.x, k.x == null ? 0.5 : k.x, q), y: lerp(z.y, k.y == null ? 0.5 : k.y, q), s: lerp(z.s, k.s || 1, q), center: k.center !== false };
+          }
+        });
+        if (z.center && z.s > 1) {
+          const tx = clamp(0.5 - z.x * z.s, 1 - z.s, 0), ty = clamp(0.5 - z.y * z.s, 1 - z.s, 0);
+          s.img.style.transformOrigin = '0 0';
+          s.img.style.transform = `translate(${(tx * 100).toFixed(3)}%, ${(ty * 100).toFixed(3)}%) scale(${z.s.toFixed(4)})`;
+        } else {
+          s.img.style.transformOrigin = `${z.x * 100}% ${z.y * 100}%`;
+          s.img.style.transform = `scale(${z.s.toFixed(4)})`;
+        }
+      } else if (p.kenburns) { const k = p.kenburns; const q = prog(lt, 0, k.dur || 6); s.img.style.transform = `scale(${lerp(k.from || 1, k.to || 1.1, q)}) translate(${lerp(0, k.x || 0, q)}%,${lerp(0, k.y || 0, q)}%)`; }
+    },
+    sfx: p => {
+      const a = [{ at: 0, kind: 'whoosh-soft', gain: 0.35 }];
+      (p.zoom || []).forEach(z => a.push({ at: z.at, kind: (z.s || 1) >= 1 ? 'zoom-in' : 'zoom-out', gain: 0.35 }));
+      return a;
     },
     enterSfx: 'whoosh-soft',
   };

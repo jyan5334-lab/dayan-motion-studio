@@ -1,5 +1,5 @@
 {
-"count": 77,
+"count": 81,
 "effects": [
 {
 "code": "01-01",
@@ -28,10 +28,10 @@
 {
 "code": "01-03",
 "id": "fx-depth-word",
-"name": "巨字在人身后",
+"name": "人物背后嵌入文字",
 "stage": "01",
-"use": "开场钩子、情绪词（急 / 卷 / 慌 / 爽）：一个巨字砸进画面，配合 scene.personFront 让人物压在字前面；旁边两行小标题点题",
-"props": "word 巨字（1–2 字）；color 字色；side:[{t,hl}] 旁边两行；sideAt；pos left/right 巨字在左或右；tilt 倾角",
+"use": "开场或关键重点时，在抠像人物后方嵌入巨字、标题、数字或关键词（配合 scene.personFront: true）：支持直接出现（mode:'pop'）或横向滚动（mode:'scroll'），停留后平滑消失；pos 可选 center / left / right",
+"props": "word 文字（数字/关键词/标题）；mode pop(直接出现)|scroll(横向滚动)；pos center|left|right；dir left|right；speed 滚动速度；y 纵向位置%；color 字色；hold 停留秒数后自动消失；side:[{t,hl}]；sideAt；tilt 倾角",
 "triggers": [],
 "status": "candidate",
 "presets": {},
@@ -132,6 +132,26 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"stats\": [{\"v\": 1260, \"unit\": \"万\", \"plus\": true, \"label\": \"累计播放\", \"chip\": \"▷ 本月 320 万\"}, {\"v\": 30, \"unit\": \"万\", \"label\": \"全网粉丝\"}], \"every\": 2.0}"
+},
+{
+"code": "02-06",
+"id": "fx-quota-drain",
+"name": "夜间偷跑额度警报",
+"stage": "02",
+"use": "讲睡一觉额度归零、后台常驻或定时任务/子智能体死循环偷偷消耗配额/电量的场景",
+"props": "title 面板标题；from 起始余量(默认78)；to 结束余量(默认0)；unit 单位(%)；startTime/midTime/endTime 三阶段时间标签；culprit 偷跑元凶说明；alert 归零警报章；fix 解决建议；drainAt 开始掉电时刻；drainDur 掉电时长；fixAt 建议出现时刻",
+"triggers": [
+"睡一觉",
+"归零",
+"后台常驻",
+"定时任务",
+"死循环",
+"偷跑",
+"额度消耗"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"后台配额异常消耗监控\", \"from\": 78, \"to\": 0, \"startTime\": \"23:00 睡前\", \"midTime\": \"03:15 死循环偷跑\", \"endTime\": \"08:00 睡醒\", \"culprit\": \"后台常驻 + 定时任务 / 子智能体卡死循环\", \"ale"
 },
 {
 "code": "03-01",
@@ -407,7 +427,27 @@
 "triggers": [],
 "status": "candidate",
 "presets": {},
-"example": "{\"name\": \"大琰DAYAN\", \"handle\": \"@dayan_ai\", \"verified\": true, \"time\": \"刚刚\", \"text\": \"把剪辑技能开源了：说一句话，口播自动剪好，字幕、音效、转场全带上。\", \"hl\": \"开源\", \"imgs\": [\"\", \"\"], \"likes\": 1"
+"example": "{\"name\": \"大琰DAYAN\", \"handle\": \"@XXX1\", \"verified\": true, \"time\": \"刚刚\", \"text\": \"把剪辑技能开源了：说一句话，口播自动剪好，字幕、音效、转场全带上。\", \"hl\": \"开源\", \"imgs\": [\"\", \"\"], \"likes\": 12800"
+},
+{
+"code": "05-07",
+"id": "fx-phone-comment-send",
+"name": "手机评论区打字留言",
+"stage": "05",
+"use": "讲评论区打某关键词、评论区留言免费领资料/工具箱时，出现真实模拟手机评论区界面，逐字输入关键词、点击高亮发送、留言置顶并弹出进群领取提示",
+"props": "title 帖子标题；count 初始评论数；keyword 逐字输入的关键词；placeholder 输入框提示；sendText 发送按钮字；myName 本人昵称；toast 底部成功提示；comments:[{name,t,likes}]；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
+"triggers": [
+"评论区",
+"打",
+"留言",
+"免费领",
+"粉丝群",
+"扣",
+"回复"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"评论区打「调教」领工具箱\", \"count\": 128, \"keyword\": \"调教\", \"placeholder\": \"善语结善缘，输入关键词…\", \"sendText\": \"发送\", \"myName\": \"我\", \"toast\": \"已收到「调教」· 进群免费领工具箱\", \"comments"
 },
 {
 "code": "06-01",
@@ -542,6 +582,24 @@
 "example": "{\"title\": \"AI 实测 · 第一季\", \"eps\": [{\"t\": \"Claude 做宣传片\", \"state\": \"done\"}, {\"t\": \"一句话剪口播\", \"state\": \"done\"}, {\"t\": \"技能开源\", \"state\": \"now\"}, {\"t\": \"AI 自动做封面\", \"stat"
 },
 {
+"code": "07-07",
+"id": "fx-cheat-sheet",
+"name": "口诀截屏收藏卡",
+"stage": "07",
+"use": "讲结尾总结3到5句保命口诀、避坑清单或操作心法，引导观众截屏收藏的高颜值卡片",
+"props": "title 标题；badge 右上截屏角标；footer 底部提示条；items:[{no 编号, tag 标签, t 口诀文字, hl 高亮词, at|cue 点亮时刻}]；startAt 首条时刻；stagger 错峰间隔",
+"triggers": [
+"口诀",
+"截屏收藏",
+"保命口诀",
+"总结卡片",
+"避坑清单"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"调教保命四句口诀\", \"badge\": \"建议截屏收藏\", \"footer\": \"遇到报错或额度告急 · 照着口诀直接排坑\", \"items\": [{\"no\": \"01\", \"tag\": \"安全\", \"t\": \"沙箱打开锁目录，极速放行不卡手\", \"hl\": \"沙箱打开\"}, {\"no\": \"02"
+},
+{
 "code": "08-01",
 "id": "fx-glitch-hit",
 "name": "故障闪切",
@@ -643,7 +701,7 @@
 "name": "浏览器实拍",
 "stage": "09",
 "use": "讲到某个网站 / 官网 / 产品页（\"打开它的官网\"\"GitHub 上已经 2 万星\"）：浏览器窗口弹出，网址逐字打出，页面是真实截图，自动往下滚一段，可在某处画框高亮",
-"props": "url 网址；img 真实网页截图（长图可滚）；scroll 滚动比例 0–1（默认 0.3）；mark [x, y, w, h] 高亮框（0–1，相对窗口可视区，可选）；markLabel 高亮旁标注；tabs:[标签页标题…]",
+"props": "url 网址；img 真实网页截图（长图可滚）；scroll 滚动比例 0–1（默认 0.3）；mark [x, y, w, h] 高亮框（0–1，相对窗口可视区，可选）；markLabel 高亮旁标注（不写就只画框）；markAt 高亮框出现时刻（相对图层 at，默认网址打完后 1.5 秒，配合 cue 让框落在口播说到的那个字上）；tabs:[标签页标题…]",
 "triggers": [],
 "status": "candidate",
 "presets": {},
@@ -691,7 +749,7 @@
 "name": "AI 产品对话界面",
 "stage": "09",
 "use": "口播里出现\"跟 AI 说 / 把要求告诉它 / 提意见 / 截图发过去 / 它回我\"这类对话场景：按真实产品（Claude / ChatGPT / Codex / 豆包 / WorkBuddy / DeepSeek）的桌面端对话页还原——官方 logo、原生配色、侧边栏、输入框；我的话先在输入框逐字打出再发送，AI 先思考再逐字回复，可带截图附件",
-"props": "brand 产品（claude/chatgpt/codex/doubao/workbuddy/deepseek）；title 窗口标题；model 模型标签；history:[侧边栏会话]；msgs:[{who: me/ai, t, at, img 附件截图}]；label 角标（默认\"界面示意\"）；logo 自定义 logo",
+"props": "brand 产品（antigravity/gemini/claude/claudecode/chatgpt/codex/cursor/doubao/workbuddy/deepseek/kimi/qwen；必须与当前对话的 Agent 一致，禁止串用其他 Agent 的 logo）；name 自定义侧栏品牌名；placeholder 自定义输入框占位字；title 窗口标题；model 模型标签；history:[侧边栏会话]；msgs:[{who: me/ai, t, at, img 附件截图}]；label 角标（默认\"界面示意\"）；logo 自定义 logo",
 "triggers": [
 "告诉它",
 "提要求",
@@ -705,6 +763,26 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"brand\": \"claude\", \"title\": \"剪辑这条口播\", \"model\": \"Claude Opus\", \"history\": [\"剪辑这条口播\", \"封面怎么做\", \"字幕润色\"], \"msgs\": [{\"who\": \"me\", \"t\": \"动效要有冲击力\", \"at\": 1.2}, {\"who\""
+},
+{
+"code": "09-09",
+"id": "fx-context-compact",
+"name": "上下文膨胀与压缩",
+"stage": "09",
+"use": "讲长对话上下文像滚雪球一样膨胀爆满报413错误、敲/compact一键压缩释放大量空间的场景",
+"props": "title 标题；cmd 斜杠指令(默认/compact)；cmdDesc 指令说明；alert 爆满警报词；saved 释放结果标签；peak 峰值百分比；after 压缩后百分比；turns:[{t 轮次名, v 占比}]；startAt 起始时刻；stagger 轮次间隔；compactAt 触发压缩时刻",
+"triggers": [
+"滚雪球",
+"上下文",
+"413",
+"compact",
+"压缩",
+"重复扣费",
+"释放空间"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"上下文滚雪球扣费监控\", \"cmd\": \"/compact\", \"cmdDesc\": \"一键压缩历史记录\", \"alert\": \"413 爆满 · 重复扣费\", \"saved\": \"释放 74% 空间\", \"peak\": 96, \"after\": 22, \"turns\": [{\"t\": \"第 1 "
 },
 {
 "code": "10-01",

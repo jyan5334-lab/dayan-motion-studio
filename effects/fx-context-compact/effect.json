@@ -1,0 +1,79 @@
+{
+ "id": "fx-context-compact",
+ "name": "上下文膨胀与压缩",
+ "use": "讲长对话上下文像滚雪球一样膨胀爆满报413错误、敲/compact一键压缩释放大量空间的场景",
+ "triggers": [
+  "滚雪球",
+  "上下文",
+  "413",
+  "compact",
+  "压缩",
+  "重复扣费",
+  "释放空间"
+ ],
+ "cat": "09 界面演示",
+ "ref": "C 连续状态推进 + D 数据可视化面板",
+ "created": "2026-11-29",
+ "version": "1.0.0",
+ "props": "title 标题；cmd 斜杠指令(默认/compact)；cmdDesc 指令说明；alert 爆满警报词；saved 释放结果标签；peak 峰值百分比；after 压缩后百分比；turns:[{t 轮次名, v 占比}]；startAt 起始时刻；stagger 轮次间隔；compactAt 触发压缩时刻",
+ "example": {
+  "dur": 5.5,
+  "props": {
+   "title": "上下文滚雪球扣费监控",
+   "cmd": "/compact",
+   "cmdDesc": "一键压缩历史记录",
+   "alert": "413 爆满 · 重复扣费",
+   "saved": "释放 74% 空间",
+   "peak": 96,
+   "after": 22,
+   "turns": [
+    {
+     "t": "第 1 轮对话",
+     "v": 18
+    },
+    {
+     "t": "第 5 轮对话",
+     "v": 44
+    },
+    {
+     "t": "第 12 轮对话",
+     "v": 74
+    },
+    {
+     "t": "第 20 轮对话",
+     "v": 96
+    }
+   ],
+   "startAt": 0.35,
+   "stagger": 0.42,
+   "compactAt": 3.0
+  },
+  "box": {
+   "landscape": [
+    0.06,
+    0.14,
+    0.58,
+    0.6
+   ],
+   "portrait": [
+    0.05,
+    0.18,
+    0.9,
+    0.44
+   ]
+  }
+ },
+ "code": "09-09",
+ "editable": {
+  "checked": "2026-11-29 21:01",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-11-29 21:01",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

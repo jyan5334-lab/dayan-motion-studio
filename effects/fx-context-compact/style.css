@@ -1,0 +1,151 @@
+.fx-context-compact {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  --cc-bg: rgba(11, 17, 30, 0.95);
+  --cc-fg: #F8FAFC;
+  --cc-grow: #38BDF8;
+  --cc-danger: #EF4444;
+  --cc-clean: #10B981;
+}
+.fx-context-compact .cc-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.2cqmin;
+  padding: 4cqmin 4.6cqmin;
+  border-radius: 3.2cqmin;
+  background: radial-gradient(120% 95% at 18% 0%, rgba(56, 189, 248, 0.15), transparent 55%), var(--cc-bg);
+  border: 1.5px solid rgba(56, 189, 248, 0.32);
+  box-shadow: 0 2.4cqmin 6cqmin rgba(0, 0, 0, 0.52);
+  color: var(--cc-fg);
+  font-family: var(--f-sans);
+  box-sizing: border-box;
+}
+.fx-context-compact .cc-card[data-mode="danger"] {
+  border-color: rgba(239, 68, 68, 0.72);
+  box-shadow: 0 2.4cqmin 6cqmin rgba(0, 0, 0, 0.55), inset 0 0 5cqmin rgba(239, 68, 68, 0.18);
+}
+.fx-context-compact .cc-card[data-mode="clean"] {
+  border-color: rgba(16, 185, 129, 0.72);
+  box-shadow: 0 2.4cqmin 6cqmin rgba(0, 0, 0, 0.55), inset 0 0 5cqmin rgba(16, 185, 129, 0.16);
+}
+.fx-context-compact .cc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqmin;
+  flex-wrap: wrap;
+}
+.fx-context-compact .cc-title {
+  font-weight: 900;
+  font-size: min(3.6cqw, 5.4cqh);
+  line-height: 1.2;
+  color: #F8FAFC;
+}
+.fx-context-compact .cc-stat {
+  padding: 0.9cqmin 2.2cqmin;
+  border-radius: 99px;
+  font-weight: 900;
+  font-size: min(2.8cqw, 4.4cqh);
+  line-height: 1.15;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #BAE6FD;
+  font-variant-numeric: tabular-nums;
+}
+.fx-context-compact .cc-card[data-mode="danger"] .cc-stat {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #FCA5A5;
+}
+.fx-context-compact .cc-card[data-mode="clean"] .cc-stat {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #6EE7B7;
+}
+.fx-context-compact .cc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqmin;
+}
+.fx-context-compact .cc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 28%) 1fr auto;
+  align-items: center;
+  gap: 2cqmin;
+}
+.fx-context-compact .cc-lbl {
+  font-weight: 800;
+  font-size: min(2.8cqw, 4.4cqh);
+  line-height: 1.2;
+  color: #CBD5E1;
+  overflow-wrap: break-word;
+}
+.fx-context-compact .cc-trk {
+  width: 100%;
+  height: min(3.4cqh, 2.8cqmin);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.fx-context-compact .cc-bar {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0284C7, var(--cc-grow));
+}
+.fx-context-compact .cc-card[data-mode="danger"] .cc-bar {
+  background: linear-gradient(90deg, #DC2626, #F97316);
+}
+.fx-context-compact .cc-card[data-mode="clean"] .cc-bar {
+  background: linear-gradient(90deg, #059669, var(--cc-clean));
+}
+.fx-context-compact .cc-pct {
+  font-weight: 900;
+  font-size: min(2.8cqw, 4.4cqh);
+  min-width: 3.4em;
+  text-align: right;
+  color: #E2E8F0;
+  font-variant-numeric: tabular-nums;
+}
+.fx-context-compact .cc-cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.8cqmin;
+  flex-wrap: wrap;
+  padding: 1.8cqmin 2.4cqmin;
+  border-radius: 1.8cqmin;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(52, 211, 153, 0.46);
+}
+.fx-context-compact .cc-cmd-chip {
+  padding: 0.7cqmin 2cqmin;
+  border-radius: 1cqmin;
+  background: var(--accent, #38BDF8);
+  color: #06101B;
+  font-weight: 900;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: min(3cqw, 4.6cqh);
+  line-height: 1.15;
+}
+.fx-context-compact .cc-cmd-desc {
+  flex: 1 1 auto;
+  font-weight: 800;
+  font-size: min(2.8cqw, 4.4cqh);
+  color: #E2E8F0;
+  line-height: 1.25;
+}
+.fx-context-compact .cc-result {
+  padding: 0.7cqmin 1.8cqmin;
+  border-radius: 1cqmin;
+  background: rgba(16, 185, 129, 0.24);
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  color: #6EE7B7;
+  font-weight: 900;
+  font-size: min(2.7cqw, 4.2cqh);
+  line-height: 1.15;
+}

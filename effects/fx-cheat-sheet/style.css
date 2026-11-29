@@ -1,0 +1,123 @@
+.fx-cheat-sheet {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  --cs-bg: rgba(12, 16, 26, 0.96);
+  --cs-gold: var(--accent, #FBBF24);
+  --cs-mint: #34D399;
+  --cs-fg: #F8FAFC;
+}
+.fx-cheat-sheet .cs-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2cqmin;
+  padding: 3.6cqmin 4.4cqmin;
+  border-radius: 3cqmin;
+  background: radial-gradient(120% 95% at 85% 5%, rgba(251, 191, 36, 0.16), transparent 55%), var(--cs-bg);
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 2.4cqmin 6cqmin rgba(0, 0, 0, 0.56);
+  color: var(--cs-fg);
+  font-family: var(--f-sans);
+  box-sizing: border-box;
+}
+.fx-cheat-sheet .cs-card.is-ready {
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 2.4cqmin 6cqmin rgba(0, 0, 0, 0.58), inset 0 0 4.5cqmin rgba(251, 191, 36, 0.14);
+}
+.fx-cheat-sheet .cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqmin;
+  flex-wrap: wrap;
+}
+.fx-cheat-sheet .cs-title {
+  font-family: var(--title-font, var(--f-sans));
+  font-weight: 900;
+  font-size: min(4cqw, 5.8cqh);
+  line-height: 1.18;
+  color: #FFFFFF;
+}
+.fx-cheat-sheet .cs-badge {
+  padding: 0.8cqmin 2cqmin;
+  border-radius: 99px;
+  background: var(--cs-gold);
+  color: #0B0F19;
+  font-weight: 900;
+  font-size: min(2.6cqw, 4cqh);
+  line-height: 1.15;
+}
+.fx-cheat-sheet .cs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqmin;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.fx-cheat-sheet .cs-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.8cqmin;
+  padding: 1.5cqmin 2.2cqmin;
+  border-radius: 1.8cqmin;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+.fx-cheat-sheet .cs-item.is-active {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.72);
+}
+.fx-cheat-sheet .cs-item.is-done {
+  border-color: rgba(52, 211, 153, 0.36);
+}
+.fx-cheat-sheet .cs-no {
+  padding: 0.6cqmin 1.3cqmin;
+  border-radius: 1cqmin;
+  background: rgba(251, 191, 36, 0.2);
+  color: #FDE68A;
+  font-weight: 900;
+  font-size: min(2.6cqw, 4.2cqh);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.fx-cheat-sheet .cs-item.is-active .cs-no {
+  background: var(--cs-gold);
+  color: #0B0F19;
+}
+.fx-cheat-sheet .cs-txt {
+  font-weight: 800;
+  font-size: min(3cqw, 4.6cqh);
+  line-height: 1.28;
+  color: #F1F5F9;
+  overflow-wrap: break-word;
+}
+.fx-cheat-sheet .cs-txt .hl {
+  color: var(--cs-gold);
+}
+.fx-cheat-sheet .cs-tag {
+  padding: 0.6cqmin 1.5cqmin;
+  border-radius: 0.9cqmin;
+  background: rgba(52, 211, 153, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #A7F3D0;
+  font-weight: 800;
+  font-size: min(2.2cqw, 3.6cqh);
+  line-height: 1.1;
+}
+.fx-cheat-sheet .cs-foot {
+  padding: 1.3cqmin 2.2cqmin;
+  border-radius: 1.4cqmin;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  text-align: center;
+}
+.fx-cheat-sheet .cs-foot-txt {
+  font-weight: 800;
+  font-size: min(2.6cqw, 4cqh);
+  line-height: 1.22;
+  color: #A7F3D0;
+}

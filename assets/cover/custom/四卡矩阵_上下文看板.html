@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css"><script src="fontlist.js"></script><script src="data.js"></script><script src="cover-kit.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box} html,body{background:#000;overflow:hidden}
+#root{background:#080C18;color:#F8FAFC;font-weight:900;overflow:hidden}
+.bg-cyber{position:absolute;inset:0;background:
+  radial-gradient(62% 50% at 16% 14%, rgba(99,102,241,.42), transparent 68%),
+  radial-gradient(52% 46% at 86% 80%, rgba(56,189,248,.32), transparent 66%),
+  linear-gradient(155deg,#0F172A 0%,#080C18 56%,#04060D 100%);}
+.top-bar{position:absolute;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:7px 22px;border-radius:999px;border:2px solid rgba(129,140,248,.68);background:rgba(15,23,42,.92);color:#C7D2FE;font-family:var(--en);font-weight:900;white-space:nowrap}
+.top-bar .tag-r{background:#38BDF8;color:#060B18;padding:4px 16px;border-radius:999px;font-weight:900}
+.ttl{z-index:4;font-weight:900}
+.ttl .l1{color:#FFFFFF;text-shadow:0 6px 20px rgba(0,0,0,.80)}
+.ttl .l2{color:#818CF8;text-shadow:0 6px 20px rgba(0,0,0,.80)}
+.ttl .hl{color:#38BDF8}
+.subbar{position:absolute;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:linear-gradient(90deg,#6366F1,#38BDF8);color:#050914;font-weight:900;border-radius:12px;white-space:nowrap}
+.subbar em{font-style:normal;background:#050914;color:#FDE047;padding:5px 15px;border-radius:8px;font-size:.86em;flex:none}
+.kcard{position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:rgba(15,23,42,.95);border:2.5px solid rgba(129,140,248,.58);border-radius:15px;box-shadow:0 12px 30px rgba(0,0,0,.56)}
+.k-kicker{display:flex;align-items:center;justify-content:space-between;line-height:1.15}
+.k-kicker i{font-style:normal;font-family:var(--en);color:#C7D2FE;background:rgba(99,102,241,.22);border:1px solid rgba(129,140,248,.46);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.k-kicker b{font-family:var(--en);color:#6EE7B7;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.k-hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.12}
+.k-hero strong{color:#FFFFFF;white-space:nowrap;font-weight:900}
+.k-hero span{font-family:var(--en);color:#38BDF8;white-space:nowrap;font-weight:900;flex:none}
+.k-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.k-cell{background:rgba(99,102,241,.24);border:1.5px solid rgba(129,140,248,.50);border-radius:9px;padding:9px 6px;text-align:center}
+.k-cell b{display:block;font-family:var(--en);font-size:1.2em;color:#38BDF8;line-height:1.12;white-space:nowrap}
+.k-cell small{display:block;font-size:.82em;color:#F1F5F9;margin-top:4px;white-space:nowrap}
+.k-lines{display:flex;flex-direction:column;gap:6px;width:100%}
+.k-lines p{color:#BAE6FD;font-weight:800;line-height:1.28;white-space:nowrap}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%}
+.heat i{display:block;height:36px;border-radius:6px;background:#1E293B}
+.heat i.l1{background:#312E81} .heat i.l2{background:#4F46E5} .heat i.l3{background:#38BDF8} .heat i.l4{background:#34D399}
+.k-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.k-pills span{background:rgba(255,255,255,.10);border:1.5px solid rgba(129,140,248,.44);color:#F8FAFC;padding:9px 6px;border-radius:8px;text-align:center;white-space:nowrap;line-height:1.18}
+.k-cta{background:linear-gradient(90deg,#38BDF8,#818CF8);color:#050914;font-weight:900;padding:10px 10px;border-radius:9px;text-align:center;white-space:nowrap;line-height:1.2}
+</style></head><body><div id="root"></div><script>
+const D = KIT.boot(), W = KIT.W, H = KIT.H, V = KIT.V, px = KIT.px, root = KIT.root;
+KIT.el('div', 'bg-cyber', '', root);
+(async () => {
+  await KIT.fonts();
+  const m = px(V ? 34 : 38);
+  KIT.init(root, W, H, { margin: m, gap: px(16) });
+
+  const pBox = V
+    ? { x: Math.round(W * .43), y: Math.round(H * .525), w: Math.round(W * .57), h: Math.round(H * .475) }
+    : { x: Math.round(W * .52), y: Math.round(H * .415), w: Math.round(W * .48), h: Math.round(H * .585) };
+  if (KIT.PER) {
+    const p = await KIT.person(KIT.PER, pBox, 'r');
+    p.style.filter = `drop-shadow(0 0 ${px(22)}px rgba(99,102,241,.40))`;
+    p.style.zIndex = 2;
+  }
+
+  const topBar = KIT.el('div', 'top-bar',
+    `<span>CONTEXT & QUOTA HUD · 实时上下文与额度看板</span><span class="tag-r">多号自动切</span>`,
+    root, { left: m + 'px', top: px(V ? 20 : 14) + 'px', width: (W - m * 2) + 'px', fontSize: px(V ? 23 : 21) + 'px' });
+  KIT.track(topBar);
+
+  // 一级视觉：超巨号通栏主标题（~145-158px）
+  const tTop = topBar.offsetTop + topBar.offsetHeight + px(V ? 10 : 6);
+  const t = KIT.el('div', 'ttl',
+    `<span class="ln l1">聊天上下文爆满？</span><span class="ln l2">剩余<span class="hl">额度</span>全看清</span>`,
+    root);
+  KIT.fitFullTitle(t, tTop, { fullWidth: true, maxH: H * (V ? 0.25 : 0.295), lineGap: px(V ? 6 : 4) });
+  KIT.track(t);
+
+  // 二级视觉：通栏高亮横幅
+  const subTop = t.offsetTop + t.offsetHeight + px(V ? 10 : 6);
+  const subH = px(V ? 60 : 48);
+  const sub = KIT.el('div', 'subbar',
+    `<span>顶栏额度圆环 + 5h/周限额倒计时 + 速度热力图</span><em>全中文面板</em>`,
+    root, { left: m + 'px', top: subTop + 'px', width: (W - m * 2) + 'px', height: subH + 'px', fontSize: px(V ? 29 : 27) + 'px' });
+  KIT.track(sub);
+
+  // 三级视觉：4 卡片数据看板 Bento 矩阵环绕人物
+  const top0 = subTop + subH + px(V ? 14 : 12), bot = H - px(V ? 28 : 22);
+  const gap = px(V ? 14 : 12), padY = px(13), padX = px(16);
+  const maxWAt = (y0, y1) => {
+    const fr = KIT.free(y0, y1);
+    const l = fr.find(f => f.side === 'l' || f.side === 'o');
+    return l ? Math.floor(l.b - m) : Math.floor(W * .46);
+  };
+
+  let boxes;
+  if (V) {
+    const pTop = Math.min(KIT.personTop() - gap, top0 + Math.round((bot - top0) * 0.34));
+    const hTop = pTop - top0;
+    const wHalf = Math.floor((W - m * 2 - gap) / 2);
+    const yMid = pTop + gap, remH = bot - yMid - gap;
+    const hL1 = Math.round(remH * 0.50), hL2 = remH - hL1;
+    boxes = [
+      { x: m, y: top0, w: wHalf, h: hTop },
+      { x: m + wHalf + gap, y: top0, w: W - m * 2 - wHalf - gap, h: hTop },
+      { x: m, y: yMid, w: maxWAt(yMid, yMid + hL1), h: hL1 },
+      { x: m, y: yMid + hL1 + gap, w: maxWAt(yMid + hL1 + gap, bot), h: hL2 }
+    ];
+  } else {
+    const remH = bot - top0 - gap, hR1 = Math.round(remH * 0.50), hR2 = remH - hR1;
+    const wR1 = maxWAt(top0, top0 + hR1), w1A = Math.floor((wR1 - gap) / 2);
+    const yR2 = top0 + hR1 + gap, wR2 = maxWAt(yR2, bot), w2A = Math.floor((wR2 - gap) / 2);
+    boxes = [
+      { x: m, y: top0, w: w1A, h: hR1 },
+      { x: m + w1A + gap, y: top0, w: wR1 - w1A - gap, h: hR1 },
+      { x: m, y: yR2, w: w2A, h: hR2 },
+      { x: m + w2A + gap, y: yR2, w: wR2 - w2A - gap, h: hR2 }
+    ];
+  }
+
+  const heroMax = px(V ? 44 : 40), lineMax = px(V ? 28 : 26), kickFs = px(V ? 21 : 19), pillFs = px(V ? 25 : 22);
+  const place = (b, cls, html) => KIT.el('div', cls, html, root, {
+    left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', padding: padY + 'px ' + padX + 'px'
+  });
+
+  const c1 = place(boxes[0], 'kcard',
+    `<div class="k-kicker"><i>HUD 01 · 顶栏圆环</i><b>LIVE</b></div>
+     <div class="k-hero"><strong>会话上下文监控</strong><span>91%余</span></div>
+     <div class="k-grid">
+       <div class="k-cell"><b>23K</b><small>已用Token</small></div>
+       <div class="k-cell"><b>256K</b><small>窗口上限</small></div>
+       <div class="k-cell"><b>防爆</b><small>阈值预警</small></div>
+     </div>
+     <div class="k-lines"><p>告别盲猜记忆丢失 · 实时盯紧窗口</p></div>`);
+
+  const c2 = place(boxes[1], 'kcard',
+    `<div class="k-kicker"><i>HUD 02 · 共享额度池</i><b>倒计时</b></div>
+     <div class="k-hero"><strong>5h与周限额追踪</strong><span>POOL</span></div>
+     <div class="k-lines"><p>Claude与Gemini共享额度分组展示</p><p>精确显示剩余比例与重置倒计时</p></div>
+     <div class="k-pills"><span>✓ 额度耗尽预警</span><span>✓ 多号自动切换</span></div>`);
+
+  const cells = ['l2','l3','l4','l2','l4','l3','l4'].map(c => `<i class="heat-cell ${c}"></i>`).join('');
+  const c3 = place(boxes[2], 'kcard',
+    `<div class="k-kicker"><i>HUD 03 · 性能遥测</i><b>88 tok/s</b></div>
+     <div class="k-hero"><strong>生成速度热力图</strong><span>42ms</span></div>
+     <div class="k-lines"><p>首字延迟 · 思考与工具开销全统计</p><p>按天追踪高频会话与消耗峰值</p></div>
+     <div class="heat">${cells}</div>`);
+
+  const c4 = place(boxes[3], 'kcard',
+    `<div class="k-kicker"><i>HUD 04 · 原生增强</i><b>2.35+</b></div>
+     <div class="k-hero"><strong>防幻觉与代理增强</strong><span>PRO</span></div>
+     <div class="k-lines"><p>一键精简系统提示词大幅防幻觉</p><p>免TUN本地代理稳定低延迟直连</p></div>
+     <div class="k-cta">评论区打「工具箱」进群免费领</div>`);
+
+  [c1, c2, c3, c4].forEach((c, idx) => {
+    const iw = boxes[idx].w - padX * 2;
+    c.querySelector('.k-kicker').style.fontSize = kickFs + 'px';
+    KIT.fitLine(c.querySelector('.k-hero'), iw, heroMax, px(24));
+    c.querySelectorAll('.k-lines p').forEach(p => KIT.fitLine(p, iw, lineMax, px(18), true));
+    const grid = c.querySelector('.k-grid');
+    if (grid) grid.style.fontSize = px(V ? 25 : 23) + 'px';
+    const pills = c.querySelector('.k-pills');
+    if (pills) pills.style.fontSize = pillFs + 'px';
+    const cta = c.querySelector('.k-cta');
+    if (cta) KIT.fitLine(cta, iw - px(16), px(V ? 29 : 26), px(18));
+    KIT.track(c);
+  });
+
+  KIT.ready('#080C18');
+})();
+</script></body></html>

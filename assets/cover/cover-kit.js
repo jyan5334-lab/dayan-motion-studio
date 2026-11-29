@@ -99,13 +99,116 @@
     });
     return s;
   };
+  /* 通栏满幅主标题：每一行独立放大字号 + 微调字距，使每一行都左右撑满该行可用全宽（消除横版右上角留空与窄标题） */
+  K.fitFullTitle = (el, top, opt = {}) => {
+    const m = K.m, maxH = opt.maxH || H() * 0.30, lineGap = opt.lineGap != null ? opt.lineGap : Math.round(H() * 0.008);
+    el.style.position = 'absolute'; el.style.top = top + 'px'; el.style.left = m + 'px';
+    const lns = [...el.querySelectorAll('.ln')];
+    // 先探测标题整体高度区间对应的可用横向区间（在人物头顶上方即为全画布通栏 W - 2*m）
+    let estH = Math.round(maxH * 0.88);
+    let iv = opt.fullWidth ? { a: m, b: W() - m, side: 'o' } : widest(K.free(top, top + estH));
+    const targetW = iv.b - iv.a;
+    el.style.left = iv.a + 'px'; el.style.width = targetW + 'px';
+    lns.forEach((ln, idx) => {
+      ln.style.display = 'block'; ln.style.whiteSpace = 'nowrap'; ln.style.lineHeight = '1.04';
+      if (idx > 0) ln.style.marginTop = lineGap + 'px';
+      ln.style.letterSpacing = '0px';
+      let lo = 36, hi = 320, best = 80;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        ln.style.fontSize = mid + 'px';
+        if (ln.scrollWidth <= targetW) { best = mid; lo = mid + 1; } else hi = mid - 1;
+      }
+      ln.style.fontSize = best + 'px';
+      const rem = targetW - ln.scrollWidth;
+      const chars = (ln.textContent || '').trim().length;
+      if (rem > 4 && chars > 2) {
+        const ls = Math.min(best * (K.V ? 0.20 : 0.34), rem / (chars - 1));
+        ln.style.letterSpacing = ls.toFixed(1) + 'px';
+      }
+      ln.style.textAlign = 'center';
+    });
+    if (el.offsetHeight > maxH) {
+      const ratio = maxH / el.offsetHeight;
+      lns.forEach(ln => {
+        ln.style.letterSpacing = '0px';
+        const cur = Math.floor(parseFloat(ln.style.fontSize) * ratio);
+        ln.style.fontSize = cur + 'px';
+        const rem = targetW - ln.scrollWidth;
+        const chars = (ln.textContent || '').trim().length;
+        if (rem > 4 && chars > 2) {
+          const maxLs = cur * (K.V ? 0.20 : 0.36);
+          ln.style.letterSpacing = Math.min(maxLs, rem / (chars - 1)).toFixed(1) + 'px';
+        }
+      });
+    }
+    return { x: iv.a, y: top, w: targetW, h: el.offsetHeight, iv };
+  };
+  /* 单行自适应撑满指定像素宽度：测量子项真实宽度和，严防 flex 左右子项互相挤压重叠 */
+  K.fitLine = (el, availW, maxPx = 96, minPx = 20, stretchLs = false) => {
+    el.style.whiteSpace = 'nowrap'; el.style.letterSpacing = '0px';
+    const rowNeedW = () => {
+      const ch = [...el.children];
+      if (!ch.length) return el.scrollWidth;
+      const g = parseFloat(getComputedStyle(el).columnGap || getComputedStyle(el).gap) || 0;
+      return Math.max(el.scrollWidth, ch.reduce((s, c) => s + c.scrollWidth, 0) + g * Math.max(0, ch.length - 1));
+    };
+    let lo = minPx, hi = maxPx, best = minPx;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      el.style.fontSize = mid + 'px';
+      if (rowNeedW() <= availW) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    el.style.fontSize = best + 'px';
+    if (stretchLs) {
+      const rem = availW - rowNeedW(), n = (el.textContent || '').trim().length;
+      if (rem > 6 && n > 3) el.style.letterSpacing = Math.min(best * 0.14, rem / (n - 1)).toFixed(1) + 'px';
+    }
+    return best;
+  };
+  /* 人物最高可见像素行的画布 Y 坐标（用于精准切分头顶通栏区与人物侧边环绕区） */
+  K.personTop = () => {
+    if (!P) return H();
+    if (!P.prof) return P.dy;
+    const idx = P.prof.l.findIndex(v => v >= 0);
+    return idx < 0 ? H() : Math.floor(P.dy + (idx / P.prof.l.length) * P.dh);
+  };
   K.track = (...els) => { els.forEach(e => e && K.items.push(e)); };
-  /* 检查：压到人物（矩形和人物轮廓重叠超过 4px）/ 离人物太远（同一高度上和人物之间空着超过画面宽度 12%）/ 出画布 */
+  /* 检查：压到人物 / 离人物太远 / 出画布 / 主标题未通栏 / 卡片内真实文字高度未填满（不统计空 flex 容器！） */
   K.audit = () => {
     const iss = [];
     for (const e of K.items) {
       const r = e.getBoundingClientRect(); const name = (e.textContent || e.className || '').trim().slice(0, 12);
       if (r.left < -1 || r.top < -1 || r.right > W() + 1 || r.bottom > H() + 1) iss.push(`出画布「${name}」`);
+      if (e.classList.contains('ttl')) {
+        const iv = widest(K.free(r.top + 4, r.bottom - 4));
+        if (iv.b > iv.a && r.width < (iv.b - iv.a) * 0.86) iss.push(`主标题未通栏占满「${name}」(${Math.round(r.width)}/${Math.round(iv.b - iv.a)}px)`);
+      }
+      if (r.width > W() * 0.22 && r.height > H() * 0.09 && !e.classList.contains('ttl') && !e.classList.contains('subbar')) {
+        // 只测量真正含直接文本节点的叶子元素（或进度条/热力格），禁止用空背景框蒙混过关！
+        const textBands = [];
+        e.querySelectorAll('*').forEach(ch => {
+          const hasDirectText = [...ch.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+          const isVisual = ch.classList.contains('trk') || ch.classList.contains('heat-cell');
+          if (!hasDirectText && !isVisual) return;
+          const cr = ch.getBoundingClientRect();
+          if (cr.width < 2 || cr.height < 2) return;
+          textBands.push([Math.max(r.top, cr.top), Math.min(r.bottom, cr.bottom), Math.max(r.left, cr.left), Math.min(r.right, cr.right)]);
+        });
+        if (textBands.length) {
+          const xMin = Math.min(...textBands.map(b => b[2])), xMax = Math.max(...textBands.map(b => b[3]));
+          if ((xMax - xMin) / r.width < 0.78) iss.push(`卡片横向文字未撑满「${name}」仅占${Math.round((xMax - xMin) / r.width * 100)}%`);
+          // 合并纵向已占区间，计算真实文字/图形纵向覆盖率
+          textBands.sort((a, b) => a[0] - b[0]);
+          let covered = 0, curA = textBands[0][0], curB = textBands[0][1];
+          for (let i = 1; i < textBands.length; i++) {
+            if (textBands[i][0] <= curB + 4) curB = Math.max(curB, textBands[i][1]);
+            else { covered += curB - curA; curA = textBands[i][0]; curB = textBands[i][1]; }
+          }
+          covered += curB - curA;
+          if (covered / r.height < 0.56) iss.push(`卡片文字太小留白多「${name}」真实字高仅占${Math.round(covered / r.height * 100)}%`);
+        }
+      }
       if (!P) continue;
       const o = K.occ(r.top + 4, r.bottom - 4);
       if (o && r.right > o.l + 4 && r.left < o.r - 4) iss.push(`压到人物「${name}」`);
@@ -115,7 +218,69 @@
         if (!between && d > W() * 0.12) iss.push(`离人物太远「${name}」${Math.round(d)}px`);
       }
     }
+    if (K.D) K.layoutStd(iss);   // 自定义封面（KIT.boot 开机）额外过「全比例通用版面标准」
     window.__coverIssues = iss; return iss;
+  };
+  /* 全比例通用版面标准（用户 2026-11-29 认可定稿，3:4 / 4:3 / 9:16 / 16:9 / 1:1 同一把尺子，不按画幅放宽）：
+     ① 主次层级：主标题最小行字号 ≥ 110u；卡片内任何字 ≤ 主标题 42%；卡片内最小字 ≥ 16u（u = 短边/1080）
+     ② 人物以外不留空：安全区内、人物轮廓（含 2×gap 呼吸缝）以外的网格采样点，被跟踪元素覆盖 ≥ 86%；
+        最大连续空白矩形 ≤ 画布面积 2.5%（且同时宽 ≥ 8% 画宽、高 ≥ 6% 画高才算空洞）
+     结果写入 window.__coverMetrics，cover.mjs 每张都打印一行 [版面]。 */
+  K.layoutStd = (iss) => {
+    const u = Math.min(W(), H()) / 1080, fs = el => parseFloat(getComputedStyle(el).fontSize) || 0;
+    const nm = e => (e.textContent || e.className || '').trim().replace(/\s+/g, ' ').slice(0, 12);
+    const leafs = e => [...e.querySelectorAll('*')].filter(ch => [...ch.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && ch.getBoundingClientRect().width > 2);
+    const isBand = e => ['ttl', 'subbar', 'top-bar'].some(c => e.classList.contains(c));
+    const ttl = K.items.find(e => e.classList.contains('ttl'));
+    const lnFs = ttl ? [...ttl.querySelectorAll('.ln')].map(fs).filter(Boolean) : [];
+    const tMax = lnFs.length ? Math.max(...lnFs) : 0, tMin = lnFs.length ? Math.min(...lnFs) : 0;
+    let cMax = 0, cMin = 0;
+    if (!ttl) iss.push('缺少通栏主标题（.ttl）');
+    else if (tMin < 110 * u) iss.push(`主标题字号偏小 ${Math.round(tMin)}px（全比例通用：通栏主标题每行 ≥ ${Math.round(110 * u)}px）`);
+    for (const e of K.items) {
+      const r = e.getBoundingClientRect();
+      if (isBand(e) || r.width < W() * 0.16 || r.height < H() * 0.06) continue;
+      const ls = leafs(e); if (!ls.length) continue;
+      const mx = Math.max(...ls.map(fs)), mn = Math.min(...ls.map(fs));
+      cMax = Math.max(cMax, mx); cMin = cMin ? Math.min(cMin, mn) : mn;
+      if (tMax && mx > tMax * 0.42) iss.push(`卡片字号抢主标题「${nm(e)}」${Math.round(mx)}px / 主标题 ${Math.round(tMax)}px（卡片最大字 ≤ 主标题 42%）`);
+      if (mn < 16 * u) iss.push(`卡片字太小「${nm(e)}」最小 ${Math.round(mn)}px（≥ ${Math.round(16 * u)}px，字不够就补文案 / 改排版，不许缩字）`);
+    }
+    // 人物以外留空检测
+    const st = Math.max(8, Math.round(12 * u)), pad = Math.round(16 * u);
+    const rects = K.items.map(e => e.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2);
+    const x0 = K.m, x1 = W() - K.m, y0 = Math.round(K.m * 0.6), y1 = H() - Math.round(K.m * 0.8);
+    const cols = Math.max(1, Math.floor((x1 - x0) / st)), rows = Math.max(1, Math.floor((y1 - y0) / st));
+    let tot = 0, cov = 0; const hgt = new Array(cols).fill(0); let best = { a: 0, w: 0, h: 0, x: 0, y: 0 };
+    for (let j = 0; j < rows; j++) {
+      const y = y0 + (j + 0.5) * st, o = P ? K.occ(y - st / 2, y + st / 2) : null;
+      // 人物侧边窄于 14% 画宽的缝（如人物头部与画布边之间）放不下可读模块，算人物呼吸区，不要求填
+      const narrowL = o && (o.l - K.gapP * 2 - x0) < W() * 0.14, narrowR = o && (x1 - (o.r + K.gapP * 2)) < W() * 0.14;
+      for (let i = 0; i < cols; i++) {
+        const x = x0 + (i + 0.5) * st;
+        let blank = 0;
+        const inPerson = o && ((x > o.l - K.gapP * 2 && x < o.r + K.gapP * 2) || (narrowL && x <= o.l) || (narrowR && x >= o.r));
+        if (!inPerson) {
+          tot++;
+          if (rects.some(r => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad)) cov++; else blank = 1;
+        }
+        hgt[i] = blank ? hgt[i] + 1 : 0;
+      }
+      const stk = [];   // 直方图求最大全空白矩形
+      for (let i = 0; i <= cols; i++) {
+        const hh = i < cols ? hgt[i] : 0; let s = i;
+        while (stk.length && stk[stk.length - 1][1] >= hh) {
+          const [si, sh] = stk.pop(); const a = sh * (i - si);
+          if (a > best.a) best = { a, w: (i - si) * st, h: sh * st, x: x0 + si * st, y: y0 + (j - sh + 1) * st };
+          s = si;
+        }
+        stk.push([s, hh]);
+      }
+    }
+    const fill = tot ? cov / tot : 1, holeA = best.w * best.h / (W() * H());
+    if (fill < 0.86) iss.push(`人物以外留空太多：覆盖率仅 ${Math.round(fill * 100)}%（全比例通用 ≥ 86%）`);
+    if (holeA > 0.025 && best.w >= W() * 0.08 && best.h >= H() * 0.06) iss.push(`版面有空洞 ${Math.round(best.w)}×${Math.round(best.h)}px @(${Math.round(best.x)},${Math.round(best.y)}) 占画布 ${(holeA * 100).toFixed(1)}%（≤ 2.5%）`);
+    window.__coverMetrics = { fill: +fill.toFixed(3), hole: +holeA.toFixed(4), holeBox: [Math.round(best.x), Math.round(best.y), Math.round(best.w), Math.round(best.h)], titlePx: [Math.round(tMin), Math.round(tMax)], cardPx: [Math.round(cMin), Math.round(cMax)], ratio: +(cMax / (tMax || 1)).toFixed(2) };
   };
   /* ---------- 自定义封面用：开机、标题、对比度、收尾 ---------- */
   K.boot = () => {   // 读 ?c=序号&w=&h=，建好 #root，返回这一套的配置 D（edit.json cover.custom[序号]）和人物 PER

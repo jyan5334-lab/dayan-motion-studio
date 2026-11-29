@@ -57,27 +57,27 @@
     return e;
   };
 
-  /* ---------------- 版式预设（归一化 x,y,w,h） ---------------- */
+  /* ---------------- 版式预设（归一化 x,y,w,h，全画幅零互叠、避开字幕禁区） ---------------- */
   DMS.BOXES = {
     landscape: {
-      full: [0, 0, 1, 1], center: [0.12, 0.14, 0.76, 0.64], wide: [0.06, 0.12, 0.88, 0.70],
-      left: [0.05, 0.13, 0.50, 0.66], right: [0.45, 0.13, 0.50, 0.66],
-      'left-narrow': [0.05, 0.16, 0.38, 0.60], 'right-narrow': [0.57, 0.16, 0.38, 0.60],
-      top: [0.06, 0.06, 0.88, 0.26], 'top-left': [0.05, 0.06, 0.46, 0.30], 'top-right': [0.49, 0.06, 0.46, 0.30],
-      'bottom-left': [0.05, 0.56, 0.46, 0.26], 'bottom-right': [0.49, 0.56, 0.46, 0.26],
-      'side-l': [0.04, 0.12, 0.24, 0.66], 'side-r': [0.72, 0.12, 0.24, 0.66],
-      demo: [0.04, 0.05, 0.5, 0.66], quote: [0.05, 0.72, 0.48, 0.13],          // 侧推讲解：演示区 / 结论（人物在右）
+      full: [0, 0, 1, 1], center: [0.10, 0.10, 0.80, 0.64], wide: [0.04, 0.08, 0.92, 0.68],
+      left: [0.04, 0.10, 0.445, 0.66], right: [0.515, 0.10, 0.445, 0.66],
+      'left-narrow': [0.04, 0.14, 0.38, 0.60], 'right-narrow': [0.58, 0.14, 0.38, 0.60],
+      top: [0.04, 0.06, 0.92, 0.26], 'top-left': [0.04, 0.06, 0.445, 0.30], 'top-right': [0.515, 0.06, 0.445, 0.30],
+      'bottom-left': [0.04, 0.44, 0.445, 0.32], 'bottom-right': [0.515, 0.44, 0.445, 0.32],
+      'side-l': [0.04, 0.10, 0.24, 0.66], 'side-r': [0.72, 0.10, 0.24, 0.66],
+      demo: [0.04, 0.05, 0.50, 0.59], quote: [0.04, 0.66, 0.50, 0.11],          // 侧推讲解：演示区 / 结论（严守横屏双语字幕安全线 0.78）
     },
     portrait: {
-      full: [0, 0, 1, 1], center: [0.07, 0.24, 0.86, 0.40], wide: [0.05, 0.20, 0.90, 0.46],
-      top: [0.07, 0.08, 0.86, 0.22], upper: [0.07, 0.10, 0.86, 0.34], lower: [0.07, 0.50, 0.86, 0.26],
-      left: [0.06, 0.20, 0.52, 0.40], right: [0.42, 0.20, 0.52, 0.40],
-      'top-left': [0.06, 0.07, 0.50, 0.18], 'top-right': [0.44, 0.07, 0.50, 0.18],
-      'side-l': [0.05, 0.22, 0.30, 0.42], 'side-r': [0.65, 0.22, 0.30, 0.42],
-      demo: [0.05, 0.44, 0.9, 0.3], quote: [0.06, 0.385, 0.88, 0.05],      // 侧推讲解：人物卡在上（0.04–0.375），结论、演示区在下，避开字幕区（0.75 以下）
+      full: [0, 0, 1, 1], center: [0.05, 0.14, 0.90, 0.48], wide: [0.04, 0.08, 0.92, 0.58],
+      top: [0.04, 0.06, 0.92, 0.22], upper: [0.04, 0.06, 0.92, 0.29], lower: [0.04, 0.38, 0.92, 0.28],
+      left: [0.04, 0.14, 0.445, 0.48], right: [0.515, 0.14, 0.445, 0.48],
+      'top-left': [0.04, 0.06, 0.445, 0.22], 'top-right': [0.515, 0.06, 0.445, 0.22],
+      'side-l': [0.04, 0.16, 0.30, 0.46], 'side-r': [0.66, 0.16, 0.30, 0.46],
+      demo: [0.04, 0.44, 0.92, 0.23], quote: [0.04, 0.38, 0.92, 0.05],          // 侧推讲解：人物卡在上（0.04–0.375），结论与演示区严守竖屏双语字幕安全线 0.68
     },
     narrow: {   // 4:3 等偏窄的横屏：在 landscape 基础上覆盖这几项
-      demo: [0.03, 0.05, 0.535, 0.66], quote: [0.035, 0.72, 0.52, 0.13],
+      demo: [0.03, 0.05, 0.535, 0.59], quote: [0.035, 0.66, 0.52, 0.11],
     },
   };
 
@@ -553,33 +553,175 @@
     drawFlash(flash, line);
     return Promise.all(pending.slice());
   };
-  /* 文字出界检查（sweep 调用）：每个图层在动作做完、稳定停留的时刻量一次，
-     文字超出画布 = 错误（观众看不到）；超出自己的 box 太多 = 提醒（可能压到别的东西） */
+  /* 全画幅通用像素级检查（sweep 调用，16:9 / 4:3 / 9:16 / 3:4 均生效）：
+     1. 未知或报错组件（.dms-missing）= error
+     2. 文字超出画布 = error；文字超出自身 box = warn
+     3. 真实 DOM 视觉边界：动效与字幕安全区重叠 = error
+     4. 真实 DOM 视觉边界：同屏两个动效/素材互相重叠 = error */
   DMS.overflowCheck = async function () {
     const out = [], sr = stage.getBoundingClientRect(), k = sr.width / W;
+    const SKIP_OV = new Set(['burst', 'confetti', 'scrim', 'vignette', 'grain', 'fx-depth-word']);
+    const subCfg = (TL && TL.subtitles) || {};
+    const subOn = subCfg.enabled !== false && subCfg.lang !== 'none' && (subCfg.cues || []).length > 0;
+    const isPort = H > W;
+    const isBi = subCfg.lang === 'zh-en' || ((subCfg.cues || []).some(c => c.en));
+    const subCeilY = subOn ? H * (isPort ? (isBi ? 0.68 : 0.72) : (isBi ? 0.78 : 0.82)) : H;
+    const seenErr = new Set();
+    const pushOnce = (key, item) => { if (!seenErr.has(key)) { seenErr.add(key); out.push(item); } };
+    const visUnion = (layerEl) => {
+      const ws = getComputedStyle(layerEl);
+      if (ws.display === 'none' || +ws.opacity < 0.35) return null;
+      const br = layerEl.getBoundingClientRect();
+      if (!br.width || !br.height) return null;
+      let x0 = (br.left - sr.left) / k, y0 = (br.top - sr.top) / k, x1 = (br.right - sr.left) / k, y1 = (br.bottom - sr.top) / k;
+      layerEl.querySelectorAll('*').forEach(n => {
+        const cs = getComputedStyle(n);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.2) return;
+        if (n.classList.contains('wmark') || n.classList.contains('string') || n.classList.contains('rip')) return; // transient shockwave/dim rings don't expand solid box
+        let r = n.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+        let nx0 = r.left, ny0 = r.top, nx1 = r.right, ny1 = r.bottom;
+        for (let p = n.parentElement; p && p !== stage; p = p.parentElement) {
+          const pcs = getComputedStyle(p);
+          if (pcs.overflow === 'hidden' || pcs.overflowY === 'hidden' || pcs.overflowX === 'hidden') {
+            const pr = p.getBoundingClientRect();
+            nx0 = Math.max(nx0, pr.left); ny0 = Math.max(ny0, pr.top);
+            nx1 = Math.min(nx1, pr.right); ny1 = Math.min(ny1, pr.bottom);
+          }
+        }
+        if (nx1 - nx0 < 2 || ny1 - ny0 < 2) return;
+        x0 = Math.min(x0, (nx0 - sr.left) / k);
+        y0 = Math.min(y0, (ny0 - sr.top) / k);
+        x1 = Math.max(x1, (nx1 - sr.left) / k);
+        y1 = Math.max(y1, (ny1 - sr.top) / k);
+      });
+      return { x0: Math.max(0, x0), y0: Math.max(0, y0), x1: Math.min(W, x1), y1: Math.min(H, y1) };
+    };
+
     for (let i = 0; i < scenes.length; i++) {
       const S = scenes[i], d = S.def;
+      const sampleTimes = new Set([+((d.t0 + d.t1) / 2).toFixed(2)]);
       for (const L of S.layers) {
-        const a0 = (L.at || 0), end = Math.min(L.out != null ? L.out - 0.3 : 1e9, d.t1 - 0.45);
-        const t = Math.min(a0 + 1.6, end);
-        if (!(t > a0 + 0.3)) continue;
+        if (L.el.querySelector('.dms-missing')) {
+          pushOnce(`miss:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +d.t0.toFixed(2), text: L.el.textContent.trim().slice(0, 24), px: 0, why: '未知或报错组件' });
+          continue;
+        }
+        const a0 = (L.at || 0), end = Math.min(L.out != null ? L.out - 0.3 : 1e9, d.t1 - 0.35);
+        const t = Math.min(a0 + 1.5, end);
+        if (t > a0 + 0.25) sampleTimes.add(+t.toFixed(2));
+        if (!(t > a0 + 0.25)) continue;
         await DMS.renderAt(t);
         const ws = getComputedStyle(L.el); if (ws.display === 'none' || +ws.opacity < 0.5) continue;
         const br = L.el.getBoundingClientRect(); if (!br.width) continue;
+        const isScrollDepth = L.def.c === 'fx-depth-word' && ((L.def.props && L.def.props.mode === 'scroll') || L.el.classList.contains('m-scroll') || !!L.el.querySelector('.m-scroll'));
         let worst = null;
-        L.el.querySelectorAll('*').forEach(n => {
-          if (![...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) return;
-          const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
-          const r = n.getBoundingClientRect(); if (!r.width || !r.height) return;
-          const offCanvas = Math.max(sr.left - r.left, r.right - sr.right, sr.top - r.top, r.bottom - sr.bottom) / k;
-          const offBox = Math.max(br.left - r.left, r.right - br.right) / k;
-          const v = { text: n.textContent.trim().slice(0, 16), offCanvas, offBox };
-          if (!worst || offCanvas > worst.offCanvas || (offCanvas <= 2 && offBox > worst.offBox)) worst = v;
-        });
-        if (!worst) continue;
-        const boxW = br.width / k;
-        if (worst.offCanvas > 2) out.push({ level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offCanvas), why: '文字超出画布' });
-        else if (worst.offBox > Math.max(24, boxW * 0.08)) out.push({ level: 'warn', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offBox), why: '文字超出自己的 box' });
+        if (!isScrollDepth) {
+          L.el.querySelectorAll('*').forEach(n => {
+            if (![...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) return;
+            const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+            const r = n.getBoundingClientRect(); if (!r.width || !r.height) return;
+            const offCanvas = Math.max(sr.left - r.left, r.right - sr.right, sr.top - r.top, r.bottom - sr.bottom) / k;
+            const offBox = Math.max(br.left - r.left, r.right - br.right) / k;
+            const v = { text: n.textContent.trim().slice(0, 16), offCanvas, offBox };
+            if (!worst || offCanvas > worst.offCanvas || (offCanvas <= 2 && offBox > worst.offBox)) worst = v;
+            /* v1.17.14：检测文字冲出自身带底色/圆角的容器（如白底输入框文字冲出右边界） */
+            const pe = n.parentElement;
+            if (pe && pe !== L.el) {
+              const pcs = getComputedStyle(pe);
+              const hasBg = pcs.backgroundColor && pcs.backgroundColor !== 'rgba(0, 0, 0, 0)' && pcs.backgroundColor !== 'transparent';
+              if (hasBg && parseFloat(pcs.borderRadius) >= 10 && pcs.overflow !== 'hidden' && pcs.overflowX !== 'hidden') {
+                const pr = pe.getBoundingClientRect();
+                const spill = (r.right - pr.right) / k;
+                if (spill > 8) pushOnce(`spill:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(spill), why: '文字冲出底框容器' });
+              }
+            }
+            /* v1.17.14：短标题/标签禁止难看换行（bars 标签、compare 标题、chapter 标题、logo 副标等 ≤10 字短标题） */
+            const rawTxt = n.textContent.trim();
+            const isShortHeading = n.matches('.c-bars .lb, .c-bars .lbl, .c-compare h3, .c-compare .ct, .c-chapter .tx b, .c-logo small, .c-checklist .it span');
+            if (isShortHeading && rawTxt.length >= 2 && rawTxt.length <= 10) {
+              const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.25) || 24;
+              if (r.height > lh * 1.65) {
+                pushOnce(`wrap:${d.id}:${L.def.c}:${rawTxt}`, { level: 'warn', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: rawTxt, px: Math.round(r.height / k), why: '短标题出现折行（建议缩字或加宽，能不换行就不换行）' });
+              }
+            }
+          });
+        }
+        if (worst) {
+          const boxW = br.width / k;
+          if (worst.offCanvas > 2) pushOnce(`oc:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offCanvas), why: '文字超出画布' });
+          else if (worst.offBox > Math.max(24, boxW * 0.08)) pushOnce(`ob:${d.id}:${L.def.c}`, { level: 'warn', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offBox), why: '文字超出自己的 box' });
+        }
+      }
+      for (const st of sampleTimes) {
+        if (st <= d.t0 + 0.2 || st >= d.t1 - 0.2) continue;
+        await DMS.renderAt(st);
+        const active = [];
+        for (let li = 0; li < S.layers.length; li++) {
+          const L = S.layers[li], cname = L.def.c || '';
+          if (cname.startsWith('bg-') || SKIP_OV.has(cname)) continue;
+          const vr = visUnion(L.el);
+          if (!vr) continue;
+          if (subOn && vr.y1 > subCeilY + 6) {
+            pushOnce(`sub:${d.id}:${li}:${cname}`, { level: 'error', scene: d.id, c: cname, t: st, text: '字幕禁区', px: Math.round(vr.y1 - subCeilY), why: '动效与字幕重叠' });
+          }
+          active.push({ li, cname, vr });
+        }
+        const pBoxEl = stage.querySelector('.dms-pbox');
+        const pLayVis = !!(TL && TL.presenter && pBoxEl && pBoxEl.parentElement && getComputedStyle(pBoxEl.parentElement).display !== 'none');
+        const pg = (pLayVis && DMS.presenter && DMS.presenter.geom) ? DMS.presenter.geom(st) : null;
+        const pActive = !!(pg && pg.o >= 0.35 && !d.personFront && (pg.w < W * 0.92 || pg.h < H * 0.92));
+        const pRect = pActive ? { x0: Math.max(0, pg.x), y0: Math.max(0, pg.y), x1: Math.min(W, pg.x + pg.w), y1: Math.min(H, pg.y + pg.h) } : null;
+        /* 有真人且人物全屏时：同样严禁动效遮挡人物面部（无真人时不触发） */
+        let faceRect = null;
+        if (pg && pg.o >= 0.35 && !d.personFront && !pActive && TL.presenter && TL.presenter.face) {
+          const fc = Array.isArray(TL.presenter.face) ? TL.presenter.face.find(f => f.t >= st) || TL.presenter.face[0] : TL.presenter.face;
+          if (fc && fc.cx != null && fc.cy != null) {
+            const fh = (fc.h || 0.28) * H, fw = fh * 0.85;
+            faceRect = { x0: Math.max(0, fc.cx * W - fw / 2), y0: Math.max(0, fc.cy * H - fh / 2), x1: Math.min(W, fc.cx * W + fw / 2), y1: Math.min(H, fc.cy * H + fh / 2) };
+          }
+        }
+        for (let a = 0; a < active.length; a++) {
+          const A = active[a];
+          if (pRect) {
+            const px0 = Math.min(A.vr.x1, pRect.x1) - Math.max(A.vr.x0, pRect.x0);
+            const py0 = Math.min(A.vr.y1, pRect.y1) - Math.max(A.vr.y0, pRect.y0);
+            if (px0 > 14 && py0 > 14) {
+              pushOnce(`pres:${d.id}:${A.li}:${A.cname}`, { level: 'error', scene: d.id, c: A.cname, t: st, text: `${A.cname}×人物窗`, px: Math.round(Math.min(px0, py0)), why: '动效压到人物窗' });
+            }
+          } else if (faceRect) {
+            const fx0 = Math.min(A.vr.x1, faceRect.x1) - Math.max(A.vr.x0, faceRect.x0);
+            const fy0 = Math.min(A.vr.y1, faceRect.y1) - Math.max(A.vr.y0, faceRect.y0);
+            if (fx0 > 16 && fy0 > 16) {
+              pushOnce(`face:${d.id}:${A.li}:${A.cname}`, { level: 'error', scene: d.id, c: A.cname, t: st, text: `${A.cname}×人脸`, px: Math.round(Math.min(fx0, fy0)), why: '动效遮挡人物面部' });
+            }
+          }
+          for (let b = a + 1; b < active.length; b++) {
+            const B = active[b];
+            const ix = Math.min(A.vr.x1, B.vr.x1) - Math.max(A.vr.x0, B.vr.x0);
+            const iy = Math.min(A.vr.y1, B.vr.y1) - Math.max(A.vr.y0, B.vr.y0);
+            if (ix > 10 && iy > 10) {
+              pushOnce(`ov:${d.id}:${A.li}:${B.li}`, { level: 'error', scene: d.id, c: `${A.cname}+${B.cname}`, t: st, text: `${A.cname}×${B.cname}`, px: Math.round(iy), why: '动效与动效重叠' });
+            }
+          }
+        }
+        /* 5. 全画幅通用：非全屏人物段真实渲染覆盖率检测，拦截 3:4 / 9:16 / 4:3 / 16:9 画面留空过多 */
+        const isPresFull = pg && pg.o >= 0.35 && pg.w >= W * 0.92 && pg.h >= H * 0.92;
+        if (!isPresFull && (d.t1 - d.t0) >= 2.0 && active.length > 0) {
+          const gx = 20, gy = 14, sx0 = W * 0.04, sx1 = W * 0.96, sy0 = H * 0.04, sy1 = Math.max(sy0 + 10, subCeilY);
+          let tot = 0, cov = 0;
+          for (let ix = 0; ix < gx; ix++) {
+            const cx = sx0 + (sx1 - sx0) * (ix + 0.5) / gx;
+            for (let iy = 0; iy < gy; iy++) {
+              const cy = sy0 + (sy1 - sy0) * (iy + 0.5) / gy;
+              if (pRect && cx >= pRect.x0 && cx <= pRect.x1 && cy >= pRect.y0 && cy <= pRect.y1) continue;
+              tot++;
+              if (active.some(A => cx >= A.vr.x0 && cx <= A.vr.x1 && cy >= A.vr.y0 && cy <= A.vr.y1)) cov++;
+            }
+          }
+          if (tot > 0 && cov / tot < 0.30) {
+            pushOnce(`empty:${d.id}`, { level: 'warn', scene: d.id, c: active.map(x => x.cname).join('+'), t: st, text: `覆盖仅${Math.round(cov / tot * 100)}%`, px: Math.round(cov / tot * 100), why: '非全屏段画面留空过多（全画幅通用规则）' });
+          }
+        }
       }
     }
     return out;

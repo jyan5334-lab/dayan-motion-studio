@@ -292,7 +292,7 @@
         const on = g.matte > 0.01 || (pf && isFull);
         box.style.visibility = g.matte > 0.99 ? 'hidden' : '';
         cutLayer.style.display = on && g.o > 0.001 ? 'block' : 'none';
-        if (on) {
+        if (on && g.o > 0.001) {
           const csrc = P.matte.replace(/%0(\d)d/, (m, n) => String(fi + 1).padStart(+n, '0'));
           cut.style.width = iw + 'px'; cut.style.height = ih + 'px';
           cut.style.transform = `translate(${g.x + left}px,${g.y + barH + top}px)`;
