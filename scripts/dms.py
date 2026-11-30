@@ -1162,11 +1162,25 @@ def cmd_show(ns):
     print(f'图片文件：{p}')
 
 def cmd_kickoff(ns):
-    """新作品开工时要问用户的问题。用户 2026-11-23 定：每一条新视频都把每一题问一遍，不能因为上一期答过、本机或工作库有配置就跳过——
-    上一次的回答只放进选项里当「沿用上次」，让用户自己点。只有同一条视频的修改（改一处、重渲染、补一段）才不重问。"""
+    """新作品开工时要问用户的问题。用户 2026-11-23 / 11-30 定：每一条新视频都把每一题问一遍，且所有 Agent 必须用弹窗卡片让用户点选（末项支持自定义输入），严禁丢纯文本列表让用户手打。"""
     b = load_brand()
+    if getattr(ns, 'gui', False):
+        import dms_kickoff_gui
+        res = dms_kickoff_gui.run_kickoff_gui(last_brand=b, out_path=getattr(ns, 'out', None), test_headless=getattr(ns, 'test_headless', False))
+        print('=== KICKOFF_ANSWERS_JSON ===')
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        if res.get('cancelled'):
+            sys.exit(2)
+        return
     src = next((q / BRAND_FILE for q in [Path.cwd().resolve()] + list(Path.cwd().resolve().parents) if (q / BRAND_FILE).exists()), None)
     wall_img, cover_img = ROOT / 'assets' / '文字墙示例.jpg', ROOT / 'assets' / 'cover' / '风格样张.jpg'
+    print('【死命令 · 五大 Agent 强制弹窗卡片交互（用户 2026-11-30 v1.17.16 定，严禁违背）】')
+    print('   所有 Agent（Codex / Claude Code / 谷歌反重力 Antigravity / WorkBuddy / 豆包）开工提问规格参数，必须使用弹窗卡片让用户点选，且每项末位必须支持自定义输入，严禁直接发纯文本编号问题列表让用户手动打字：')
+    print('   · 谷歌反重力（Antigravity）：必须调用原生 ask_question 弹窗（自带「其他/自定义输入」）；')
+    print('   · Claude Code：必须调用原生 AskUserQuestion 弹窗（自带「Other/自定义输入」）；')
+    print('   · Codex（Plan 模式）：必须调用原生 request_user_input 弹窗（自带自定义输入）；')
+    print('   · Codex（Default 模式，无原生 request_user_input 弹窗）或任何无原生弹窗工具的宿主（如部分 WorkBuddy / 豆包场景）：')
+    print('     → 立即执行 `python scripts/dms.py kickoff --gui --out work/kickoff_answers.json`，直接在本机弹出暗黑交互卡片窗口（5 步点选 + 每题末位支持自定义输入 + 样张预览），用户点确认后直接读取 JSON 开剪，无需强迫用户切 Plan 模式，也绝不退化为纯文本列表！（如需用 Codex 聊天框内置弹窗，可附一句提示切换至 Plan 模式。）')
     print('【怎么把示例图发给用户（用户 2026-11-26 定，所有 Agent 必须做到）】')
     print('   读图（read_file / 看图工具）只是你自己看，用户那边看不到，不算「发」。按你所在的 Agent 这样发：')
     print('   · Claude 桌面端：用它展示本机文件 / 图片给用户的功能把图发出来（和以前一样）。')
@@ -2519,7 +2533,10 @@ def main():
     ap = argparse.ArgumentParser(prog='dms', description='大琰DAYAN Motion Studio — 口播自动剪辑 + 动效 + 行业模板包')
     sp = ap.add_subparsers(dest='cmd')
     sp.add_parser('doctor')
-    sp.add_parser('kickoff', help='新作品开工前要问用户的问题（画幅 / 分辨率 / 帧率 / 文字墙品牌）')
+    p_ko = sp.add_parser('kickoff', help='新作品开工前要问用户的问题（支持 --gui 弹出本地交互卡片窗口）')
+    p_ko.add_argument('--gui', action='store_true', help='弹出本地暗黑交互卡片窗口（专治 Codex Default 模式及无原生弹窗宿主）')
+    p_ko.add_argument('--out', help='配合 --gui 将用户选择的规格写入 JSON 文件')
+    p_ko.add_argument('--test-headless', action='store_true', help='无阻塞 GUI 自检模式')
     a = sp.add_parser('show', help='把开工示例图发给用户：打印可贴进回复的 Markdown 图片行，并用看图软件在用户电脑上打开（文字墙示例 / 风格样张 / 人物总览 / 图片路径）'); a.add_argument('name'); a.add_argument('--no-open', dest='no_open', action='store_true', help='只打印 Markdown，不打开看图软件')
     a = sp.add_parser('effect', help='动效库：new 新建 / check 三画幅样张 + 可编辑性体检 / editcheck 只做可编辑性体检 / list'); a.add_argument('action', choices=['new', 'check', 'editcheck', 'list']); a.add_argument('id', nargs='?'); a.add_argument('--name'); a.add_argument('--use')
     a.add_argument('--pack', help='行业专属动效：存进这个行业包（id 要 fx-<包名>- 开头）；通用动效不加，存主技能动效库'); a.add_argument('--force', action='store_true', help='查重发现很像时仍然新建')

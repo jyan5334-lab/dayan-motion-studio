@@ -1,5 +1,10 @@
 # 更新记录
 
+- **1.17.16**（用户 2026-11-30 死命令定稿：五大 Agent 强制弹窗卡片交互 + `kickoff --gui` 专治 Codex Default 模式无法原生弹窗）：
+  - **五大 Agent 强制弹窗死命令（`SKILL.md` / `scripts/dms.py` `cmd_kickoff`）**：明确要求 **Codex、Claude Code、谷歌反重力（Antigravity）、WorkBuddy、豆包** 开工确认规格参数时必须走弹窗卡片点选（且每项末位支持自定义输入），严禁直接输出纯文本编号列表让用户手打；锁定各宿主原生弹窗映射（Antigravity `ask_question` / Claude Code `AskUserQuestion` / Codex Plan 模式 `request_user_input` / WorkBuddy & 豆包原生弹窗）。
+  - **新增本地交互卡片弹窗（`scripts/dms_kickoff_gui.py` + `dms.py kickoff --gui --out ...`）**：基于 Python 内置 `tkinter` 零额外依赖，专治 **Codex Default 模式**及无原生弹窗宿主——自动弹出 5 步暗黑交互卡片窗口（画幅/分辨率/帧率/双语字幕/有无真人、文字墙品牌、封面方式与人物来源），每题末位均内置「自定义输入」文本框并支持样张一键查看，点确认即输出结构化 JSON 给 Agent 直接开剪。
+  - **同步更新仓库首页与文档**：`README.md`、`SKILL.md`、`package.json`、`CHANGELOG.md` 同步升级至 `v1.17.16`。
+
 - **1.17.15**（用户 2026-11-30 验收《谷歌反重力新手必改6项设置与防踩坑指南》v3 后定稿：六条剪辑执行硬边界锁进引擎与代码质检 + 4 个新动效正式入库）：
   - **人物背后大字升级（`effects/fx-depth-word/component.js` / `scripts/dms.py` `cmd_lint` / `engine/core.js`）**：默认字色改为纯白 `#FFFFFF`、3–4 字默认字号提升至 `min(68cqh, 26cqw)`、`mode:"scroll"` 默认 `repeat:6 / speed:20`；`lint` 硬拦截落在脖子/口鼻区的静态 `pop` 大字（`centerY > 0.42`），强制改为额头后方或横向滚动；`core.js` 豁免 `.m-scroll` 内层 `.track` 误报。
   - **录屏圈选精度与防裁切闭环（`engine/components-ui.js` / `engine/themes.css` / `scripts/dms.py`）**：`window` `highlight` 新增 `dur` 退场与自动避边（`y < 0.09` 自动下翻 `.lbl-bot` 防顶栏裁切、`x > 0.68` 自动右对齐 `.lbl-right` 防右边界裁切）；`lint` 硬拦截同一 `window` 内重叠且未写 `out`/`dur` 的多圈选框，并校验 `fit:contain` 演示框宽高比贴近 16:9（1.55–1.95）。

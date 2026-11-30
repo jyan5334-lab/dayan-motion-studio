@@ -1,14 +1,16 @@
-# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能（v1.17.15）
+# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能（v1.17.16）
 
-把一条口播原片（或纯音频/纯录屏）交给 AI 助手，说一句"帮我剪辑好"，它会先按 5 步确认规格，再自动完成转写、去口误气口、中英双语字幕、语义编排 MG 动画、录屏放大聚焦、转场音效与 60 帧渲染，同步输出可继续精修的剪辑工程（剪映 / Premiere / 达芬奇）与语义驱动横竖版封面。
+把一条口播原片（或纯音频/纯录屏）交给 AI 助手，说一句"帮我剪辑好"，它会先通过**交互式弹窗卡片**分 5 步让你点选规格（支持自定义输入），再自动完成转写、去口误气口、中英双语字幕、语义编排 MG 动画、录屏放大聚焦、转场音效与 60 帧渲染，同步输出可继续精修的剪辑工程（剪映 / Premiere / 达芬奇）与语义驱动横竖版封面。
 
-这是一个 **Agent Skill**：支持 **Antigravity、Claude Code、Codex、WorkBuddy、豆包** 等主流 AI 助手。全部动画由 HTML 时间轴引擎逐帧实时渲染（纯时间函数、可拖动预览），不依赖视频生成模型。
+这是一个 **Agent Skill**：全面兼容 **Antigravity（谷歌反重力）、Claude Code、Codex、WorkBuddy、豆包** 五大主流 AI 助手。全部动画由 HTML 时间轴引擎逐帧实时渲染（纯时间函数、可拖动预览），不依赖视频生成模型。
 
 ![12 类动效](assets/effects-overview.jpg)
 
 ---
 
-## 核心能力（v1.17.15 最新特性）
+## 核心能力（v1.17.16 最新特性）
+
+- **五大 Agent 丝滑弹窗交互（含 `kickoff --gui` 桌面卡片兜底）**：开工确认规格强制走弹窗卡片点选（末项均支持自定义输入，严禁纯文本刷屏让用户手打）。Antigravity / Claude Code / Codex（Plan 模式）直调原生弹窗；**Codex Default 模式及无原生弹窗宿主自动拉起 `dms.py kickoff --gui` 本地暗黑交互卡片窗口**，点选完直接输出 JSON 开剪，无需切换模式。
 
 - **全画幅通用 & 有无真人精准分流**：**横屏 16:9 / 4:3、竖屏 3:4 / 9:16** 四画幅同一套高标准；支持**有真人出镜**与**无真人纯口播/纯录屏（`--no-presenter`）**自动分流，兼顾零遮挡与高信息密度。
 - **画面跟着口播的字走**：字级时间码 + `cue` 对齐。说到数字就跳数字；讲对比就做滑块/分屏；讲步骤就逐格点亮；讲到现实可模拟操作（如「评论区打某某」「发消息」）自动触发**真实模拟手机/软件交互界面**（如 `fx-phone-comment-send` 手机评论区逐字输入并点击发送、`fx-ai-chat-app`）。
@@ -86,7 +88,7 @@ python scripts/dms.py render proj 成片.mp4 --workers 4
 python scripts/dms.py export proj
 ```
 
-单独渲染封面：`python scripts/dms.py cover proj`；检索动效库：`python scripts/dms.py catalog 关键词`；单独渲染行业包模板：`python scripts/dms.py template list` / `template render`。
+单独渲染封面：`python scripts/dms.py cover proj`；拉起本地交互规格弹窗：`python scripts/dms.py kickoff --gui --out work/kickoff_answers.json`；检索动效库：`python scripts/dms.py catalog 关键词`；单独渲染行业包模板：`python scripts/dms.py template list` / `template render`。
 
 ---
 
@@ -94,7 +96,7 @@ python scripts/dms.py export proj
 
 ```
 SKILL.md          技能主规则（含全画幅通用总纲、有无真人分流与六条执行硬边界）
-CHANGELOG.md      完整版本演进记录（最新 v1.17.15）
+CHANGELOG.md      完整版本演进记录（最新 v1.17.16）
 references/       编排手册、剪辑语法 playbook、封面规范、组件/字段/质量/音效/取材文档
 engine/           HTML 时间轴引擎（组件、转场、人物窗、抠像、字幕、57 个官方 SVG Logo）
 effects/          81 个可复用语义动效库 + index.json 自动索引
