@@ -1,7 +1,7 @@
 .fx-analogy-map { position: absolute; inset: 0; container-type: size; pointer-events: none; }
 .fx-analogy-map .sv { position: absolute; inset: 0; }
-.fx-analogy-map svg { position: absolute; inset: 0; overflow: visible; }
-.fx-analogy-map path { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 3; stroke-linejoin: round; }
+.fx-analogy-map .sv > svg { position: absolute; inset: 0; overflow: visible; }
+.fx-analogy-map .sv > svg path { fill: none; stroke: rgba(255,255,255,.78); stroke-width: 3; stroke-linejoin: round; }
 .fx-analogy-map .nd { position: absolute; padding: 2.6cqh 2.4cqw; border-radius: 1.6cqh; background: linear-gradient(#FFFFFF, #ECEDF0); color: #15171D; min-width: 18cqw;
   box-shadow: 0 .8cqh 0 #B9BCC4, 0 2.4cqh 4cqh rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 1.4cqh; white-space: nowrap; }
 .fx-analogy-map .hd { display: flex; align-items: center; gap: 1.2cqw; }

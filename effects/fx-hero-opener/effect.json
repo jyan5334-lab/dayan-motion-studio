@@ -1,0 +1,78 @@
+{
+ "id": "fx-hero-opener",
+ "name": "高定大标题开场页",
+ "use": "视频开头前 2–5 秒的全屏大标题开始页：顶部纯英文官方矢量 Logo 徽章 + 三级层次巨幅主标题（超大主标 + 副主标 + 琥珀金扫光大字）+ 底部 3 枚语义动效标签，强冲击控流失",
+ "triggers": [
+  "开场",
+  "开始页",
+  "大标题",
+  "指南",
+  "教程",
+  "必改",
+  "开篇"
+ ],
+ "cat": "01 开场 · 标识",
+ "ref": "D 科技发布会高定大标题开场页",
+ "created": "2026-11-30",
+ "version": "1.1.0",
+ "props": "brand 官方Logo标识(如antigravity)；eyebrow 顶部英文徽章(如GOOGLE ANTIGRAVITY)；line0 独立首行超大主标题(比line1大)；line1 次行副主标题；line2 高亮琥珀金扫光大字；tags:[{t, icon, tone, at}] 底部3枚动效标签；footer 可选底部副标(默认空)；sweepAt 扫光时刻",
+ "example": {
+  "dur": 3.6,
+  "props": {
+   "brand": "antigravity",
+   "eyebrow": "GOOGLE ANTIGRAVITY",
+   "line0": "谷歌反重力新手调教指南",
+   "line1": "黄金设置 & 避坑指南",
+   "line2": "六项神仙设置",
+   "tags": [
+    {
+     "t": "沙箱锁目录",
+     "icon": "lock",
+     "tone": "green",
+     "at": 0.9
+    },
+    {
+     "t": "省一半额度",
+     "icon": "bolt",
+     "tone": "amber",
+     "at": 1.4
+    },
+    {
+     "t": "保姆级调教",
+     "icon": "spark",
+     "tone": "cyan",
+     "at": 1.9
+    }
+   ],
+   "footer": "",
+   "sweepAt": 1.25
+  },
+  "box": {
+   "landscape": [
+    0.04,
+    0.03,
+    0.92,
+    0.74
+   ],
+   "portrait": [
+    0.04,
+    0.08,
+    0.92,
+    0.58
+   ]
+  }
+ },
+ "editable": {
+  "checked": "2026-12-03 02:13",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-03 02:13",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "01-07"
+}

@@ -1,7 +1,7 @@
 {
  "id": "fx-phone-comment-send",
- "name": "手机评论区打字留言",
- "use": "讲评论区打某关键词、评论区留言免费领资料/工具箱时，出现真实模拟手机评论区界面，逐字输入关键词、点击高亮发送、留言置顶并弹出进群领取提示",
+ "name": "真实手机动态评论区互动",
+ "use": "讲评论区打某关键词、评论区留言免费领资料/工具箱时，真实模拟短视频动态页 → 手指点击右侧评论图标 → 底部半屏抽屉式评论区滑出 → 底部聚焦弹出拼音候选输入条逐字打字 → 点击高亮发送 → 本人留言置顶并弹出作者楼中楼回复",
  "triggers": [
   "评论区",
   "打",
@@ -12,67 +12,70 @@
   "回复"
  ],
  "cat": "05 引用 · 社媒",
- "ref": "B 真实手机端互动模拟",
+ "ref": "B 拟真短视频手机端动态+评论区抽屉全流程交互",
  "created": "2026-11-29",
- "version": "1.0.0",
- "props": "title 帖子标题；count 初始评论数；keyword 逐字输入的关键词；placeholder 输入框提示；sendText 发送按钮字；myName 本人昵称；toast 底部成功提示；comments:[{name,t,likes}]；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
+ "version": "2.0.0",
+ "props": "brand 官方Logo(默认antigravity)；author 作者名；videoTitle 视频动态标题；likes 点赞数文案；count 初始评论数；keyword 逐字输入关键词；pinyin 拼音提示；placeholder 输入提示；sendText 发送字；myName 本人昵称；authorReply 作者楼中楼回复；comments:[{name,loc,t,likes,liked}]；openAt 点击打开评论区时刻；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
  "example": {
-  "dur": 5.0,
+  "dur": 6.5,
   "props": {
-   "title": "评论区打「调教」领工具箱",
+   "brand": "antigravity",
+   "author": "大琰DAYAN",
+   "videoTitle": "谷歌反重力 · 6项神仙设置与避坑",
+   "likes": "1.2w",
    "count": 128,
    "keyword": "调教",
+   "pinyin": "tiao jiao",
    "placeholder": "善语结善缘，输入关键词…",
    "sendText": "发送",
    "myName": "我",
-   "toast": "已收到「调教」· 进群免费领工具箱",
+   "authorReply": "已发群口令！进粉丝群领200字模板+看板工具箱",
    "comments": [
     {
      "name": "阿杰",
+     "loc": "广东 · 2分钟前",
      "t": "调教！太实用了",
-     "likes": 86
+     "likes": 86,
+     "liked": true
     },
     {
      "name": "林夕",
+     "loc": "浙江 · 5分钟前",
      "t": "已三连，调教求工具箱",
      "likes": 64
-    },
-    {
-     "name": "小周",
-     "t": "调教，马上去改设置",
-     "likes": 42
     }
    ],
-   "typeAt": 1.1,
-   "typeDur": 0.9,
-   "sendAt": 2.3
+   "openAt": 0.65,
+   "typeAt": 1.85,
+   "typeDur": 0.95,
+   "sendAt": 3.25
   },
   "box": {
    "landscape": [
-    0.06,
-    0.06,
-    0.5,
+    0.05,
+    0.03,
+    0.54,
     0.72
    ],
    "portrait": [
     0.08,
-    0.16,
+    0.14,
     0.84,
-    0.56
+    0.58
    ]
   }
  },
+ "code": "05-07",
  "editable": {
-  "checked": "2026-11-29 23:26",
+  "checked": "2026-12-03 02:18",
   "ok": true,
   "issues": []
  },
- "checked": "2026-11-29 23:26",
+ "checked": "2026-12-03 02:18",
  "layouts": [
   "16:9",
   "4:3",
   "3:4",
   "9:16"
- ],
- "code": "05-07"
+ ]
 }

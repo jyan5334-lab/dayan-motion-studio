@@ -1,5 +1,11 @@
 # 更新记录
 
+- **1.17.17**（用户 2026-12-03 升级定稿：新增高定开场大标题 `fx-hero-opener` + 重构真实手机短视频动态/半屏评论抽屉/拼音输入/作者回复 `fx-phone-comment-send v2.0` + 修复 `fx-analogy-map` 图标重叠）：
+  - **新增高定大标题开场页（`effects/fx-hero-opener` v1.1.0，四画幅 `effect check` 0 错 0 警）**：顶部纯英文官方矢量 Logo 徽章 + 三级层次巨幅主标题（超大主标 `line0` + 副主标 `line1` + 琥珀金扫光大字 `line2`）+ 底部 3 枚按口播节奏弹出的语义动效标签，用于视频开头前 2–5 秒强视觉开场。
+  - **重构真实手机动态评论区互动（`effects/fx-phone-comment-send` v2.0.0，四画幅 `effect check` 0 错 0 警）**：彻底告别静态消息框——真实模拟短视频动态画面（官方 Logo 播放标 + 播放进度条 + 右侧点赞/评论/收藏竖排按钮）→ 手指波纹点击评论图标 → 底部半屏抽屉式评论区从下弹起 → 输入框聚焦并弹出拟真拼音候选条与键盘逐字输入关键词 → 点击亮起「发送」→ 本人评论置顶 + 评论数跳涨 + 弹出作者楼中楼回复。
+  - **修复库组件 `fx-analogy-map` 图标重叠缺陷（`effects/fx-analogy-map/style.css`）**：将全局 `.fx-analogy-map svg` 收窄为 `.fx-analogy-map .sv > svg`，根治节点卡片内 `.dms-ico` 图标被定位拉偏压到首字的问题。
+  - **同步更新仓库首页、目录与索引**：`effects/index.json`（82 个动效）、`references/catalog.md`、`README.md`、`package.json`、`CHANGELOG.md` 同步升级至 `v1.17.17`。
+
 - **1.17.16**（用户 2026-11-30 死命令定稿：五大 Agent 强制弹窗卡片交互 + `kickoff --gui` 专治 Codex Default 模式无法原生弹窗）：
   - **五大 Agent 强制弹窗死命令（`SKILL.md` / `scripts/dms.py` `cmd_kickoff`）**：明确要求 **Codex、Claude Code、谷歌反重力（Antigravity）、WorkBuddy、豆包** 开工确认规格参数时必须走弹窗卡片点选（且每项末位支持自定义输入），严禁直接输出纯文本编号列表让用户手打；锁定各宿主原生弹窗映射（Antigravity `ask_question` / Claude Code `AskUserQuestion` / Codex Plan 模式 `request_user_input` / WorkBuddy & 豆包原生弹窗）。
   - **新增本地交互卡片弹窗（`scripts/dms_kickoff_gui.py` + `dms.py kickoff --gui --out ...`）**：基于 Python 内置 `tkinter` 零额外依赖，专治 **Codex Default 模式**及无原生弹窗宿主——自动弹出 5 步暗黑交互卡片窗口（画幅/分辨率/帧率/双语字幕/有无真人、文字墙品牌、封面方式与人物来源），每题末位均内置「自定义输入」文本框并支持样张一键查看，点确认即输出结构化 JSON 给 Agent 直接开剪。
