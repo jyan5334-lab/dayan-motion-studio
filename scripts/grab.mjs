@@ -3,12 +3,22 @@
 // 打印一行 JSON：{ok, file, title, url, failed:[加载失败的样式/脚本], blank}
 // 页面样式没加载全（网络限制、被墙）时 ok=false：截出来的页面不像真网页，不能当真实素材用。
 import { createRequire } from 'node:module';
+import nodeFs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), req = createRequire(import.meta.url);
 function loadPlaywright() {   // 和 render.mjs 一样的找法：本地 / 全局的 playwright 或 playwright-core
   for (const t of ['playwright', 'playwright-core', path.join(here, '..', 'node_modules', 'playwright-core'), path.join(here, '..', 'node_modules', 'playwright')]) { try { return req(t); } catch (e) { } }
   throw new Error('找不到 playwright：在技能目录运行 npm install');
+}
+function findBrowser() {
+  if (process.env.DMS_CHROME && nodeFs.existsSync(process.env.DMS_CHROME)) return process.env.DMS_CHROME;
+  const c = [];
+  if (process.platform === 'win32') {
+    [process.env['PROGRAMFILES'], process.env['PROGRAMFILES(X86)'], process.env['LOCALAPPDATA']].filter(Boolean).forEach(p => { c.push(path.join(p, 'Google/Chrome/Application/chrome.exe')); c.push(path.join(p, 'Microsoft/Edge/Application/msedge.exe')); });
+  } else if (process.platform === 'darwin') c.push('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge');
+  else c.push('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge');
+  return c.find(p => nodeFs.existsSync(p)) || null;
 }
 const { chromium } = loadPlaywright();
 
@@ -17,7 +27,10 @@ const url = a[0], out = a[1];
 const opt = k => { const i = a.indexOf('--' + k); return i < 0 ? null : (a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : true); };
 const W = +(opt('w') || 1440), H = +(opt('h') || 900), wait = +(opt('wait') || 1500);
 
-const browser = await chromium.launch();
+const exe = findBrowser();
+let browser;
+try { browser = await chromium.launch(exe && process.env.DMS_USE_SYSTEM !== '0' ? { executablePath: exe } : {}); }
+catch (e) { browser = await chromium.launch(); }
 // --images：不截图，取页面里的配图（og:image / twitter:image / 正文大图），下载到 out 目录，打印 JSON 列表
 if (opt('images')) {
   const outDir = out, n = +(opt('n') || 4), minW = +(opt('min') || 800);
@@ -64,7 +77,7 @@ try {
   const page = await ctx.newPage();
   page.on('requestfailed', r => { if (['stylesheet', 'script', 'font'].includes(r.resourceType())) failed.push(r.resourceType() + ' ' + r.url().slice(0, 120)); });
   page.on('response', r => { const t = r.request().resourceType(); if (t === 'stylesheet' && r.status() >= 400) failed.push('stylesheet ' + r.status() + ' ' + r.url().slice(0, 120)); });
-  const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(e => { res.error = String(e.message || e).slice(0, 200); return null; });
+  const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch(async () => page.goto(url, { waitUntil: 'load', timeout: 20000 }).catch(e => { res.error = String(e.message || e).slice(0, 200); return null; }));
   if (resp) {
     await page.waitForTimeout(wait);
     // 关掉常见的 cookie / 登录弹层（只点"拒绝 / 关闭"，不登录、不同意条款）

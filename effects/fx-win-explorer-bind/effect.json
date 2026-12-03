@@ -1,0 +1,60 @@
+{
+ "id": "fx-win-explorer-bind",
+ "name": "真实Win11此电脑选盘绑定模拟",
+ "use": "讲不要把 AI 绑定在桌面或 C 盘、必须新建独立项目文件夹时，高拟真还原 Windows 11「此电脑」窗口（顶部标签/地址栏、左侧桌面/下载/文档菜单树、右侧 C/D/E/F 分盘容量条与独立项目目录）与鼠标光标依次点选正确目录与错绑警示路径的真实交互",
+ "triggers": [
+  "此电脑",
+  "C盘",
+  "桌面",
+  "独立文件夹",
+  "绑定目录",
+  "选盘"
+ ],
+ "cat": "09 界面 · 工具",
+ "ref": "Win11 此电脑实景交互模拟",
+ "created": "2026-12-03",
+ "version": "1.0.0",
+ "props": "goodTitle 独立目录名；goodPath 独立目录路径；goodSub 独立目录说明；goodBadge 安全标签；badDesktopTitle 桌面警示标签；badCDriveTitle C盘警示标签；goodAt 点击独立目录时刻；warnAt 进入警告时刻；badAt1 点击桌面时刻；badAt2 点击C盘时刻",
+ "example": {
+  "dur": 9.6,
+  "props": {
+   "goodTitle": "MyApp",
+   "goodPath": "D:\\Projects\\MyApp",
+   "goodSub": "12 个项目文件 · 干净隔离",
+   "goodBadge": "✓ 独立项目目录",
+   "badDesktopTitle": "✕ 暴露全桌面杂乱文件",
+   "badCDriveTitle": "✕ 含海量系统文件 · 高危",
+   "goodAt": 1.4,
+   "warnAt": 5.3,
+   "badAt1": 7.6,
+   "badAt2": 8.6
+  },
+  "box": {
+   "landscape": [
+    0.03,
+    0.05,
+    0.72,
+    0.7
+   ],
+   "portrait": [
+    0.04,
+    0.14,
+    0.92,
+    0.54
+   ]
+  }
+ },
+ "editable": {
+  "checked": "2026-12-04 00:10",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-04 00:10",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "09-11"
+}

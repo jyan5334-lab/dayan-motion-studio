@@ -1,5 +1,11 @@
 # 更新记录
 
+- **1.18.0**（用户 2026-12-04 验收 20 秒试点样片后定稿：确立「具象实景模拟 + 底层机制可视化（Show, don't just tell）」第 7 条执行边界 + 新增 `fx-win-explorer-bind` 与 `fx-ai-disk-scan` 正式入库）：
+  - **新增技能第 7 条核心执行边界（`SKILL.md` / `AGENTS.md` / `references/orchestration.md`）**：明确保留必要精炼文字与关键数据条的同时，凡讲到具体 OS/软件操作路径或看不见的底层运行机制，严禁只简化成几行大字或普通进度条——可见场景必须高拟真还原真实界面与光标点击交互，不可见底层过程必须联想并演活为透视可视化动画，旁配精炼要点；技术不限（HTML/CSS 拟真 UI、SVG、Canvas 2D、Three.js 3D 均可，须由 `lt` 纯时间函数驱动并过四画幅 `effect check` + `editcheck`）。
+  - **新增真实 Win11「此电脑」选盘绑定模拟（`#09-11 fx-win-explorer-bind` v1.0.0，四画幅 `effect check` + `editcheck` 0 错 0 警）**：高拟真还原 Windows 11 资源管理器（顶部标签页、地址栏面包屑、工具栏、左侧桌面/下载/文档/此电脑树、右侧 `C:/D:/E:/F:` 四盘容量条与独立项目目录 `D:\Projects\MyApp`）与光标依次点击独立目录（绿标隔离）及桌面/C 盘（红框高危警示）的交互过程。
+  - **新增 AI 盲扫全盘无关文件可视化（`#09-10 fx-ai-disk-scan` v1.0.0，四画幅 `effect check` + `editcheck` 0 错 0 警）**：左栏 `C:\Windows\System32\` / `Desktop\` / `AppData\` 目录树配红色激光扫盘与终端命令流，右栏通过 Canvas 2D 确定性动画将 `.dll/.sys/.tmp/.mp4/.zip/.log/.exe/.dat` 粒子沿弧线吸入 `Antigravity` 上下文核心，并联动实时误扫文件计数飙升与 5h 剩余额度掉血变红告警。
+  - **同步更新仓库首页、目录与索引**：`effects/index.json`（84 个动效）、`references/catalog.md`、`README.md`、`package.json`、`CHANGELOG.md` 同步升级至 `v1.18.0`。
+
 - **1.17.17**（用户 2026-12-03 升级定稿：新增高定开场大标题 `fx-hero-opener` + 重构真实手机短视频动态/半屏评论抽屉/拼音输入/作者回复 `fx-phone-comment-send v2.0` + 修复 `fx-analogy-map` 图标重叠）：
   - **新增高定大标题开场页（`effects/fx-hero-opener` v1.1.0，四画幅 `effect check` 0 错 0 警）**：顶部纯英文官方矢量 Logo 徽章 + 三级层次巨幅主标题（超大主标 `line0` + 副主标 `line1` + 琥珀金扫光大字 `line2`）+ 底部 3 枚按口播节奏弹出的语义动效标签，用于视频开头前 2–5 秒强视觉开场。
   - **重构真实手机动态评论区互动（`effects/fx-phone-comment-send` v2.0.0，四画幅 `effect check` 0 错 0 警）**：彻底告别静态消息框——真实模拟短视频动态画面（官方 Logo 播放标 + 播放进度条 + 右侧点赞/评论/收藏竖排按钮）→ 手指波纹点击评论图标 → 底部半屏抽屉式评论区从下弹起 → 输入框聚焦并弹出拟真拼音候选条与键盘逐字输入关键词 → 点击亮起「发送」→ 本人评论置顶 + 评论数跳涨 + 弹出作者楼中楼回复。

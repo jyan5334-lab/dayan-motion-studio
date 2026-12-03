@@ -1,0 +1,369 @@
+.fx-ai-disk-scan {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "Microsoft YaHei UI", "Segoe UI", var(--f-sans), sans-serif;
+}
+
+.fx-ai-disk-scan .ads-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, rgba(14, 18, 30, 0.97) 0%, rgba(9, 11, 20, 0.98) 100%);
+  color: #F8FAFC;
+  border-radius: min(2.0cqh, 1.6cqw);
+  border: 0.18cqh solid rgba(248, 113, 113, 0.36);
+  box-shadow: 0 2.6cqh 7cqh rgba(0, 0, 0, 0.65), inset 0 0 0 0.12cqh rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 顶部控制台栏 */
+.fx-ai-disk-scan .ads-top {
+  flex: none;
+  padding: 1.1cqh 1.6cqw;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 0.14cqh solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.0cqw;
+}
+
+.fx-ai-disk-scan .ads-top-l {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-width: 0;
+}
+
+.fx-ai-disk-scan .ads-brand-ico {
+  width: min(3.2cqh, 2.5cqw);
+  height: min(3.2cqh, 2.5cqw);
+  flex: none;
+}
+
+.fx-ai-disk-scan .ads-title {
+  font-size: min(2.15cqh, 1.65cqw);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #F8FAFC;
+  overflow-wrap: anywhere;
+}
+
+.fx-ai-disk-scan .ads-top-r {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  flex: none;
+}
+
+.fx-ai-disk-scan .ads-pill {
+  font-size: min(1.55cqh, 1.15cqw);
+  font-weight: 700;
+  padding: 0.35cqh 0.85cqw;
+  border-radius: 99px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 0.14cqh solid rgba(248, 113, 113, 0.55);
+  color: #FCA5A5;
+}
+
+.fx-ai-disk-scan .ads-sim {
+  font-size: min(1.45cqh, 1.1cqw);
+  font-weight: 600;
+  padding: 0.32cqh 0.75cqw;
+  border-radius: 0.5cqh;
+  background: rgba(148, 163, 184, 0.15);
+  color: #94A3B8;
+}
+
+/* 主体双栏区 */
+.fx-ai-disk-scan .ads-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.4cqh 1.6cqw;
+  display: grid;
+  grid-template-columns: 44fr 56fr;
+  gap: 1.5cqw;
+}
+
+/* 左栏：磁盘目录树 + 终端扫描流 */
+.fx-ai-disk-scan .ads-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqh;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fx-ai-disk-scan .ads-tree {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: rgba(15, 23, 42, 0.78);
+  border: 0.14cqh solid rgba(148, 163, 184, 0.22);
+  border-radius: 1.0cqh;
+  padding: 1.2cqh 1.1cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.95cqh;
+  overflow: hidden;
+}
+
+.fx-ai-disk-scan .ads-tree-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: min(1.65cqh, 1.25cqw);
+  font-weight: 700;
+  color: #FBBF24;
+}
+
+.fx-ai-disk-scan .ads-dir {
+  position: relative;
+  padding: 0.85cqh 1.0cqw;
+  border-radius: 0.75cqh;
+  background: rgba(30, 41, 59, 0.65);
+  border: 0.14cqh solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.32cqh;
+}
+
+.fx-ai-disk-scan .ads-dir.is-hot {
+  background: rgba(127, 29, 29, 0.42);
+  border-color: rgba(248, 113, 113, 0.72);
+  box-shadow: 0 0 1.6cqh rgba(239, 68, 68, 0.22);
+}
+
+.fx-ai-disk-scan .ads-dir-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6cqw;
+}
+
+.fx-ai-disk-scan .ads-dir-name {
+  font-size: min(1.75cqh, 1.32cqw);
+  font-weight: 700;
+  color: #F1F5F9;
+  overflow-wrap: anywhere;
+}
+
+.fx-ai-disk-scan .ads-dir-cnt {
+  flex: none;
+  font-size: min(1.45cqh, 1.1cqw);
+  font-weight: 800;
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.18);
+  padding: 0.2cqh 0.55cqw;
+  border-radius: 0.4cqh;
+}
+
+.fx-ai-disk-scan .ads-dir-files {
+  font-size: min(1.42cqh, 1.06cqw);
+  color: #94A3B8;
+  font-family: var(--f-mono, Consolas, monospace);
+  overflow-wrap: anywhere;
+}
+
+/* 激光扫描横梁（体积光带） */
+.fx-ai-disk-scan .ads-laser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16%;
+  height: 4.2cqh;
+  min-height: 18px;
+  margin-top: -2.1cqh;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0) 0%, rgba(239, 68, 68, 0.25) 42%, #F87171 50%, rgba(251, 191, 36, 0.35) 58%, rgba(239, 68, 68, 0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 左下终端流 */
+.fx-ai-disk-scan .ads-term {
+  flex: none;
+  background: #04070E;
+  border: 0.14cqh solid rgba(56, 189, 248, 0.25);
+  border-radius: 0.9cqh;
+  padding: 0.95cqh 1.1cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqh;
+  font-family: var(--f-mono, Consolas, monospace);
+  font-size: min(1.45cqh, 1.08cqw);
+}
+
+.fx-ai-disk-scan .ads-term-line {
+  color: #38BDF8;
+  overflow-wrap: anywhere;
+}
+
+.fx-ai-disk-scan .ads-term-line.is-warn {
+  color: #F87171;
+  font-weight: 700;
+}
+
+/* 右栏：Canvas 粒子吸入动画 + AI 上下文核 + 双仪表 */
+.fx-ai-disk-scan .ads-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15cqh;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fx-ai-disk-scan .ads-stage {
+  position: relative;
+  flex: 1;
+  min-height: 22cqh;
+  background: radial-gradient(circle at 68% 50%, rgba(239, 68, 68, 0.16) 0%, rgba(15, 23, 42, 0.85) 65%);
+  border: 0.14cqh solid rgba(248, 113, 113, 0.28);
+  border-radius: 1.0cqh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 1.2cqh 1.6cqw;
+}
+
+.fx-ai-disk-scan .ads-cvs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fx-ai-disk-scan .ads-core-card {
+  position: relative;
+  z-index: 3;
+  width: 48%;
+  background: rgba(15, 23, 42, 0.88);
+  border: 0.18cqh solid rgba(245, 158, 11, 0.6);
+  border-radius: 1.0cqh;
+  padding: 1.1cqh 1.1cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55cqh;
+  box-shadow: 0 0 2.6cqh rgba(245, 158, 11, 0.24);
+}
+
+.fx-ai-disk-scan .ads-core-logo {
+  width: min(4.8cqh, 3.8cqw);
+  height: min(4.8cqh, 3.8cqw);
+}
+
+.fx-ai-disk-scan .ads-core-name {
+  font-size: min(1.85cqh, 1.4cqw);
+  font-weight: 800;
+  color: #FDE68A;
+  overflow-wrap: anywhere;
+}
+
+.fx-ai-disk-scan .ads-core-tag {
+  font-size: min(1.45cqh, 1.08cqw);
+  font-weight: 700;
+  padding: 0.28cqh 0.7cqw;
+  border-radius: 99px;
+  background: rgba(239, 68, 68, 0.24);
+  color: #FCA5A5;
+  border: 0.12cqh solid rgba(248, 113, 113, 0.5);
+}
+
+/* 右下双仪表：误扫文件计数 + 5h 额度掉血 */
+.fx-ai-disk-scan .ads-meters {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1cqw;
+}
+
+.fx-ai-disk-scan .ads-meter {
+  background: rgba(15, 23, 42, 0.88);
+  border: 0.16cqh solid rgba(148, 163, 184, 0.24);
+  border-radius: 0.95cqh;
+  padding: 1.1cqh 1.2cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55cqh;
+}
+
+.fx-ai-disk-scan .ads-meter.is-alert {
+  background: rgba(69, 10, 10, 0.65);
+  border-color: rgba(248, 113, 113, 0.75);
+  box-shadow: 0 0 2.0cqh rgba(239, 68, 68, 0.24);
+}
+
+.fx-ai-disk-scan .ads-m-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5cqw;
+  font-size: min(1.55cqh, 1.18cqw);
+  font-weight: 700;
+  color: #CBD5E1;
+}
+
+.fx-ai-disk-scan .ads-m-val {
+  font-size: min(4.1cqh, 3.2cqw);
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #FBBF24;
+}
+
+.fx-ai-disk-scan .ads-meter.is-alert .ads-m-val {
+  color: #F87171;
+}
+
+.fx-ai-disk-scan .ads-q-bar {
+  width: 100%;
+  height: 1.35cqh;
+  min-height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.fx-ai-disk-scan .ads-q-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10B981, #34D399);
+}
+
+.fx-ai-disk-scan .ads-m-sub {
+  font-size: min(1.42cqh, 1.08cqw);
+  color: #94A3B8;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fx-ai-disk-scan .ads-meter.is-alert .ads-m-sub {
+  color: #FCA5A5;
+}
+
+/* 竖屏自适应：上下堆叠 */
+@container (max-aspect-ratio: 0.95) {
+  .fx-ai-disk-scan .ads-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.0cqh;
+  }
+  .fx-ai-disk-scan .ads-stage {
+    min-height: 18cqh;
+  }
+  .fx-ai-disk-scan .ads-core-card {
+    width: 56%;
+  }
+}

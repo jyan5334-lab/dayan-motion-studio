@@ -1,0 +1,495 @@
+.fx-win-explorer-bind {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "Microsoft YaHei UI", "Segoe UI", var(--f-sans), sans-serif;
+}
+
+.fx-win-explorer-bind .wex-win {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #FFFFFF;
+  color: #1B1B1B;
+  border-radius: min(1.8cqh, 1.4cqw);
+  border: 0.18cqh solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2.4cqh 6.5cqh rgba(2, 6, 23, 0.42), 0 0 0 0.12cqh rgba(255, 255, 255, 0.6) inset;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* 顶部标签栏 */
+.fx-win-explorer-bind .wex-tabs {
+  flex: none;
+  height: 6.4cqh;
+  min-height: 26px;
+  background: #E9EFF6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 1.4cqw;
+  border-bottom: 0.14cqh solid #D7E0EB;
+}
+
+.fx-win-explorer-bind .wex-tab-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  min-width: 0;
+}
+
+.fx-win-explorer-bind .wex-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  background: #F8FAFC;
+  border: 0.12cqh solid #D7E0EB;
+  border-bottom: none;
+  border-radius: 0.9cqh 0.9cqh 0 0;
+  padding: 0.65cqh 1.4cqw;
+  font-size: min(2.0cqh, 1.5cqw);
+  font-weight: 600;
+  color: #0F172A;
+  max-width: 34cqw;
+}
+
+.fx-win-explorer-bind .wex-tab-txt {
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-tab-x {
+  color: #64748B;
+  font-weight: 400;
+  margin-left: 0.5cqw;
+}
+
+.fx-win-explorer-bind .wex-tab-plus {
+  font-size: min(2.3cqh, 1.7cqw);
+  color: #475569;
+  padding: 0.4cqh 0.8cqw;
+}
+
+.fx-win-explorer-bind .wex-winbtns {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  align-self: center;
+  font-size: min(1.8cqh, 1.3cqw);
+  color: #475569;
+}
+
+/* 地址栏 */
+.fx-win-explorer-bind .wex-addr {
+  flex: none;
+  background: #F8FAFC;
+  padding: 0.9cqh 1.4cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.0cqw;
+  border-bottom: 0.14cqh solid #E2E8F0;
+}
+
+.fx-win-explorer-bind .wex-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  color: #64748B;
+  font-size: min(2.0cqh, 1.5cqw);
+  flex: none;
+}
+
+.fx-win-explorer-bind .wex-crumb {
+  flex: 1;
+  min-width: 0;
+  background: #FFFFFF;
+  border: 0.14cqh solid #CBD5E1;
+  border-radius: 0.7cqh;
+  padding: 0.65cqh 1.1cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: min(1.9cqh, 1.4cqw);
+  color: #1E293B;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.fx-win-explorer-bind .wex-crumb.is-good {
+  border-color: #10B981;
+  background: #ECFDF5;
+}
+
+.fx-win-explorer-bind .wex-crumb.is-bad {
+  border-color: #EF4444;
+  background: #FEF2F2;
+}
+
+.fx-win-explorer-bind .wex-crumb-path {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-search {
+  flex: none;
+  width: 22cqw;
+  background: #FFFFFF;
+  border: 0.14cqh solid #CBD5E1;
+  border-radius: 0.7cqh;
+  padding: 0.65cqh 1.0cqw;
+  font-size: min(1.75cqh, 1.25cqw);
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 工具栏 */
+.fx-win-explorer-bind .wex-cmd {
+  flex: none;
+  background: #FCFDFF;
+  padding: 0.75cqh 1.4cqw;
+  border-bottom: 0.14cqh solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: min(1.85cqh, 1.35cqw);
+  color: #334155;
+}
+
+.fx-win-explorer-bind .wex-cmd-new {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.45cqh 0.9cqw;
+  border-radius: 0.6cqh;
+  background: #EFF6FF;
+  border: 0.12cqh solid #BFDBFE;
+  color: #1D4ED8;
+  font-weight: 700;
+}
+
+.fx-win-explorer-bind .wex-cmd-new.is-lit {
+  background: #10B981;
+  border-color: #059669;
+  color: #FFFFFF;
+}
+
+.fx-win-explorer-bind .wex-cmd-sep {
+  width: 0.14cqh;
+  height: 2.2cqh;
+  background: #E2E8F0;
+}
+
+.fx-win-explorer-bind .wex-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45cqw;
+  color: #475569;
+}
+
+/* 主体左右栏 */
+.fx-win-explorer-bind .wex-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #FFFFFF;
+}
+
+/* 左侧菜单树 */
+.fx-win-explorer-bind .wex-side {
+  flex: none;
+  width: 24cqw;
+  min-width: 110px;
+  border-right: 0.14cqh solid #E2E8F0;
+  padding: 1.2cqh 0.8cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35cqh;
+  background: #FAFCFF;
+}
+
+.fx-win-explorer-bind .wex-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 0.65cqh 0.9cqw;
+  border-radius: 0.65cqh;
+  font-size: min(1.85cqh, 1.35cqw);
+  color: #1E293B;
+  border: 0.2cqh solid transparent;
+}
+
+.fx-win-explorer-bind .wex-nav-item.is-active {
+  background: #E8F0FE;
+  font-weight: 700;
+}
+
+.fx-win-explorer-bind .wex-nav-item.is-danger {
+  background: #FEE2E2;
+  border-color: #EF4444;
+  color: #B91C1C;
+  font-weight: 700;
+  box-shadow: 0 0 0 0.28cqh rgba(239, 68, 68, 0.22);
+}
+
+.fx-win-explorer-bind .wex-nav-sep-top {
+  margin-top: 0.45cqh;
+  padding-top: 0.75cqh;
+  border-top: 0.14cqh solid #E2E8F0;
+}
+
+.fx-win-explorer-bind .wex-nav-desk-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqh;
+}
+
+.fx-win-explorer-bind .wex-nav-badge {
+  display: block;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: min(1.38cqh, 1.02cqw);
+  font-weight: 800;
+  line-height: 1.25;
+  padding: 0.38cqh 0.72cqw;
+  border-radius: 0.5cqh;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0.4cqh 1.2cqh rgba(220, 38, 38, 0.28);
+  opacity: 0;
+}
+
+/* 右侧分盘与目录主区 */
+.fx-win-explorer-bind .wex-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5cqh 1.8cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqh;
+  background: #FFFFFF;
+}
+
+.fx-win-explorer-bind .wex-sec-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.0cqw;
+  font-size: min(2.0cqh, 1.5cqw);
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.fx-win-explorer-bind .wex-sec-sub {
+  font-size: min(1.6cqh, 1.15cqw);
+  font-weight: 600;
+  color: #64748B;
+}
+
+/* 分盘网格 */
+.fx-win-explorer-bind .wex-drives {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1cqh 1.2cqw;
+}
+
+.fx-win-explorer-bind .wex-drv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.0cqw;
+  padding: 1.1cqh 1.1cqw;
+  border-radius: 0.9cqh;
+  background: #F8FAFC;
+  border: 0.22cqh solid #E2E8F0;
+}
+
+.fx-win-explorer-bind .wex-drv.is-danger {
+  background: #FEF2F2;
+  border-color: #EF4444;
+  box-shadow: 0 0 0 0.32cqh rgba(239, 68, 68, 0.24), 0 0.8cqh 2.0cqh rgba(239, 68, 68, 0.18);
+}
+
+.fx-win-explorer-bind .wex-drv-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqh;
+}
+
+.fx-win-explorer-bind .wex-drv-name {
+  font-size: min(1.9cqh, 1.45cqw);
+  font-weight: 700;
+  color: #0F172A;
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-bar-bg {
+  width: 100%;
+  height: 1.5cqh;
+  min-height: 10px;
+  border-radius: 0.4cqh;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.fx-win-explorer-bind .wex-bar-fill {
+  height: 100%;
+  background: #0078D4;
+  border-radius: 0.35cqh;
+}
+
+.fx-win-explorer-bind .wex-drv.is-danger .wex-bar-fill {
+  background: linear-gradient(90deg, #F97316, #DC2626);
+}
+
+.fx-win-explorer-bind .wex-drv-cap {
+  font-size: min(1.55cqh, 1.15cqw);
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-drv-tag {
+  margin-top: 0.2cqh;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: min(1.5cqh, 1.12cqw);
+  font-weight: 800;
+  padding: 0.25cqh 0.7cqw;
+  border-radius: 0.45cqh;
+  opacity: 0;
+}
+
+/* 推荐独立目录卡片 */
+.fx-win-explorer-bind .wex-proj-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2cqw;
+  padding: 1.35cqh 1.4cqw;
+  border-radius: 1.0cqh;
+  background: #F1F5F9;
+  border: 0.24cqh solid #CBD5E1;
+}
+
+.fx-win-explorer-bind .wex-proj-box.is-good {
+  background: #ECFDF5;
+  border-color: #10B981;
+  box-shadow: 0 0 0 0.32cqh rgba(16, 185, 129, 0.20), 0 0.9cqh 2.2cqh rgba(16, 185, 129, 0.16);
+}
+
+.fx-win-explorer-bind .wex-proj-box.is-dim {
+  opacity: 0.62;
+  filter: grayscale(0.35);
+}
+
+.fx-win-explorer-bind .wex-proj-left {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  min-width: 0;
+  flex: 1;
+}
+
+.fx-win-explorer-bind .wex-proj-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35cqh;
+}
+
+.fx-win-explorer-bind .wex-proj-title {
+  font-size: min(2.15cqh, 1.65cqw);
+  font-weight: 800;
+  color: #0F172A;
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-proj-sub {
+  font-size: min(1.65cqh, 1.2cqw);
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.fx-win-explorer-bind .wex-proj-badge {
+  flex: none;
+  background: #059669;
+  color: #FFFFFF;
+  font-size: min(1.7cqh, 1.25cqw);
+  font-weight: 800;
+  padding: 0.55cqh 1.0cqw;
+  border-radius: 0.6cqh;
+  box-shadow: 0 0.4cqh 1.2cqh rgba(5, 150, 105, 0.3);
+  opacity: 0;
+}
+
+/* 底部提示横条 */
+.fx-win-explorer-bind .wex-status {
+  flex: none;
+  background: #F1F5F9;
+  border-top: 0.14cqh solid #E2E8F0;
+  padding: 0.65cqh 1.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: min(1.6cqh, 1.18cqw);
+  color: #475569;
+}
+
+.fx-win-explorer-bind .wex-status-msg {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* 真实 Windows 指针与点击波纹 */
+.fx-win-explorer-bind .wex-cursor {
+  position: absolute;
+  width: min(4.2cqh, 3.4cqw);
+  height: min(4.2cqh, 3.4cqw);
+  z-index: 20;
+  pointer-events: none;
+  transform-origin: 18% 12%;
+  filter: drop-shadow(0 0.4cqh 0.8cqh rgba(0, 0, 0, 0.38));
+}
+
+.fx-win-explorer-bind .wex-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.8cqh;
+  height: 2.8cqh;
+  margin-left: -1.1cqh;
+  margin-top: -1.1cqh;
+  border-radius: 50%;
+  border: 0.32cqh solid #EF4444;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 竖屏紧凑自适应 */
+@container (max-aspect-ratio: 0.95) {
+  .fx-win-explorer-bind .wex-side {
+    width: 28cqw;
+    min-width: 0;
+  }
+  .fx-win-explorer-bind .wex-search {
+    display: none;
+  }
+  .fx-win-explorer-bind .wex-drives {
+    grid-template-columns: 1fr;
+    gap: 0.8cqh;
+  }
+  .fx-win-explorer-bind .wex-cmd-item {
+    display: none;
+  }
+}
