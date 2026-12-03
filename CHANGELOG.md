@@ -1,5 +1,18 @@
 # 更新记录
 
+- **1.18.2**（用户 2026-12-04 验收苹果原型机抖音预览后定稿：统一全部模拟手机页面采用「苹果最新款 Pro 钛金属原型机」承载 + 升级抖音 v2.1 全流程交互并实现 `editcheck` 全零）：
+  - **新增技能第 8 条执行硬边界（`SKILL.md` / `AGENTS.md` / `references/orchestration.md`）**：明确所有模拟真实手机页面一律采用苹果最新款 Pro 钛金属原型机外壳（钛金属立体高光中框、超窄四等边黑边、左侧 Action/音量物理键 + 右侧电源/相机控制键、带光学镀膜反光的灵动岛、iOS 信号电池状态栏与底部 Home Indicator 指示条）。
+  - **三端手机组件全量统一外壳（均零错通过）**：
+    - `effects/fx-phone-comment-send`（v2.1.0）：同步合并 1:1 抖音推荐主页（`探索/关注/推荐`、头像红加号、赞/评/藏/转、底部导航）+ 73% 深色半屏评论抽屉（顶部视频提示条完整保留不裁切）+ 拼音三排全键盘逐字输入 + 抖音玫红 `#FE2C55` 发送按钮，通过四画幅 `effect check` + `editcheck` **`error 0 / warn 0`**；
+    - `effects/fx-phone-comments`：升级至同款苹果钛金属原型机外壳，通过四画幅 `effect check` + `editcheck` **`error 0 / warn 0`**；
+    - `engine/components-ui.js` & `engine/themes.css`（`.c-phone`）：同步升级引擎内置 `phone` 组件为苹果钛金属原型机外壳，通过 `sweep` 逐帧无报错验证。
+  - **同步更新仓库首页、目录与索引**：`README.md`、`CHANGELOG.md`、`package.json`、`effects/index.json`、`references/catalog.md` 同步升级至 `v1.18.2`。
+
+- **1.18.1**（用户 2026-12-04 验收定稿：修复 `fx-phone-comment-send` 细长手机比例与输入法候选硬编码 + 补齐 `sweep`/`direct` 延迟入场裁切、短标题折行与同色背景撞色拦截）：
+  - **修复真实手机动效比例与硬编码（`effects/fx-phone-comment-send` v2.1.0）**：将 `style.css` 机身宽度由 `min(94cqw, 72cqh)` 收窄为细长全面屏比例 `min(92cqw, 48cqh)` 并微调内嵌字号/按钮间距；将 `component.js` 输入法第二候选词由写死的 `"2. 调教指南"` 改为 `p.cand2` 参数化（默认 `关键词+攻略`）。
+  - **加固延迟揭示越界与孤字折行硬拦截（`engine/core.js`）**：`DMS.overflowCheck` 新增对 `litAt` / `revealAt` 延迟亮起时刻及段末采样，根治 `logo` 延迟亮起后超出右边界漏检；将 `.c-compare .ttl`、`.fx-before-after .pane b`、`.fx-hook-question b`、`.c-logo b` 纳入短标题折行检查（≤18 字）并升级为硬错误拦截。
+  - **新增导演检查【对比度冲突】（`scripts/dms.py`）**：拦截在 `a-red` 红色放射底使用红色前景 `tone`/`color`、以及在 `a-blue` 纯蓝底使用同色系蓝字的撞色配置。
+
 - **1.18.0**（用户 2026-12-04 验收 20 秒试点样片后定稿：确立「具象实景模拟 + 底层机制可视化（Show, don't just tell）」第 7 条执行边界 + 新增 `fx-win-explorer-bind` 与 `fx-ai-disk-scan` 正式入库）：
   - **新增技能第 7 条核心执行边界（`SKILL.md` / `AGENTS.md` / `references/orchestration.md`）**：明确保留必要精炼文字与关键数据条的同时，凡讲到具体 OS/软件操作路径或看不见的底层运行机制，严禁只简化成几行大字或普通进度条——可见场景必须高拟真还原真实界面与光标点击交互，不可见底层过程必须联想并演活为透视可视化动画，旁配精炼要点；技术不限（HTML/CSS 拟真 UI、SVG、Canvas 2D、Three.js 3D 均可，须由 `lt` 纯时间函数驱动并过四画幅 `effect check` + `editcheck`）。
   - **新增真实 Win11「此电脑」选盘绑定模拟（`#09-11 fx-win-explorer-bind` v1.0.0，四画幅 `effect check` + `editcheck` 0 错 0 警）**：高拟真还原 Windows 11 资源管理器（顶部标签页、地址栏面包屑、工具栏、左侧桌面/下载/文档/此电脑树、右侧 `C:/D:/E:/F:` 四盘容量条与独立项目目录 `D:\Projects\MyApp`）与光标依次点击独立目录（绿标隔离）及桌面/C 盘（红框高危警示）的交互过程。

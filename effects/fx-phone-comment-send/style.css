@@ -8,134 +8,331 @@
   pointer-events: none;
 }
 
-.fx-phone-comment-send .pcs-phone {
+.fx-phone-comment-send .pcs-wrap {
   position: relative;
   height: 97cqh;
-  width: min(94cqw, 72cqh);
-  border-radius: 5.2cqh;
-  background: #0B0D14;
-  border: 0.55cqh solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 3.2cqh 9cqh rgba(0, 0, 0, 0.62), inset 0 0 0 0.22cqh rgba(255, 255, 255, 0.08);
-  padding: 1.8cqh 1.8cqh 1.8cqh;
+  width: min(94cqw, 53cqh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.7cqh;
+  box-sizing: border-box;
+  transform-origin: center center;
+}
+
+/* 左侧与右侧物理按键（Action/音量键 + 电源/相机控制键） */
+.fx-phone-comment-send .pcs-hw-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 苹果最新款旗舰钛金属原型机机身 */
+.fx-phone-comment-send .pcs-phone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  border-radius: 5.8cqh;
+  background: linear-gradient(145deg, #9CA3AF 0%, #525760 18%, #2C3038 50%, #5E646F 82%, #A1A7B3 100%);
+  padding: 0.42cqh;
+  box-sizing: border-box;
+  box-shadow:
+    0 3.2cqh 9.0cqh rgba(0, 0, 0, 0.76),
+    0 0 0 0.12cqh rgba(255, 255, 255, 0.32) inset,
+    0 0 0 0.25cqh rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 超窄四等边 OLED 黑边 */
+.fx-phone-comment-send .pcs-bezel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 5.4cqh;
+  background: #050608;
+  padding: 0.88cqh;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 1.0cqh;
-  font-family: var(--f-sans);
-  color: #F4F6FA;
-  overflow: hidden;
+  box-shadow: 0 0 0 0.14cqh rgba(255, 255, 255, 0.08) inset;
 }
 
+/* 顶部手机状态栏（原生 iOS 状态栏） */
 .fx-phone-comment-send .pcs-status {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.0cqh;
-  font-size: min(2.0cqh, 3.0cqw);
+  padding: 1.05cqh 1.8cqh 0.65cqh;
+  font-size: min(1.75cqh, 3.4cqw);
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.94);
+  z-index: 12;
 }
 
+/* 光学灵动岛（含红外窗与前置摄像头蓝紫光学镀膜反光） */
 .fx-phone-comment-send .pcs-island {
-  display: block;
-  width: 12.5cqh;
-  height: 2.3cqh;
+  position: absolute;
+  left: 50%;
+  top: 0.88cqh;
+  transform: translateX(-50%);
+  width: 11.8cqh;
+  height: 2.35cqh;
   border-radius: 99px;
   background: #020305;
-  border: 0.14cqh solid rgba(255, 255, 255, 0.09);
+  border: 0.12cqh solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0.2cqh 0.6cqh rgba(0, 0, 0, 0.7), inset 0 0 0.4cqh rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.65cqh;
+  box-sizing: border-box;
+  gap: 0.85cqh;
 }
 
-.fx-phone-comment-send .pcs-sig b { color: #34D399; font-weight: 800; }
+.fx-phone-comment-send .pcs-ir {
+  width: 2.8cqh;
+  height: 0.9cqh;
+  border-radius: 99px;
+  background: #0B0F1A;
+}
 
+.fx-phone-comment-send .pcs-lens {
+  width: 1.28cqh;
+  height: 1.28cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #60A5FA 0%, #1D4ED8 35%, #0B1120 72%, #020408 100%);
+  border: 0.14cqh solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 0 0.35cqh rgba(59, 130, 246, 0.45);
+}
+
+.fx-phone-comment-send .pcs-sig {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqh;
+}
+
+.fx-phone-comment-send .pcs-sig svg {
+  height: 1.45cqh;
+  width: auto;
+  display: block;
+}
+
+/* 手机屏幕视口（含底部 iOS Home Indicator 指示条） */
 .fx-phone-comment-send .pcs-screen {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: 3.4cqh;
+  border-radius: 4.55cqh;
   overflow: hidden;
-  background: radial-gradient(ellipse 90% 70% at 50% 28%, #1C2642 0%, #0E1322 60%, #090B12 100%);
+  background: radial-gradient(ellipse 95% 75% at 48% 35%, #1F2947 0%, #101524 58%, #090B12 100%);
   display: flex;
   flex-direction: column;
 }
 
-/* 上层真实短视频动态页 */
+.fx-phone-comment-send .pcs-screen::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.62cqh;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 0.42cqh;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* 1. 抖音短视频动态播放页 */
 .fx-phone-comment-send .pcs-feed {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 2.0cqh 2.0cqh 2.6cqh;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* 抖音顶部栏：探索 | 关注 | 推荐 | 搜索 */
+.fx-phone-comment-send .pcs-dy-top {
+  flex: none;
+  padding: 0.55cqh 1.8cqh 0.55cqh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: min(1.92cqh, 3.8cqw);
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 600;
+  z-index: 2;
+}
+
+.fx-phone-comment-send .pcs-dy-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqh;
+}
+
+.fx-phone-comment-send .pcs-dy-tab-on {
+  position: relative;
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+.fx-phone-comment-send .pcs-dy-tab-on::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -0.5cqh;
+  height: 0.34cqh;
+  border-radius: 99px;
+  background: #FFFFFF;
+}
+
+/* 中间视频画面卡片（抽屉打开时平滑缩到顶部 25% 可视区内，绝不被抽屉截断） */
+.fx-phone-comment-send .pcs-vhero {
+  flex: 1;
+  min-height: 0;
+  padding: 0.8cqh 7.8cqh 1.2cqh 1.8cqh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transform-origin: center top;
 }
 
-.fx-phone-comment-send .pcs-vhero {
+.fx-phone-comment-send .pcs-vcenter {
+  margin: auto 0;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 0.14cqh solid rgba(255, 255, 255, 0.15);
+  border-radius: 1.5cqh;
+  padding: 1.4cqh 1.5cqh;
   display: flex;
   flex-direction: column;
-  gap: 0.9cqh;
-  max-width: 78%;
-  transform-origin: 0 0;
+  gap: 0.75cqh;
+  box-shadow: 0 1.4cqh 3.2cqh rgba(0, 0, 0, 0.35);
+  transform-origin: center top;
+}
+
+.fx-phone-comment-send .pcs-vhero.is-mini {
+  flex: none;
+  padding: 0.4cqh 1.8cqh 0;
+}
+
+.fx-phone-comment-send .pcs-vhero.is-mini .pcs-vcenter {
+  margin: 0;
+  padding: 0.75cqh 1.15cqh;
+  gap: 0.35cqh;
+}
+
+.fx-phone-comment-send .pcs-vhero.is-mini .pcs-vtitle {
+  display: none;
+}
+
+.fx-phone-comment-send .pcs-vhero.is-mini .pcs-vhint {
+  font-size: min(1.55cqh, 3.1cqw);
 }
 
 .fx-phone-comment-send .pcs-vbadge {
   display: inline-flex;
   align-items: center;
-  gap: 0.8cqh;
   align-self: flex-start;
-  padding: 0.6cqh 1.3cqh;
+  gap: 0.55cqh;
+  padding: 0.32cqh 0.85cqh;
   border-radius: 99px;
-  background: rgba(56, 189, 248, 0.18);
-  border: 0.16cqh solid rgba(56, 189, 248, 0.55);
-  font-size: min(1.85cqh, 2.8cqw);
-  font-weight: 800;
-  color: #BAE6FD;
+  background: rgba(254, 44, 85, 0.22);
+  border: 0.12cqh solid rgba(254, 44, 85, 0.55);
+  font-size: min(1.48cqh, 2.95cqw);
+  font-weight: 700;
+  color: #FDA4AF;
 }
 
 .fx-phone-comment-send .pcs-vbadge img {
-  width: 2.3cqh;
-  height: 2.3cqh;
-  object-fit: contain;
+  width: 1.8cqh;
+  height: 1.8cqh;
 }
 
 .fx-phone-comment-send .pcs-vtitle {
-  font-size: min(2.8cqh, 4.1cqw);
-  font-weight: 900;
-  line-height: 1.22;
+  font-size: min(2.3cqh, 4.6cqw);
+  font-weight: 800;
+  line-height: 1.32;
   color: #FFFFFF;
-  text-shadow: 0 0.4cqh 1.4cqh rgba(0, 0, 0, 0.55);
   overflow-wrap: anywhere;
 }
 
-.fx-phone-comment-send .pcs-vauthor {
-  font-size: min(2.0cqh, 3.0cqw);
+.fx-phone-comment-send .pcs-vhint {
+  font-size: min(1.52cqh, 3.0cqw);
+  color: #FDE047;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
+}
+
+.fx-phone-comment-send .pcs-vmeta {
   display: flex;
-  align-items: center;
-  gap: 0.8cqh;
+  flex-direction: column;
+  gap: 0.45cqh;
 }
 
-.fx-phone-comment-send .pcs-vauthor em {
-  font-style: normal;
-  padding: 0.18cqh 0.7cqh;
-  border-radius: 0.6cqh;
-  background: rgba(251, 191, 36, 0.22);
-  color: #FDE68A;
-  font-size: min(1.65cqh, 2.4cqw);
+.fx-phone-comment-send .pcs-vauthor {
+  font-size: min(1.92cqh, 3.8cqw);
   font-weight: 800;
+  color: #FFFFFF;
 }
 
-/* 右侧竖排真实互动栏（点赞 / 评论 / 收藏） */
+.fx-phone-comment-send .pcs-vcap {
+  font-size: min(1.58cqh, 3.15cqw);
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+/* 抖音右侧竖排互动栏 */
 .fx-phone-comment-send .pcs-rail {
   position: absolute;
-  right: 1.8cqh;
-  top: 26cqh;
+  right: 1.1cqh;
+  bottom: 7.4cqh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.4cqh;
+  gap: 1.4cqh;
+  z-index: 3;
+}
+
+.fx-phone-comment-send .pcs-av-wrap {
+  position: relative;
+  width: 4.9cqh;
+  height: 4.9cqh;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38BDF8, #6366F1);
+  border: 0.24cqh solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(2.05cqh, 4.1cqw);
+  font-weight: 900;
+  color: #FFFFFF;
+  margin-bottom: 0.5cqh;
+}
+
+.fx-phone-comment-send .pcs-av-plus {
+  position: absolute;
+  bottom: -0.75cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.0cqh;
+  height: 2.0cqh;
+  border-radius: 50%;
+  background: #FE2C55;
+  color: #FFFFFF;
+  font-size: 1.5cqh;
+  font-weight: 900;
+  line-height: 1.9cqh;
+  text-align: center;
 }
 
 .fx-phone-comment-send .pcs-act {
@@ -143,143 +340,180 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45cqh;
-  font-size: min(1.8cqh, 2.7cqw);
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.9);
+  gap: 0.22cqh;
+  color: #FFFFFF;
+  font-size: min(1.45cqh, 2.9cqw);
+  font-weight: 700;
 }
 
-.fx-phone-comment-send .pcs-act .dms-ico {
-  width: 4.0cqh;
-  height: 4.0cqh;
-  filter: drop-shadow(0 0.4cqh 1.0cqh rgba(0, 0, 0, 0.45));
+.fx-phone-comment-send .pcs-act svg {
+  width: 3.25cqh;
+  height: 3.25cqh;
+  filter: drop-shadow(0 0.25cqh 0.6cqh rgba(0, 0, 0, 0.5));
 }
 
-.fx-phone-comment-send .pcs-act-like .dms-ico { color: #FB7185; }
-.fx-phone-comment-send .pcs-act-cmt .dms-ico { color: #FFFFFF; }
-.fx-phone-comment-send .pcs-act-fav .dms-ico { color: #FBBF24; }
+.fx-phone-comment-send .pcs-act-like svg {
+  color: #FE2C55;
+}
+
+.fx-phone-comment-send .pcs-act-fav svg {
+  color: #FBBF24;
+}
 
 .fx-phone-comment-send .pcs-rtap {
   position: absolute;
-  inset: -1.0cqh;
+  left: 50%;
+  top: 40%;
+  width: 4.0cqh;
+  height: 4.0cqh;
+  margin-left: -2.0cqh;
+  margin-top: -2.0cqh;
   border-radius: 50%;
-  border: 0.4cqh solid #FBBF24;
-  pointer-events: none;
+  border: 0.35cqh solid #FE2C55;
   opacity: 0;
-}
-
-.fx-phone-comment-send .pcs-feed::after {
-  content: '';
-  position: absolute;
-  left: 2.0cqh;
-  right: 2.0cqh;
-  bottom: 2.0cqh;
-  height: 0.48cqh;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #38BDF8 0%, #FBBF24 var(--pcs-prog, 25%), rgba(255, 255, 255, 0.16) var(--pcs-prog, 25%), rgba(255, 255, 255, 0.16) 100%);
   pointer-events: none;
 }
 
-/* 下层半屏抽屉式评论区（Bottom Sheet） */
+.fx-phone-comment-send .pcs-disc {
+  width: 4.1cqh;
+  height: 4.1cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #334155 0 32%, #0F172A 35% 100%);
+  border: 0.25cqh solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4cqh;
+}
+
+/* 底部播放进度条 + 抖音底部 Tab 栏（用伪元素绘制进度条，避免空窄 div 触发连线规则） */
+.fx-phone-comment-send .pcs-bottom-bar {
+  position: relative;
+  flex: none;
+  background: #08090D;
+  border-top: 0.24cqh solid rgba(255, 255, 255, 0.16);
+}
+
+.fx-phone-comment-send .pcs-bottom-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -0.24cqh;
+  height: 0.28cqh;
+  width: var(--pcs-prog, 22%);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.fx-phone-comment-send .pcs-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0.85cqh 1.0cqh 1.55cqh;
+  font-size: min(1.62cqh, 3.2cqw);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.fx-phone-comment-send .pcs-nav-on {
+  color: #FFFFFF;
+}
+
+.fx-phone-comment-send .pcs-nav-plus {
+  width: 4.2cqh;
+  height: 2.7cqh;
+  border-radius: 0.8cqh;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 2.1cqh;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: -0.35cqh 0 0 #25F4EE, 0.35cqh 0 0 #FE2C55;
+}
+
+/* 2. 抖音半屏抽屉式评论区（占 72% 高度，上方完整露出视频小窗不截断） */
 .fx-phone-comment-send .pcs-sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  top: 21%;
-  border-radius: 3.2cqh 3.2cqh 0 0;
-  background: #141722;
-  border-top: 0.24cqh solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 -2cqh 5cqh rgba(0, 0, 0, 0.65);
-  padding: 1.5cqh 1.8cqh 1.4cqh;
-  box-sizing: border-box;
+  height: 73%;
+  background: #161823;
+  border-top-left-radius: 2.2cqh;
+  border-top-right-radius: 2.2cqh;
+  border-top: 0.16cqh solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 -1.8cqh 4.5cqh rgba(0, 0, 0, 0.68);
   display: flex;
   flex-direction: column;
-  gap: 1.0cqh;
+  z-index: 6;
+  overflow: hidden;
 }
 
 .fx-phone-comment-send .pcs-shead {
-  position: relative;
   flex: none;
+  position: relative;
+  padding: 1.0cqh 1.6cqh 0.85cqh;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 1.0cqh 0.4cqh 0.6cqh;
-  border-bottom: 0.14cqh solid rgba(255, 255, 255, 0.08);
-}
-
-.fx-phone-comment-send .pcs-shead::before {
-  content: '';
-  position: absolute;
-  top: -0.5cqh;
-  left: 50%;
-  width: 7.5cqh;
-  height: 0.55cqh;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.24);
-  transform: translateX(-50%);
+  justify-content: center;
+  border-bottom: 0.12cqh solid rgba(255, 255, 255, 0.08);
 }
 
 .fx-phone-comment-send .pcs-shcnt {
-  font-size: min(2.25cqh, 3.3cqw);
+  font-size: min(1.75cqh, 3.5cqw);
   font-weight: 800;
   color: #F8FAFC;
 }
 
-.fx-phone-comment-send .pcs-shcnt b { color: #FBBF24; }
-
 .fx-phone-comment-send .pcs-shx {
-  font-size: min(2.6cqh, 3.8cqw);
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
-  line-height: 1;
+  position: absolute;
+  right: 1.6cqh;
+  font-size: min(2.15cqh, 4.3cqw);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .fx-phone-comment-send .pcs-body {
   flex: 1;
   min-height: 0;
+  padding: 0.9cqh 1.35cqh;
   display: flex;
   flex-direction: column;
-  gap: 1.0cqh;
+  gap: 0.95cqh;
   overflow: hidden;
 }
 
 .fx-phone-comment-send .pcs-mywrap {
-  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 0.7cqh;
+  gap: 0.65cqh;
 }
 
 .fx-phone-comment-send .pcs-cm {
-  flex: none;
   display: flex;
   align-items: flex-start;
-  gap: 1.2cqh;
-  padding: 1.0cqh 1.2cqh;
-  border-radius: 1.7cqh;
-  background: rgba(255, 255, 255, 0.045);
-  border: 0.14cqh solid rgba(255, 255, 255, 0.07);
-  box-sizing: border-box;
+  gap: 0.9cqh;
 }
 
 .fx-phone-comment-send .pcs-cm.pcs-mine {
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.20) 0%, rgba(251, 191, 36, 0.06) 100%);
-  border: 0.22cqh solid rgba(251, 191, 36, 0.85);
+  background: rgba(254, 44, 85, 0.12);
+  border: 0.12cqh solid rgba(254, 44, 85, 0.38);
+  border-radius: 1.0cqh;
+  padding: 0.65cqh 0.8cqh;
 }
 
 .fx-phone-comment-send .pcs-av {
   flex: none;
-  width: 4.2cqh;
-  height: 4.2cqh;
+  width: 3.2cqh;
+  height: 3.2cqh;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-style: normal;
-  font-weight: 900;
-  font-size: min(2.1cqh, 3.2cqw);
-  color: #0E1118;
+  font-size: min(1.55cqh, 3.1cqw);
+  font-weight: 800;
+  color: #FFFFFF;
 }
 
 .fx-phone-comment-send .pcs-tx {
@@ -287,50 +521,44 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.32cqh;
+  gap: 0.2cqh;
 }
 
 .fx-phone-comment-send .pcs-nm {
-  font-size: min(1.85cqh, 2.8cqw);
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.62);
+  font-size: min(1.45cqh, 2.9cqw);
+  color: rgba(255, 255, 255, 0.58);
+  font-weight: 600;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6cqh;
+  gap: 0.5cqh;
 }
 
 .fx-phone-comment-send .pcs-nm em {
   font-style: normal;
-  padding: 0.14cqh 0.7cqh;
-  border-radius: 99px;
-  background: rgba(251, 191, 36, 0.25);
-  color: #FDE68A;
-  font-size: min(1.55cqh, 2.3cqw);
-  font-weight: 800;
+  font-size: min(1.25cqh, 2.5cqw);
+  color: #FDA4AF;
 }
 
 .fx-phone-comment-send .pcs-liked {
-  padding: 0.14cqh 0.65cqh;
-  border-radius: 0.6cqh;
-  background: rgba(251, 113, 133, 0.22);
-  color: #FDA4AF;
-  font-size: min(1.5cqh, 2.2cqw);
-  font-weight: 800;
+  font-size: min(1.22cqh, 2.4cqw);
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0.1cqh 0.5cqh;
+  border-radius: 0.35cqh;
+  font-weight: 600;
 }
 
 .fx-phone-comment-send .pcs-ct {
-  font-size: min(2.35cqh, 3.5cqw);
-  font-weight: 800;
-  line-height: 1.24;
-  color: #FFFFFF;
+  font-size: min(1.68cqh, 3.35cqw);
+  color: #F8FAFC;
+  font-weight: 600;
+  line-height: 1.28;
   overflow-wrap: anywhere;
 }
 
 .fx-phone-comment-send .pcs-meta {
-  font-size: min(1.65cqh, 2.4cqw);
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.40);
+  font-size: min(1.28cqh, 2.55cqw);
+  color: rgba(255, 255, 255, 0.44);
 }
 
 .fx-phone-comment-send .pcs-lk {
@@ -338,43 +566,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25cqh;
-  font-size: min(1.7cqh, 2.5cqw);
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.52);
+  gap: 0.12cqh;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: min(1.26cqh, 2.5cqw);
 }
 
-.fx-phone-comment-send .pcs-lk .dms-ico {
-  width: 1.9cqh;
-  height: 1.9cqh;
-  color: #FB7185;
+.fx-phone-comment-send .pcs-lk svg {
+  width: 1.75cqh;
+  height: 1.75cqh;
 }
 
-/* 楼中楼作者二级回复 */
+/* 作者楼中楼回复 */
 .fx-phone-comment-send .pcs-reply {
-  margin-left: 4.4cqh;
-  padding: 0.85cqh 1.1cqh;
-  border-radius: 1.4cqh;
-  background: rgba(16, 185, 129, 0.14);
-  border-left: 0.38cqh solid #34D399;
+  margin-left: 3.9cqh;
   display: flex;
   align-items: flex-start;
-  gap: 0.9cqh;
+  gap: 0.7cqh;
+  padding: 0.58cqh 0.8cqh;
+  border-radius: 0.85cqh;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .fx-phone-comment-send .pcs-rav {
   flex: none;
-  width: 3.1cqh;
-  height: 3.1cqh;
+  width: 2.35cqh;
+  height: 2.35cqh;
   border-radius: 50%;
-  background: #34D399;
-  color: #06281E;
-  font-style: normal;
-  font-weight: 900;
-  font-size: min(1.75cqh, 2.5cqw);
+  background: linear-gradient(135deg, #38BDF8, #6366F1);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-style: normal;
+  font-size: min(1.25cqh, 2.5cqw);
+  font-weight: 800;
+  color: #FFFFFF;
 }
 
 .fx-phone-comment-send .pcs-rtx {
@@ -382,185 +607,197 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25cqh;
+  gap: 0.18cqh;
 }
 
 .fx-phone-comment-send .pcs-rnm {
-  font-size: min(1.75cqh, 2.6cqw);
-  font-weight: 800;
-  color: #A7F3D0;
+  font-size: min(1.36cqh, 2.7cqw);
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 700;
   display: flex;
   align-items: center;
-  gap: 0.6cqh;
+  gap: 0.42cqh;
 }
 
 .fx-phone-comment-send .pcs-rnm b {
-  padding: 0.12cqh 0.6cqh;
-  border-radius: 0.5cqh;
-  background: #EF4444;
+  background: #FE2C55;
   color: #FFFFFF;
-  font-size: min(1.45cqh, 2.1cqw);
+  font-size: min(1.12cqh, 2.25cqw);
+  padding: 0.08cqh 0.42cqh;
+  border-radius: 0.3cqh;
 }
 
 .fx-phone-comment-send .pcs-rct {
-  font-size: min(1.95cqh, 2.9cqw);
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ECFDF5;
+  font-size: min(1.48cqh, 2.95cqw);
+  color: #E2E8F0;
+  line-height: 1.28;
   overflow-wrap: anywhere;
 }
 
-/* 底部输入栏 + 拟真键盘候选条 */
+/* 3. 底部抖音输入栏与三排全键盘 */
 .fx-phone-comment-send .pcs-dock {
   flex: none;
+  background: #1B1E2B;
+  border-top: 0.14cqh solid rgba(255, 255, 255, 0.1);
+  padding: 0.78cqh 1.1cqh 1.55cqh;
   display: flex;
   flex-direction: column;
-  gap: 0.8cqh;
-  padding-top: 0.8cqh;
-  border-top: 0.14cqh solid rgba(255, 255, 255, 0.10);
+  gap: 0.65cqh;
 }
 
 .fx-phone-comment-send .pcs-bar {
   display: flex;
   align-items: center;
-  gap: 1.0cqh;
+  gap: 0.7cqh;
 }
 
 .fx-phone-comment-send .pcs-inp {
   flex: 1;
   min-width: 0;
-  min-height: 5.0cqh;
+  min-height: 3.6cqh;
   border-radius: 99px;
-  background: #FFFFFF;
-  padding: 0.6cqh 1.6cqh;
-  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.09);
+  border: 0.14cqh solid rgba(255, 255, 255, 0.14);
+  padding: 0.55cqh 1.15cqh;
   display: flex;
   align-items: center;
-  gap: 0.3cqh;
-  border: 0.24cqh solid transparent;
+  justify-content: space-between;
+  gap: 0.55cqh;
 }
 
 .fx-phone-comment-send .pcs-inp.is-focus {
-  border-color: #FBBF24;
-  box-shadow: 0 0 1.6cqh rgba(251, 191, 36, 0.35);
+  border-color: rgba(254, 44, 85, 0.75);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fx-phone-comment-send .pcs-inp-txt {
+  flex: 1;
+  min-width: 0;
+  font-size: min(1.56cqh, 3.1cqw);
+  display: flex;
+  align-items: center;
 }
 
 .fx-phone-comment-send .pcs-ph {
-  font-size: min(1.95cqh, 2.9cqw);
-  font-weight: 600;
-  line-height: 1.2;
-  color: #94A3B8;
+  color: rgba(255, 255, 255, 0.42);
   overflow-wrap: anywhere;
 }
 
 .fx-phone-comment-send .pcs-typed {
-  font-size: min(2.45cqh, 3.6cqw);
-  font-weight: 900;
-  line-height: 1.2;
-  color: #0F172A;
-  overflow-wrap: anywhere;
-  display: inline-flex;
-  align-items: center;
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
 .fx-phone-comment-send .pcs-typed.is-cur::after {
-  content: '';
+  content: "";
   display: inline-block;
-  width: 0.28cqh;
-  height: 2.6cqh;
+  width: 0.22cqh;
+  height: 1.7cqh;
+  background: #FE2C55;
   margin-left: 0.25cqh;
-  border-radius: 99px;
-  background: #F59E0B;
+  vertical-align: -0.2cqh;
+}
+
+.fx-phone-comment-send .pcs-inp-icons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6cqh;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: min(1.6cqh, 3.2cqw);
 }
 
 .fx-phone-comment-send .pcs-btn {
   position: relative;
   flex: none;
-  height: 5.0cqh;
-  padding: 0 2.0cqh;
+  padding: 0.7cqh 1.28cqh;
   border-radius: 99px;
-  background: #334155;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: min(2.2cqh, 3.2cqw);
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: min(1.56cqh, 3.1cqw);
+  font-weight: 800;
 }
 
 .fx-phone-comment-send .pcs-btn.is-ready {
-  background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+  background: #FE2C55;
   color: #FFFFFF;
-  box-shadow: 0 0.6cqh 2.0cqh rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0.45cqh 1.4cqh rgba(254, 44, 85, 0.45);
 }
 
 .fx-phone-comment-send .pcs-tap {
   position: absolute;
-  inset: -0.5cqh;
-  border-radius: 99px;
-  border: 0.36cqh solid #FDE68A;
-  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: 3.4cqh;
+  height: 3.4cqh;
+  margin-left: -1.7cqh;
+  margin-top: -1.7cqh;
+  border-radius: 50%;
+  border: 0.32cqh solid #FFFFFF;
   opacity: 0;
+  pointer-events: none;
 }
 
+/* 拟真拼音输入法候选条 + 三排全键盘 */
 .fx-phone-comment-send .pcs-kbd {
-  flex: none;
-  display: none;
+  display: flex;
   flex-direction: column;
-  gap: 0.65cqh;
-  padding: 0.85cqh 1.0cqh;
-  border-radius: 1.5cqh;
-  background: #1E2230;
-  border: 0.14cqh solid rgba(255, 255, 255, 0.08);
+  gap: 0.42cqh;
+  padding-top: 0.35cqh;
+  border-top: 0.12cqh solid rgba(255, 255, 255, 0.08);
 }
 
 .fx-phone-comment-send .pcs-kpy {
   display: flex;
   align-items: center;
-  gap: 1.0cqh;
-  flex-wrap: wrap;
-  font-size: min(1.8cqh, 2.7cqw);
-  font-weight: 700;
+  gap: 0.85cqh;
+  font-size: min(1.46cqh, 2.9cqw);
 }
 
 .fx-phone-comment-send .pcs-kcode {
-  color: #94A3B8;
-  font-family: var(--f-mono);
+  color: #93C5FD;
+  font-weight: 700;
+  font-family: Consolas, monospace;
 }
 
 .fx-phone-comment-send .pcs-kcand {
-  padding: 0.25cqh 0.9cqh;
-  border-radius: 0.8cqh;
-  color: #CBD5E1;
-  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
+  padding: 0.14cqh 0.6cqh;
+  border-radius: 0.42cqh;
 }
 
 .fx-phone-comment-send .pcs-kcand.is-hi {
-  background: rgba(251, 191, 36, 0.25);
-  color: #FDE68A;
-  font-weight: 900;
-}
-
-.fx-phone-comment-send .pcs-kkeys {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.45cqh;
-}
-
-.fx-phone-comment-send .pcs-kkeys span {
-  flex: 1;
-  text-align: center;
-  padding: 0.55cqh 0;
-  border-radius: 0.65cqh;
-  background: #2D3347;
-  color: #E2E8F0;
-  font-size: min(1.65cqh, 2.4cqw);
+  background: rgba(254, 44, 85, 0.28);
+  color: #FFFFFF;
   font-weight: 800;
 }
 
-.fx-phone-comment-send .pcs-kkeys span.is-hit {
-  background: #F59E0B;
-  color: #111318;
+.fx-phone-comment-send .pcs-krow {
+  display: flex;
+  justify-content: center;
+  gap: 0.32cqh;
+}
+
+.fx-phone-comment-send .pcs-krow span {
+  flex: 1;
+  max-width: 10%;
+  text-align: center;
+  padding: 0.56cqh 0;
+  border-radius: 0.45cqh;
+  background: rgba(255, 255, 255, 0.11);
+  color: #F8FAFC;
+  font-size: min(1.36cqh, 2.75cqw);
+  font-weight: 700;
+}
+
+.fx-phone-comment-send .pcs-krow span.pcs-kwide {
+  flex: 2.2;
+  max-width: none;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.fx-phone-comment-send .pcs-krow span.is-hit {
+  background: #FE2C55;
+  color: #FFFFFF;
+  transform: scale(1.06);
 }

@@ -1642,7 +1642,7 @@ def cmd_direct(ns):
             j = norm(c['t']).find(k)
             if j >= 0: return char_time(c, j)
         return None
-    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
     _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
     def _has_screen_focus(pr):
@@ -1795,6 +1795,16 @@ def cmd_direct(ns):
             early = [L for L in s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and float(L.get('at', s0['t0']) or 0) <= s0['t0'] + 1.0]
             if not early:
                 R['版面太空'].append(f"{s0.get('id')} 无真人开场前 1.0s 缺少明确主题画面：人物不出镜时，第 0–1s 必须出现主题大字/产品标识/核心钩子交代本期讲什么与怎么解决")
+    # 对比度冲突检查：禁止 a-red 配红字（#EF4444/#FF3/#E23 等）或 a-blue 配蓝字
+    for S in scenes:
+        lk = S.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else str(lk or '')
+        for L in S.get('layers', []):
+            lp = L.get('props') or {}
+            col = str(lp.get('tone') or lp.get('color') or '').strip().lower()
+            if lk_name == 'a-red' and col and re.match(r'^#(e[0-9a-f]|f[0-9a-f])[0-5][0-9a-f]{3}$|^red$', col):
+                R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在红色放射底（a-red）上用了红色文字/主色 {col}，对比度极低：改用亮黄 #FFE047 / 纯白 #FFFFFF 或换深色背景")
+            if lk_name == 'a-blue' and col and re.match(r'^#[0-3][0-9a-f][4-9a-f][0-9a-f][c-f][0-9a-f]$|^blue$', col):
+                R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在纯蓝底（a-blue）上用了同色系蓝字 {col}，对比度低：改用亮黄 / 纯白或换深色背景")
     n = sum(len(v) for v in R.values())
     _has_p = _has_real_presenter(T)
     _cw0, _ch0 = T['canvas']['w'], T['canvas']['h']

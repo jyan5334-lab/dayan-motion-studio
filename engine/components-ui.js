@@ -15,13 +15,26 @@
   function setImg(img, src) { if (src && img.getAttribute('src') !== src) { img.setAttribute('src', src); DMS.wait(img.decode().catch(() => { })); } }
   DMS.seqSrc = seqSrc; DMS.setImg = setImg;
 
-  /* ====== phone：手机（通知角标跳涨 / 消息列表 / 录音 / 截图） ====== */
+  /* ====== phone：手机（统一苹果最新款钛金属原型机外壳：通知角标跳涨 / 消息列表 / 录音 / 截图） ====== */
   C.phone = {
     enter: 'rise',
     build(e, p) {
       e.classList.add('c-phone', 'ph-' + (p.mode || 'list'));
-      const f = el('div', 'pf', '<i class="notch"></i>', e);
-      const scr = el('div', 'scr', '', f);
+      const wrap = el('div', 'pf-wrap', '', e);
+      const hw = el('svg', 'pf-hw', '', wrap);
+      hw.setAttribute('viewBox', '0 0 400 820');
+      hw.setAttribute('preserveAspectRatio', 'none');
+      hw.innerHTML =
+        `<defs><linearGradient id="tiBtnE" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="50%" stop-color="#4B5563"/><stop offset="100%" stop-color="#D1D5DB"/></linearGradient></defs>` +
+        `<rect x="0" y="138" width="6" height="28" rx="3" fill="url(#tiBtnE)"/>` +
+        `<rect x="0" y="188" width="6" height="58" rx="3" fill="url(#tiBtnE)"/>` +
+        `<rect x="0" y="258" width="6" height="58" rx="3" fill="url(#tiBtnE)"/>` +
+        `<rect x="394" y="210" width="6" height="84" rx="3" fill="url(#tiBtnE)"/>` +
+        `<rect x="394" y="455" width="5" height="62" rx="2.5" fill="url(#tiBtnE)"/>`;
+      const f = el('div', 'pf', '', wrap);
+      const bz = el('div', 'pf-bz', '', f);
+      const scr = el('div', 'scr', '', bz);
+      el('div', 'notch', '<i class="nt-ir"></i><i class="nt-lens"></i>', scr);
       const st = el('div', 'sb', `<b>${esc(p.time || '9:41')}</b><span>${DMS.icon('globe')}</span>`, scr);
       let img = null, list = null, badge = null, rec = null;
       if (p.title) el('div', 'ttl', `${esc(p.title)}${p.badge ? '<span class="bdg"></span>' : ''}`, scr);

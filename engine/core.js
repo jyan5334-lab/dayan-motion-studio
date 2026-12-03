@@ -568,6 +568,105 @@
     const subCeilY = subOn ? H * (isPort ? (isBi ? 0.68 : 0.72) : (isBi ? 0.78 : 0.82)) : H;
     const seenErr = new Set();
     const pushOnce = (key, item) => { if (!seenErr.has(key)) { seenErr.add(key); out.push(item); } };
+    const parseColor = (s) => {
+      if (!s) return null;
+      s = String(s).trim();
+      if (s === 'transparent') return [0, 0, 0, 0];
+      if (s[0] === '#') {
+        let h = s.slice(1);
+        if (h.length === 3 || h.length === 4) h = h.split('').map(x => x + x).join('');
+        if (h.length >= 6) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
+      }
+      const m = s.match(/rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?/i);
+      if (m) {
+        let a = 1;
+        if (m[4] != null) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+        return [+m[1], +m[2], +m[3], isNaN(a) ? 1 : a];
+      }
+      return null;
+    };
+    const avgGradient = (str) => {
+      if (!str || str === 'none') return null;
+      const cols = [];
+      const re = /rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g;
+      let m;
+      while ((m = re.exec(str))) { const c = parseColor(m[0]); if (c && c[3] > 0.15) cols.push(c); }
+      if (!cols.length) return null;
+      const n = cols.length;
+      return [cols.reduce((a, c) => a + c[0], 0) / n, cols.reduce((a, c) => a + c[1], 0) / n, cols.reduce((a, c) => a + c[2], 0) / n, Math.min(1, cols.reduce((a, c) => a + c[3], 0) / n)];
+    };
+    const blendOver = (fg, bg) => {
+      const a = Math.max(0, Math.min(1, fg[3] == null ? 1 : fg[3]));
+      return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a), 1];
+    };
+    const relLum = (c) => {
+      const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    const contrastRatio = (c1, c2) => {
+      const l1 = relLum(c1), l2 = relLum(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const sceneBackdrop = (S) => {
+      const bgs = (S.def && S.def.bg) || [];
+      for (const b of bgs) {
+        const bp = b.props || {};
+        if (b.c === 'bg-burst') {
+          const c1 = parseColor(bp.c1 || '#E8304E') || [232, 48, 78, 1];
+          const c2 = parseColor(bp.c2 || '#FF5A6E') || [255, 90, 110, 1];
+          return [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2, 1];
+        }
+        if (b.c === 'bg-solid') {
+          const g = avgGradient(bp.gradient) || parseColor(bp.color);
+          if (g) return g;
+        }
+        if (b.c === 'bg-paper') {
+          if (bp.tone === 'dark') return [22, 24, 30, 1];
+          if (bp.tone === 'kraft') return [216, 194, 158, 1];
+          if (bp.tone === 'white') return [250, 250, 250, 1];
+          return [246, 239, 227, 1];
+        }
+        if (b.c === 'bg-wall') {
+          if (bp.light || bp.skin === 'porcelain' || bp.skin === 'frost') return [236, 238, 242, 1];
+          return [14, 16, 24, 1];
+        }
+      }
+      const sc = parseColor(getComputedStyle(S.el).backgroundColor);
+      if (sc && sc[3] > 0.5) return sc;
+      return [11, 14, 20, 1];
+    };
+    const effectiveBg = (node, baseBg) => {
+      const chain = [];
+      for (let p = node; p && p !== stage; p = p.parentElement) {
+        const pcs = getComputedStyle(p);
+        const bc = parseColor(pcs.backgroundColor);
+        const gi = avgGradient(pcs.backgroundImage);
+        if (bc && bc[3] > 0.05) chain.push(bc);
+        if (gi && gi[3] > 0.05) chain.push(gi);
+      }
+      let cur = baseBg.slice(0, 4);
+      for (let i = chain.length - 1; i >= 0; i--) cur = blendOver(chain[i], cur);
+      return cur;
+    };
+    const hasOrphanWrap = (node, rawTxt) => {
+      try {
+        const rng = document.createRange();
+        rng.selectNodeContents(node);
+        const rects = [...rng.getClientRects()].filter(x => x.width > 1 && x.height > 1);
+        if (rects.length < 2) return false;
+        const lines = [];
+        for (const r of rects) {
+          const hit = lines.find(ln => Math.abs(ln.top - r.top) < Math.max(6, r.height * 0.45));
+          if (hit) { hit.l = Math.min(hit.l, r.left); hit.r = Math.max(hit.r, r.right); }
+          else lines.push({ top: r.top, l: r.left, r: r.right });
+        }
+        if (lines.length < 2) return false;
+        const widths = lines.map(ln => ln.r - ln.l);
+        const firstW = widths[0], lastW = widths[widths.length - 1];
+        if (!firstW) return false;
+        return (lastW / firstW) < 0.34;
+      } catch (e) { return true; }
+    };
     const visUnion = (layerEl) => {
       const ws = getComputedStyle(layerEl);
       if (ws.display === 'none' || +ws.opacity < 0.35) return null;
@@ -600,6 +699,7 @@
 
     for (let i = 0; i < scenes.length; i++) {
       const S = scenes[i], d = S.def;
+      const baseBg = sceneBackdrop(S);
       const sampleTimes = new Set([+((d.t0 + d.t1) / 2).toFixed(2)]);
       for (const L of S.layers) {
         if (L.el.querySelector('.dms-missing')) {
@@ -607,22 +707,32 @@
           continue;
         }
         const a0 = (L.at || 0), end = Math.min(L.out != null ? L.out - 0.3 : 1e9, d.t1 - 0.35);
-        const t = Math.min(a0 + 1.5, end);
-        if (t > a0 + 0.25) sampleTimes.add(+t.toFixed(2));
-        if (!(t > a0 + 0.25)) continue;
+        const lp = L.def.props || {};
+        const checkTs = [Math.min(a0 + 1.5, end), Math.max(a0 + 0.35, end - 0.2)];
+        if (lp.litAt != null) checkTs.push(Math.min(a0 + Number(lp.litAt) + 0.5, end));
+        if (lp.revealAt != null) checkTs.push(Math.min(a0 + Number(lp.revealAt) + 0.9, end));
+        if (lp.winnerAt != null) checkTs.push(Math.min(a0 + Number(lp.winnerAt) + 0.5, end));
+        if (lp.markAt != null) checkTs.push(Math.min(a0 + Number(lp.markAt) + 0.6, end));
+        if (lp.sendAt != null) checkTs.push(Math.min(a0 + Number(lp.sendAt) + 0.5, end));
+        const uniqTs = [...new Set(checkTs.filter(x => x > a0 + 0.25).map(x => +x.toFixed(2)))];
+        if (!uniqTs.length) continue;
+        uniqTs.forEach(x => sampleTimes.add(x));
+        let worst = null;
+        for (const t of uniqTs) {
         await DMS.renderAt(t);
         const ws = getComputedStyle(L.el); if (ws.display === 'none' || +ws.opacity < 0.5) continue;
         const br = L.el.getBoundingClientRect(); if (!br.width) continue;
+        const curBoxW = br.width / k;
         const isScrollDepth = L.def.c === 'fx-depth-word' && ((L.def.props && L.def.props.mode === 'scroll') || L.el.classList.contains('m-scroll') || !!L.el.querySelector('.m-scroll'));
-        let worst = null;
+        const skipContrast = String(L.def.c || '').startsWith('bg-') || L.def.c === 'fx-depth-word' || L.def.c === 'window' || L.def.c === 'media' || L.def.c === 'dayan';
         if (!isScrollDepth) {
           L.el.querySelectorAll('*').forEach(n => {
             if (![...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) return;
-            const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+            const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || +cs.opacity < 0.3) return;
             const r = n.getBoundingClientRect(); if (!r.width || !r.height) return;
             const offCanvas = Math.max(sr.left - r.left, r.right - sr.right, sr.top - r.top, r.bottom - sr.bottom) / k;
             const offBox = Math.max(br.left - r.left, r.right - br.right) / k;
-            const v = { text: n.textContent.trim().slice(0, 16), offCanvas, offBox };
+            const v = { text: n.textContent.trim().slice(0, 16), offCanvas, offBox, t: +t.toFixed(2), boxW: curBoxW };
             if (!worst || offCanvas > worst.offCanvas || (offCanvas <= 2 && offBox > worst.offBox)) worst = v;
             /* v1.17.14：检测文字冲出自身带底色/圆角的容器（如白底输入框文字冲出右边界） */
             const pe = n.parentElement;
@@ -635,21 +745,41 @@
                 if (spill > 8) pushOnce(`spill:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(spill), why: '文字冲出底框容器' });
               }
             }
-            /* v1.17.14：短标题/标签禁止难看换行（bars 标签、compare 标题、chapter 标题、logo 副标等 ≤10 字短标题） */
+            /* v1.18.2：真实 DOM WCAG 对比度检查（拦截红底红字/荧光绿底浅字/米白底白字等） */
+            if (!skipContrast) {
+              const fc = parseColor(cs.color);
+              const fs = parseFloat(cs.fontSize) || 20;
+              const strokeW = parseFloat(cs.webkitTextStrokeWidth) || 0;
+              const clipText = (cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text');
+              if (fc && fc[3] >= 0.65 && fs >= 16 && strokeW <= 1 && !clipText) {
+                const bg = effectiveBg(n, baseBg);
+                const effFg = blendOver(fc, bg);
+                const cr = contrastRatio(effFg, bg);
+                const errMin = fs >= 32 ? 2.4 : 3.0;
+                if (cr < errMin) {
+                  pushOnce(`cr:${d.id}:${L.def.c}:${v.text}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(cr * 10) / 10, why: `前景与背景对比度过低（${cr.toFixed(1)}:1，需 ≥${errMin}:1）` });
+                }
+              }
+            }
+            /* v1.18.2：精准区分短标题折行与孤字折行（≤8 字严禁折行；9–18 字仅拦尾行孤字，放行均衡双行） */
             const rawTxt = n.textContent.trim();
-            const isShortHeading = n.matches('.c-bars .lb, .c-bars .lbl, .c-compare h3, .c-compare .ct, .c-chapter .tx b, .c-logo small, .c-checklist .it span');
-            if (isShortHeading && rawTxt.length >= 2 && rawTxt.length <= 10) {
+            const isShortHeading = n.matches('.c-bars .lb, .c-bars .lbl, .c-compare h3, .c-compare .ct, .c-compare .ttl, .fx-before-after .pane b, .fx-hook-question b, .c-chapter .tx b, .c-logo b, .c-logo small, .c-checklist .it span');
+            if (isShortHeading && rawTxt.length >= 2 && rawTxt.length <= 18) {
               const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.25) || 24;
               if (r.height > lh * 1.65) {
-                pushOnce(`wrap:${d.id}:${L.def.c}:${rawTxt}`, { level: 'warn', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: rawTxt, px: Math.round(r.height / k), why: '短标题出现折行（建议缩字或加宽，能不换行就不换行）' });
+                if (rawTxt.length <= 8) {
+                  pushOnce(`wrap:${d.id}:${L.def.c}:${rawTxt}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: rawTxt, px: Math.round(r.height / k), why: '短标题出现折行（≤8 字须单行，改短文案或调宽）' });
+                } else if (hasOrphanWrap(n, rawTxt)) {
+                  pushOnce(`wrap:${d.id}:${L.def.c}:${rawTxt}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: rawTxt, px: Math.round(r.height / k), why: '标题出现孤字折行（尾行过短，改短文案或调宽）' });
+                }
               }
             }
           });
         }
+        }
         if (worst) {
-          const boxW = br.width / k;
-          if (worst.offCanvas > 2) pushOnce(`oc:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offCanvas), why: '文字超出画布' });
-          else if (worst.offBox > Math.max(24, boxW * 0.08)) pushOnce(`ob:${d.id}:${L.def.c}`, { level: 'warn', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: worst.text, px: Math.round(worst.offBox), why: '文字超出自己的 box' });
+          if (worst.offCanvas > 2) pushOnce(`oc:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: worst.t, text: worst.text, px: Math.round(worst.offCanvas), why: '文字超出画布' });
+          else if (worst.offBox > Math.max(24, worst.boxW * 0.08)) pushOnce(`ob:${d.id}:${L.def.c}`, { level: 'warn', scene: d.id, c: L.def.c, t: worst.t, text: worst.text, px: Math.round(worst.offBox), why: '文字超出自己的 box' });
         }
       }
       for (const st of sampleTimes) {

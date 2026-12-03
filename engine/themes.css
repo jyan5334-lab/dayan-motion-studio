@@ -309,12 +309,18 @@ html[data-orient="portrait"] .dms-sub { bottom: 18%; max-width: 72%; --sub-size:
 .c-arrow .ap { fill: none; stroke: var(--hl); stroke-width: 7; stroke-linecap: round; } .c-arrow .ah { fill: none; stroke: var(--hl); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .c-arrow .al { position: absolute; transform: translate(-50%, -120%); font: 800 30px var(--f-sans); color: var(--hl); white-space: nowrap; }
 
-/* ======================= 界面族 ======================= */
+/* ======================= 界面族（统一苹果最新款钛金属原型机外壳） ======================= */
 .c-phone { display: grid; place-items: center; height: 100%; }
-.c-phone .pf { position: relative; height: 100%; aspect-ratio: 9 / 19.2; border-radius: 54px; background: #0B0B0E; padding: 13px; box-shadow: 0 0 0 2px #3A3A44, 0 30px 80px rgba(0,0,0,.5); }
-.c-phone .notch { position: absolute; left: 50%; top: 24px; width: 34%; height: 30px; margin-left: -17%; border-radius: 20px; background: #000; z-index: 3; }
-.c-phone .scr { position: relative; width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: #F6F6F8; color: #111; padding: 70px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
-.c-phone .sb { position: absolute; left: 34px; right: 30px; top: 22px; display: flex; justify-content: space-between; font: 700 20px var(--f-en); }
+.c-phone .pf-wrap { position: relative; height: 100%; aspect-ratio: 9 / 19.2; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.c-phone .pf-hw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.c-phone .pf { position: relative; width: 100%; height: 100%; z-index: 2; border-radius: 56px; background: linear-gradient(145deg, #9CA3AF 0%, #525760 18%, #2C3038 50%, #5E646F 82%, #A1A7B3 100%); padding: 4px; box-sizing: border-box; box-shadow: 0 0 0 1px rgba(255,255,255,.32) inset, 0 30px 80px rgba(0,0,0,.58); }
+.c-phone .pf-bz { width: 100%; height: 100%; border-radius: 52px; background: #050608; padding: 9px; box-sizing: border-box; }
+.c-phone .notch { position: absolute; left: 50%; top: 14px; width: 32%; height: 26px; transform: translateX(-50%); border-radius: 99px; background: #020305; border: 1px solid rgba(255,255,255,.14); display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; box-sizing: border-box; gap: 8px; z-index: 4; }
+.c-phone .nt-ir { width: 24px; height: 8px; border-radius: 99px; background: #0B0F1A; }
+.c-phone .nt-lens { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #60A5FA 0%, #1D4ED8 35%, #0B1120 72%, #020408 100%); border: 1px solid rgba(148,163,184,.28); }
+.c-phone .scr { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #F6F6F8; color: #111; padding: 58px 22px 28px; display: flex; flex-direction: column; gap: 12px; }
+.c-phone .scr::after { content: ""; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 34%; height: 5px; border-radius: 99px; background: rgba(15, 23, 42, .28); z-index: 5; pointer-events: none; }
+.c-phone .sb { position: absolute; left: 26px; right: 24px; top: 16px; display: flex; justify-content: space-between; align-items: center; font: 700 18px var(--f-en); }
 .c-phone .ttl { display: flex; align-items: center; gap: 10px; font: 900 34px var(--f-sans); margin-bottom: 6px; }
 .c-phone .bdg { min-width: 46px; height: 46px; padding: 0 10px; border-radius: 23px; background: #FF3B30; color: #fff; font: 900 26px/46px var(--f-en); text-align: center; }
 .c-phone .msg { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }

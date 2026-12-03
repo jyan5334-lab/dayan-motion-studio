@@ -1,61 +1,78 @@
 {
  "id": "fx-phone-comment-send",
- "name": "真实手机动态评论区互动",
- "use": "讲评论区打某关键词、评论区留言免费领资料/工具箱时，真实模拟短视频动态页 → 手指点击右侧评论图标 → 底部半屏抽屉式评论区滑出 → 底部聚焦弹出拼音候选输入条逐字打字 → 点击高亮发送 → 本人留言置顶并弹出作者楼中楼回复",
+ "name": "抖音真实手机动态评论区互动",
+ "use": "讲评论区打某关键词（如「想要」「调教」）、评论区留言免费领资料/教学时，以苹果最新款钛金属原型机承载 1:1 真实抖音短视频界面（顶部推荐栏、右侧头像+红加号/赞/评/藏/转、底部导航）→ 手指点击评论图标 → 半屏评论抽屉弹起 → 底部聚焦弹出拼音候选条与三排全键盘逐字打字 → 抖音红发送按钮亮起点击 → 本人评论置顶 + 评论数+1 + 作者回复",
  "triggers": [
   "评论区",
   "打",
   "留言",
+  "想要",
   "免费领",
   "粉丝群",
   "扣",
   "回复"
  ],
  "cat": "05 引用 · 社媒",
- "ref": "B 拟真短视频手机端动态+评论区抽屉全流程交互",
+ "ref": "苹果最新款钛金属原型机 + 抖音短视频动态与评论区抽屉全流程交互",
  "created": "2026-11-29",
- "version": "2.0.0",
- "props": "brand 官方Logo(默认antigravity)；author 作者名；videoTitle 视频动态标题；likes 点赞数文案；count 初始评论数；keyword 逐字输入关键词；pinyin 拼音提示；placeholder 输入提示；sendText 发送字；myName 本人昵称；authorReply 作者楼中楼回复；comments:[{name,loc,t,likes,liked}]；openAt 点击打开评论区时刻；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
+ "version": "2.1.0",
+ "props": "platform 平台风格(默认douyin)；brand 官方Logo(默认antigravity)；author 作者名；videoTitle 视频动态标题；likes 点赞数文案；count 初始评论数；favs 收藏数；shares 转发数；keyword 逐字输入关键词；pinyin 拼音提示；cand2 第二个候选词；placeholder 输入提示；sendText 发送字；myName 本人昵称；authorReply 作者楼中楼回复；comments:[{name,loc,t,likes,liked}]；openAt 点击打开评论区时刻；typeAt 开始打字时刻；typeDur 打字时长；sendAt 点击发送时刻",
  "example": {
-  "dur": 6.5,
+  "dur": 6.0,
   "props": {
+   "platform": "douyin",
    "brand": "antigravity",
    "author": "大琰DAYAN",
-   "videoTitle": "谷歌反重力 · 6项神仙设置与避坑",
+   "videoTitle": "如果感兴趣，评论区打「想要」，我教你！",
    "likes": "1.2w",
    "count": 128,
-   "keyword": "调教",
-   "pinyin": "tiao jiao",
-   "placeholder": "善语结善缘，输入关键词…",
+   "favs": "8.6k",
+   "shares": "3.4k",
+   "keyword": "想要",
+   "pinyin": "xiang yao",
+   "cand2": "想要学",
+   "placeholder": "善语结善缘，评论区打“想要”…",
    "sendText": "发送",
    "myName": "我",
-   "authorReply": "已发群口令！进粉丝群领200字模板+看板工具箱",
+   "authorReply": "已发教程入口！记得点关注不错过下期干货",
    "comments": [
     {
      "name": "阿杰",
      "loc": "广东 · 2分钟前",
-     "t": "调教！太实用了",
+     "t": "想要！老师教得太清楚了",
      "likes": 86,
      "liked": true
     },
     {
      "name": "林夕",
      "loc": "浙江 · 5分钟前",
-     "t": "已三连，调教求工具箱",
+     "t": "已点赞收藏，想要学习！",
      "likes": 64
+    },
+    {
+     "name": "小周同学",
+     "loc": "江苏 · 9分钟前",
+     "t": "想要，求安排实操",
+     "likes": 39
+    },
+    {
+     "name": "老K笔记",
+     "loc": "北京 · 14分钟前",
+     "t": "蹲一个完整版教程！",
+     "likes": 21
     }
    ],
    "openAt": 0.65,
-   "typeAt": 1.85,
-   "typeDur": 0.95,
-   "sendAt": 3.25
+   "typeAt": 1.75,
+   "typeDur": 0.9,
+   "sendAt": 3.15
   },
   "box": {
    "landscape": [
     0.05,
     0.03,
-    0.54,
-    0.72
+    0.48,
+    0.74
    ],
    "portrait": [
     0.08,
@@ -67,11 +84,11 @@
  },
  "code": "05-07",
  "editable": {
-  "checked": "2026-12-03 02:18",
+  "checked": "2026-12-04 01:00",
   "ok": true,
   "issues": []
  },
- "checked": "2026-12-03 02:18",
+ "checked": "2026-12-04 01:00",
  "layouts": [
   "16:9",
   "4:3",
