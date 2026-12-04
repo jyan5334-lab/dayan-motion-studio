@@ -1642,7 +1642,7 @@ def cmd_direct(ns):
             j = norm(c['t']).find(k)
             if j >= 0: return char_time(c, j)
         return None
-    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '机制可视化不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
     _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
     def _has_screen_focus(pr):
@@ -1795,16 +1795,67 @@ def cmd_direct(ns):
             early = [L for L in s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and float(L.get('at', s0['t0']) or 0) <= s0['t0'] + 1.0]
             if not early:
                 R['版面太空'].append(f"{s0.get('id')} 无真人开场前 1.0s 缺少明确主题画面：人物不出镜时，第 0–1s 必须出现主题大字/产品标识/核心钩子交代本期讲什么与怎么解决")
-    # 对比度冲突检查：禁止 a-red 配红字（#EF4444/#FF3/#E23 等）或 a-blue 配蓝字
+    # 对比度冲突检查（WCAG 相对亮度）：覆盖 a-red / a-blue / a-violet / a-lime / b-paper 与 3/6 位 hex、rgb()、常见色名
+    _LOOK_BG_RGB = {'a-red': (234, 71, 72), 'a-blue': (51, 108, 232), 'a-violet': (75, 42, 168), 'a-lime': (200, 255, 61), 'b-paper': (246, 239, 227)}
+    _NAMED_RGB = {'red': (239, 68, 68), 'blue': (59, 130, 246), 'white': (255, 255, 255), 'black': (0, 0, 0), 'yellow': (255, 224, 71), 'lime': (200, 255, 61), 'purple': (124, 58, 237)}
+    def _parse_rgb(s):
+        s = (s or '').strip().lower()
+        if s in _NAMED_RGB: return _NAMED_RGB[s]
+        if s.startswith('#'):
+            h = s[1:]
+            if len(h) in (3, 4): h = ''.join(c * 2 for c in h[:3])
+            if len(h) >= 6 and re.fullmatch(r'[0-9a-f]{6,8}', h):
+                return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+        m = re.match(r'rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)', s)
+        if m: return (float(m.group(1)), float(m.group(2)), float(m.group(3)))
+        return None
+    def _wcag_cr(c1, c2):
+        def _lum(c):
+            ch = [(v / 255.0 / 12.92) if v / 255.0 <= 0.03928 else (((v / 255.0 + 0.055) / 1.055) ** 2.4) for v in c]
+            return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+        l1, l2 = _lum(c1), _lum(c2)
+        return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    _hi_sat_looks = {}
     for S in scenes:
         lk = S.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else str(lk or '')
+        if lk_name in ('a-red', 'a-lime'):
+            _hi_sat_looks.setdefault(lk_name, []).append(S.get('id'))
+        bg_rgb = _LOOK_BG_RGB.get(lk_name)
+        if not bg_rgb: continue
         for L in S.get('layers', []):
             lp = L.get('props') or {}
-            col = str(lp.get('tone') or lp.get('color') or '').strip().lower()
-            if lk_name == 'a-red' and col and re.match(r'^#(e[0-9a-f]|f[0-9a-f])[0-5][0-9a-f]{3}$|^red$', col):
-                R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在红色放射底（a-red）上用了红色文字/主色 {col}，对比度极低：改用亮黄 #FFE047 / 纯白 #FFFFFF 或换深色背景")
-            if lk_name == 'a-blue' and col and re.match(r'^#[0-3][0-9a-f][4-9a-f][0-9a-f][c-f][0-9a-f]$|^blue$', col):
-                R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在纯蓝底（a-blue）上用了同色系蓝字 {col}，对比度低：改用亮黄 / 纯白或换深色背景")
+            col = str(lp.get('tone') or lp.get('color') or '').strip()
+            fg_rgb = _parse_rgb(col)
+            if fg_rgb:
+                cr = _wcag_cr(fg_rgb, bg_rgb)
+                if cr < 2.6:
+                    R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在 {lk_name} 背景上使用了低对比前景 {col}（WCAG 仅 {cr:.1f}:1，需 ≥3.0:1）：改用高反差色或换深色背景")
+    if T['duration'] < 65:
+        for lk_name, sids in _hi_sat_looks.items():
+            if len(sids) >= 2:
+                R['样式单一'].append(f"短片中强刺激背景 {lk_name} 重复出现 {len(sids)} 次（{', '.join(sids)}）：高饱和色块全片建议只用 1 次，其余段落换深色文字墙或 HUD/胶片底")
+    # 构图套路撞车检查（v1.18.5）：防相邻/多段反复套用“左 56% 主框 + 右 33% 列表”同一骨架
+    _layout_sigs = {}
+    for S in scenes:
+        vis_layers = [L for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and isinstance(L.get('box'), list) and len(L.get('box')) == 4]
+        if len(vis_layers) < 2: continue
+        sig = tuple(sorted((round(float(L['box'][0]), 1), round(float(L['box'][2]), 1)) for L in vis_layers[:3]))
+        _layout_sigs.setdefault(sig, []).append(S.get('id'))
+    for sig, sids in _layout_sigs.items():
+        if len(scenes) >= 5 and len(sids) >= 3:
+            R['样式单一'].append(f"多段（{', '.join(sids)}）重复使用同一左右/上下分栏骨架 {sig}：至少拆换 1–2 段为全屏聚焦/上下对比/居中主视觉，避免千篇一律")
+    # 第 7 条硬检测【机制可视化不足】（v1.18.5）：讲到底层机制/运行原理/封顶/冷却/额度消耗等过程时，严禁全片只用 flow/checklist/compare/chips 纯文字卡拼凑
+    _MECH_SAY_RE = re.compile(r'(原理|机制|底层|冷却|迭代|自训|雪崩|重发|偷跑|扫描|上下文|上限|封顶|配额|额度池|合并|阻断|卡死)')
+    _PLAIN_CARDS = {'title', 'chips', 'checklist', 'flow', 'compare', 'stamp', 'number', 'fx-hook-question', 'fx-hero-opener', 'fx-cheat-sheet', 'fx-cta-buttons', 'fx-comment-ask', 'fx-before-after'}
+    _mech_scenes = [S for S in scenes if _MECH_SAY_RE.search(S.get('say') or '')]
+    _has_mech_viz = any(
+        (str(L.get('c', '')).startswith('fx-') and L.get('c') not in _PLAIN_CARDS and L.get('c') not in ('fx-browser-shot', 'fx-phone-comment-send', 'fx-phone-comments'))
+        or L.get('c') in ('nodes', 'timeline', 'gauge', 'bars', 'stacks')
+        for S in scenes for L in S.get('layers', [])
+    )
+    if T['duration'] >= 25 and len(_mech_scenes) >= 2 and not _has_mech_viz:
+        sample_sids = ', '.join(S.get('id') for S in _mech_scenes[:3])
+        R['机制可视化不足'].append(f"段落（{sample_sids}）涉及底层运行机制/过程演变，但全片未见机制可视化动效（全用文字卡/通用框拼凑）：按第 7 条用现有机制动效或 dms.py effect new 现做 1 个透视可视化动画（Canvas/SVG）把过程演出来")
     n = sum(len(v) for v in R.values())
     _has_p = _has_real_presenter(T)
     _cw0, _ch0 = T['canvas']['w'], T['canvas']['h']
@@ -2263,16 +2314,37 @@ def cmd_build(ns):
     (P / 'timeline.js').write_text('window.TIMELINE = ' + json.dumps(TL, ensure_ascii=False) + ';\n', encoding='utf-8')
     html = (ROOT / 'engine' / 'stage.html').read_text(encoding='utf-8')
     html = html.replace('{{TITLE}}', E.get('title', 'Motion Studio')).replace('{{EXTRA_JS}}', '\n'.join(f'<script src="{j}"></script>' for j in dict.fromkeys(extra_js))).replace('{{EXTRA_CSS}}', '\n'.join(f'<link rel="stylesheet" href="{c}">' for c in dict.fromkeys(extra_css)))
-    # 动效库里的新动效：全部带进工程（体积很小），剪辑时按名字直接用
-    fx_tags = []
     packs_used = active_packs(E, scenes)
+    # 动效库按需打包（Tree-shaking，v1.18.4）：只拷贝并注入本片实际用到的动效，避免库扩大后拖慢 build / sweep / render 与导出体积；加 --all-effects 可全量打包
+    all_fx_dirs = effect_dirs(packs_used)
+    all_fx_names = {d.name for d in all_fx_dirs}
+    used_fx = set()
+    def _collect_fx(obj):
+        if isinstance(obj, dict):
+            for v in obj.values():
+                if isinstance(v, str) and v in all_fx_names: used_fx.add(v)
+                else: _collect_fx(v)
+        elif isinstance(obj, list):
+            for it in obj: _collect_fx(it)
+    _collect_fx(TL)
+    pack_all = bool(getattr(ns, 'all_effects', False))
+    target_fx_dirs = all_fx_dirs if pack_all else [d for d in all_fx_dirs if d.name in used_fx]
+    fx_root = P / 'effects'
+    if fx_root.exists() and not pack_all:
+        keep_names = {d.name for d in target_fx_dirs}
+        for old in list(fx_root.iterdir()):
+            if old.is_dir() and old.name not in keep_names:
+                shutil.rmtree(old, ignore_errors=True)
+    fx_tags = []
     if packs_used: log('行业包：' + '、'.join(packs_used))
-    for d in effect_dirs(packs_used):
-        dst = P / 'effects' / d.name
+    for d in target_fx_dirs:
+        dst = fx_root / d.name
         if dst.exists(): shutil.rmtree(dst)
         shutil.copytree(d, dst, ignore=shutil.ignore_patterns('*.png', '_check', '_editcheck'))
         if (d / 'style.css').exists(): fx_tags.append(f'<link rel="stylesheet" href="effects/{d.name}/style.css">')
         fx_tags.append(f'<script src="effects/{d.name}/component.js"></script>')
+    if not pack_all and all_fx_dirs:
+        log(f'动效按需打包：{len(target_fx_dirs)} / {len(all_fx_dirs)} 个（已跳过 {len(all_fx_dirs) - len(target_fx_dirs)} 个未用动效；需全量可加 --all-effects）')
     html = html.replace('<script src="timeline.js"></script>', '\n'.join(fx_tags) + '\n<script src="timeline.js"></script>', 1) if fx_tags else html
     (P / 'index.html').write_text(html, encoding='utf-8')
     for f in dict.fromkeys(extra_js + extra_css):
@@ -2441,9 +2513,14 @@ def cmd_render(ns):
         except Exception as e: log('封面没出成（不影响成片），可单独运行 dms.py cover：', e)
 
 def cmd_catalog(ns):
-    """动效目录：无参数 → 生成 references/catalog.md；带关键词 → 搜索组件 / 动效库 / 原卡库 / 已装行业包并给出写法"""
+    """动效目录：无参数 → 生成 references/catalog.md；带关键词 / --stage / --batch / --show → 轻量按需召回"""
     import dms_catalog as K
-    if ns.keys: K.search(ns.keys, ns.limit)
+    if getattr(ns, 'show', None):
+        K.show_items(ns.show)
+    elif getattr(ns, 'batch', None):
+        K.search_batch(ns.batch, limit=ns.limit, src=getattr(ns, 'src', 'core'), compact=True)
+    elif ns.keys or getattr(ns, 'stage', None):
+        K.search(ns.keys or [], limit=ns.limit, stage=getattr(ns, 'stage', None), src=getattr(ns, 'src', 'all'), compact=bool(getattr(ns, 'compact', False)))
     else:
         n, p = K.write_md(ns.out)
         log(f"动效目录 → {p}（组件 {n['组件']} · 动效库 {n['动效库']} · 原卡 {n['原卡库']}）")
@@ -2559,7 +2636,7 @@ def main():
     a = sp.add_parser('subs'); a.add_argument('workdir'); a.add_argument('lines', help='每行一条润色后的字幕')
     a = sp.add_parser('direct', help='导演检查：大字照抄字幕 / 一段两件事 / 画面静止 / 口播有画面没有 / 出现错位'); a.add_argument('project'); a.set_defaults(fn=cmd_direct)
     a = sp.add_parser('lint'); a.add_argument('edit')
-    a = sp.add_parser('build'); a.add_argument('edit'); a.add_argument('project')
+    a = sp.add_parser('build'); a.add_argument('edit'); a.add_argument('project'); a.add_argument('--all-effects', dest='all_effects', action='store_true', help='全量拷贝全部动效进工程（默认按需 Tree-shaking 只打包实际用到的动效）')
     a = sp.add_parser('stills'); a.add_argument('project'); a.add_argument('times')
     a = sp.add_parser('audio'); a.add_argument('project'); a.add_argument('--music-volume', dest='music_volume', type=float)
     a = sp.add_parser('sweep', help='逐帧试跑查页面报错（渲染前跑）'); a.add_argument('project'); a.add_argument('--step', type=float, default=1 / 30); a.add_argument('--from', dest='start', type=float); a.add_argument('--to', dest='end', type=float); a.set_defaults(fn=cmd_sweep)
@@ -2572,7 +2649,13 @@ def main():
     a.add_argument('--start', help='视频片段起点，如 1:23 或 83'); a.add_argument('--dur', type=float, default=6.0)
     a.add_argument('--agent', help='check：当前是哪个 Agent（claude / codex / workbuddy / doubao），给出该装什么'); a.add_argument('--n', type=int, default=4, help='image：最多取几张图')
     a = sp.add_parser('library', help='动效库体检：查重 / 闲置 / 缺样张缺触发词（只给建议，不删）；promote 改成熟度'); a.add_argument('action', choices=['audit', 'promote', 'index']); a.add_argument('id', nargs='?'); a.add_argument('status', nargs='?')
-    a = sp.add_parser('catalog', help='动效目录：生成 references/catalog.md，或按关键词搜索可调用的组件 / 动效 / 原卡'); a.add_argument('keys', nargs='*'); a.add_argument('--limit', type=int, default=8); a.add_argument('--out')
+    a = sp.add_parser('catalog', help='动效目录：生成 references/catalog.md，或按关键词/--stage/--batch/--show 轻量召回组件 / 动效 / 原卡')
+    a.add_argument('keys', nargs='*'); a.add_argument('--limit', type=int, default=8); a.add_argument('--out')
+    a.add_argument('--compact', action='store_true', help='极简省 Token 单行输出（编排选型推荐）')
+    a.add_argument('--stage', help='按语义类号过滤（01–12，如 03 对比 / 09 界面）')
+    a.add_argument('--src', choices=['all', 'core', 'fx', 'comp', 'card'], default='all', help='限定检索来源（core=组件+动效库跳过原卡库，更快）')
+    a.add_argument('--batch', help='整片一次召回：传分号分隔的段落语义词，或 work/subs.json / edit.json 文件路径')
+    a.add_argument('--show', nargs='+', help='只查看指定 id 的完整参数与写法示例（选中候选后按需查阅）')
     a = sp.add_parser('card', help='看一张原卡：样张 + 卡里全部可见文字（样板，按口播替换）+ 写法'); a.add_argument('id'); a.add_argument('--out'); a.add_argument('--replace', help='替换表 json：[[原文, 新文], …]')
     a = sp.add_parser('plan', help='把 edit.json / 工程整理成编排单 plan.md（每段主画面一目了然）'); a.add_argument('src'); a.add_argument('--out')
     a = sp.add_parser('cover', help='封面：A/B/C 三种风格 × 竖屏 3:4 + 横屏 4:3（有真人抠像，没有出文字 + 背景版）'); a.add_argument('project'); a.add_argument('--out'); a.add_argument('--person', choices=['auto', 'yes', 'no']); a.add_argument('--frames', help='手动指定 A,B,C 三帧的母版秒数，如 12.3,40.1,70.2')

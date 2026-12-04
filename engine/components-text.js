@@ -101,6 +101,13 @@
       const w = el('div', 'stw', '', e);
       w.style.rotate = (p.rotate == null ? -7 : p.rotate) + 'deg';
       const b = el('div', 'stb', esc(p.text || 'HOLD ON!') + (p.sub ? `<small>${esc(p.sub)}</small>` : ''), w);
+      if ((p.style || 'box') === 'tape' && p.color && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(p.color).trim())) {
+        let h = String(p.color).trim().slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const lum = 0.2126 * f(parseInt(h.slice(0, 2), 16)) + 0.7152 * f(parseInt(h.slice(2, 4), 16)) + 0.0722 * f(parseInt(h.slice(4, 6), 16));
+        if (lum > 0.30) b.style.color = '#111';
+      }
       const ring = el('div', 'string', '', e);
       if (p.shake !== 0) DMS.shake(L.at + 0.16, p.shake || 15, 0.36);
       return { w, b, ring };
@@ -185,8 +192,13 @@
     update(e, lt, p, s) {
       const mode = p.reveal || 'pop';
       s.items.forEach(({ c, o, at }) => {
-        const k = prog(lt, at, mode === 'light' ? 0.3 : 0.42);
-        if (mode === 'light') { c.style.opacity = lerp(0.28, 1, E.outQuad(k)); c.classList.toggle('lit', k > 0.05); }
+        const k = prog(lt, at, mode === 'light' ? 0.42 : 0.42);
+        if (mode === 'light') {
+          const eOut = E.outQuad(k);
+          c.style.opacity = lerp(0.45, 1, eOut).toFixed(3);
+          c.style.setProperty('--lit-k', eOut.toFixed(3));
+          c.classList.toggle('lit', k >= 0.99);
+        }
         else { c.style.opacity = clamp(k * 3); c.style.transform = `translateY(${lerp(20, 0, E.outExpo(k))}px) scale(${lerp(0.7, 1, E.spring(k))})`; }
         if (o.off != null) { const q = prog(lt, o.off, 0.3); if (q > 0) c.style.opacity = 1 - q; }
       });

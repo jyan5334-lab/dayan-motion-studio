@@ -16,8 +16,18 @@
       e.classList.add('fx-browser-shot');
       const w = el('div', 'w', `<div class="tb">${(p.tabs || ['新标签页']).map((t, i) => `<span class="${i ? '' : 'on'}">${DMS.icon('globe')}${esc(t)}</span>`).join('')}</div>
         <div class="ad"><i>‹</i><i>›</i><div class="u">${DMS.icon('lock')}<span></span></div></div>
-        <div class="vp"><div class="pg">${IMGSLOT(p.img, 'pic', '待放真实网页截图')}</div>${p.mark ? `<div class="mk">${p.markLabel ? `<b>${esc(p.markLabel)}</b>` : ''}</div>` : ''}</div>`, e);
-      const mk = w.querySelector('.mk'); if (mk) { const m = p.mark; Object.assign(mk.style, { left: m[0] * 100 + '%', top: m[1] * 100 + '%', width: m[2] * 100 + '%', height: m[3] * 100 + '%' }); }
+        <div class="vp"><div class="pg">${IMGSLOT(p.img, 'pic', '待放真实网页截图')}${p.mark ? `<div class="mk">${p.markLabel ? `<b>${esc(p.markLabel)}</b>` : ''}</div>` : ''}</div></div>`, e);
+      const mk = w.querySelector('.mk');
+      if (mk) {
+        const m = p.mark;
+        Object.assign(mk.style, { left: m[0] * 100 + '%', top: m[1] * 100 + '%', width: m[2] * 100 + '%', height: m[3] * 100 + '%' });
+        const rightGap = 1 - (m[0] + m[2]);
+        if (rightGap < 0.30) {
+          if (m[0] >= 0.30) mk.classList.add('lbl-left');
+          else mk.classList.add(m[1] >= 0.14 ? 'lbl-top' : 'lbl-under');
+        }
+        if (m[1] < 0.10 && !mk.classList.contains('lbl-top') && !mk.classList.contains('lbl-under')) mk.classList.add('lbl-bot');
+      }
       return { w, u: w.querySelector('.u span'), pg: w.querySelector('.pg'), vp: w.querySelector('.vp'), mk };
     },
     update(e, lt, p, s) {

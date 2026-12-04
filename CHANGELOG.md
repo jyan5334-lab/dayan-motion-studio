@@ -1,5 +1,34 @@
 # 更新记录
 
+- **1.18.5**（2026-12-04 堵死智能体偷懒空子 + 消除 `chips` 标签渐亮闪烁）：
+  - **新增第 7 条代码级硬拦截【机制可视化不足】（`scripts/dms.py` `cmd_direct`）**：当口播涉及底层机制、冷却、自迭代、雪崩、上限封顶、配额/额度池等过程演变，但全片未见任何机制可视化/定制动效（全用 `flow`/`checklist`/`compare`/`chips` 等通用文字卡拼凑）时直接拦截，倒逼按第 7 条用现有或现做 Canvas/SVG 可视化动画演活过程。
+  - **新增【构图套路撞车】检测（`scripts/dms.py` `cmd_direct` `【样式单一】`）**：对场景主次图层分栏坐标签名统计，同一分栏骨架在 5 段以上片子中重复 ≥ 3 次即报警，杜绝“左 56% + 右 33%”套娃。
+  - **修复 `chips` `reveal: "light"` 闪烁跳变（`engine/components-text.js` / `engine/themes.css`）**：将 `0.28` 半透明到 `.lit` 实色块的突变改为按时间进度连续变量 `--lit-k` 平滑渐变（`lerp(0.45, 1)` + `color-mix`），消除 60fps 渲染下标签闪烁。
+  - **补充封面反同质化硬约束（`references/cover.md`）**：明确禁止多套/连续封面只换色套用同款“左侧深色玻璃卡”骨架，必须按选题视觉隐喻错开风格。
+
+- **1.18.4**（2026-12-04 性能优化与抗膨胀架构升级：`build` 按需打包 Tree-shaking + `catalog` 轻量 O(1) 语义召回，确保动效库持续扩容至数百/上千个也不卡顿、不费 Token）：
+  - **`dms.py build` 默认按需打包（Tree-shaking，`scripts/dms.py`）**：构建工程时递归扫描 `timeline.json` 实际用到的动效 id，仅拷贝与注入本片用到的动效文件夹及 `<link>`/`<script>`（自动清理旧工程残留未用动效；需要全量时加 `--all-effects`）。实测 P1 工程从 84 个动效降至 3 个（减少 96.4% 无效加载与导出 zip 体积），`sweep` 1514 帧零报错。
+  - **`dms.py catalog` 低 Token 语义召回升级（`scripts/dms_catalog.py` / `scripts/dms.py`）**：
+    - 新增中文短语自动分词（整词 + 二字片段 + 扩充同义词库），自然口语查询（如 `手机评论区打字`、`AI盲扫全盘文件`、`网页条款框选`）首位精准命中；
+    - 新增 `--compact`（单行极简省 ~70% Token）、`--stage <01-12>`（按类号过滤）、`--src core|fx|comp|card`（跳过原卡库提速）、`--batch <分号语义串|edit.json|subs.json>`（一条命令一次召回整片各段候选）及 `--show <id...>`（选中后按需读取单个动效完整未截断参数与写法）；
+  - **更新编排与首页文档**：同步更新 `references/orchestration.md`（确立 CLI Top-K 按需召回优先、严禁整份通读大目录）、`SKILL.md`、`README.md`、`package.json`、`CHANGELOG.md` 至 `v1.18.4`。
+
+- **1.18.3**（2026-12-04 工程防呆四项升级定稿：真 DOM WCAG 对比度与孤字折行硬拦截 + 手机组件窄容器防溢出 + 浏览器框选锁死截图同步滚动与 Cookie 静默清理 + 对比卡留白收敛 & `stamp` 亮色自动切黑字）：
+  - **引擎级真 DOM WCAG 对比度 & 精准孤字折行硬拦截（`engine/core.js` `DMS.overflowCheck`）**：
+    - 新增真 DOM 合成背景色与前景色实时 WCAG 相对亮度计算（支持 `bg-burst`/`bg-solid`/`bg-paper`/`bg-wall` 及多层祖先底色/渐变叠加），大字 `<2.4:1`、常规字 `<3.0:1` 直接硬阻断，并对逐字拆分标题（如 `fx-hook-question`）按文本块去重合并报错；
+    - 用 `Range.getClientRects()` 行宽比替代一刀切 `≤18` 字折行报错：`≤8` 字严禁折行，`9–18` 字仅在尾行宽度 `< 首行 34%` 时判定为孤字折行并硬阻断，放行均衡双行标题；
+    - 修复 `worst` 越界时间戳误报起点时刻的 bug，并扩展延迟采样点覆盖 `litAt` / `revealAt` / `winnerAt` / `markAt` / `sendAt` 及段末 `end - 0.2s`。
+  - **图章亮色底自动反差字 & 对比卡去大面积留白（`engine/components-text.js` / `engine/themes.css`）**：
+    - `C.stamp`（`style: "tape"`）自动检测底色相对亮度（`> 0.30` 如琥珀黄/青绿/浅青时自动切深色文字 `#111`），根治亮色胶带白字对比度不足；
+    - `.c-compare .card` 由 `align-self: stretch` 改为 `align-self: center; min-height: 56%; justify-content: center`，无大数字项时卡片内容紧凑居中不再下半截空框。
+  - **手机组件窄容器容器查询防溢出加固（`effects/fx-phone-comment-send/style.css`）**：
+    - 在保留 v2.1 苹果钛金属原型机外观基础上，为 `.pcs-phone` 补齐 `container-type: inline-size`，收紧 `.pcs-reply` 缩进、`.pcs-inp-txt`/`.pcs-ph` 窄屏字号及 `.pcs-kpy` 拼音候选条防折行规则，通过 `editcheck` **`error 0 / warn 0`**。
+  - **浏览器框选随图锚定 + 四向避边 + 抓图 Cookie 静默隐藏 + 导演检查升级（`effects/fx-browser-shot` / `scripts/grab.mjs` / `scripts/dms.py`）**：
+    - `fx-browser-shot`（v1.1.0）将 `.mk` 移入 `.pg` 内与截图 1:1 锚定并同步滚动，柔化遮罩透明度，并新增四向自动避边（右 → 左 → 正上 → 正下）防止宽框标签出画布；
+    - `scripts/grab.mjs` 截图前自动静默隐藏底部 `fixed/sticky` Cookie 提示条（不触发同意点击、不干预登录墙）；
+    - `scripts/dms.py`（`cmd_direct`）将【对比度冲突】升级为全 `look` 真实 WCAG 亮度计算，并新增【样式单一】短片（`<65s`）强饱和背景（`a-red`/`a-lime`）重复提醒。
+  - **同步更新仓库首页与版本记录**：`package.json`、`SKILL.md`、`README.md`、`CHANGELOG.md`、`effects/fx-browser-shot/effect.json` 同步升级至 `v1.18.3`。
+
 - **1.18.2**（用户 2026-12-04 验收苹果原型机抖音预览后定稿：统一全部模拟手机页面采用「苹果最新款 Pro 钛金属原型机」承载 + 升级抖音 v2.1 全流程交互并实现 `editcheck` 全零）：
   - **新增技能第 8 条执行硬边界（`SKILL.md` / `AGENTS.md` / `references/orchestration.md`）**：明确所有模拟真实手机页面一律采用苹果最新款 Pro 钛金属原型机外壳（钛金属立体高光中框、超窄四等边黑边、左侧 Action/音量物理键 + 右侧电源/相机控制键、带光学镀膜反光的灵动岛、iOS 信号电池状态栏与底部 Home Indicator 指示条）。
   - **三端手机组件全量统一外壳（均零错通过）**：

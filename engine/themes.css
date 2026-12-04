@@ -142,7 +142,8 @@ html[data-orient="portrait"] .dms-sub { bottom: 18%; max-width: 72%; --sub-size:
 .c-chips .chip.tn-dark { background: #111; color: #fff; border-color: #111; }
 .c-chips .chip.tn-light { background: #fff; color: #111; border-color: #fff; }
 .c-chips .chip.tn-blue { background: var(--accent2); color: #fff; border-color: transparent; }
-.c-chips .chip.lit { background: var(--accent); color: #111; box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent); }
+.c-chips .chip.lit { background: color-mix(in srgb, var(--accent) 28%, rgba(15,23,42,.88)); color: #fff; border-color: var(--accent); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 42%, transparent); }
+.c-chips .chip[style*="--lit-k"] { background: color-mix(in srgb, var(--accent) calc(var(--lit-k, 0) * 28%), rgba(15,23,42,.88)); color: #fff; border-color: color-mix(in srgb, var(--accent) calc(var(--lit-k, 0) * 100%), rgba(255,255,255,.24)); box-shadow: 0 0 calc(var(--lit-k, 0) * 22px) color-mix(in srgb, var(--accent) 42%, transparent); }
 
 .c-eq { --q-size: 150px; display: flex; align-items: center; justify-content: space-between; height: 100%; font: 900 var(--q-size)/1 var(--title-font); color: var(--fg); text-shadow: 0 8px 40px rgba(0,0,0,.45); }
 .c-eq .qo { color: var(--hl); font-size: .9em; } .c-eq em.hl { color: var(--hl); }
@@ -227,7 +228,7 @@ html[data-orient="portrait"] .dms-sub { bottom: 18%; max-width: 72%; --sub-size:
 .c-bars .bn { grid-column: 2 / 4; font: 700 22px var(--f-sans); color: var(--hl); opacity: 0; }
 
 .c-compare { display: flex; align-items: center; justify-content: center; gap: 26px; height: 100%; }
-.c-compare .card { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 14px; padding: 34px 32px; background: var(--card); color: var(--card-fg); border: 2px solid var(--line); border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,.3); will-change: transform; }
+.c-compare .card { position: relative; flex: 1; min-width: 0; align-self: center; min-height: 56%; justify-content: center; display: flex; flex-direction: column; gap: 14px; padding: 34px 32px; background: var(--card); color: var(--card-fg); border: 2px solid var(--line); border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,.3); will-change: transform; }
 .c-compare .card .tag { align-self: flex-start; font: 800 20px var(--f-mono); letter-spacing: .14em; padding: 6px 12px; border-radius: 8px; background: var(--chip); color: var(--chip-fg); }
 .c-compare .card .ic { font-size: 54px; color: var(--accent); } .c-compare .card .ttl { font: 900 46px/1.2 var(--title-font); }
 .c-compare .card .body { font: 600 26px/1.5 var(--f-sans); opacity: .78; } .c-compare .card .big { font: 900 96px/1 var(--f-en); color: var(--hl); margin-top: auto; }

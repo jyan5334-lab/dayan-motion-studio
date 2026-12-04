@@ -84,6 +84,20 @@ try {
     for (const sel of ['button:has-text("Reject")', 'button:has-text("拒绝")', '[aria-label="Close"]', '[aria-label="关闭"]']) {
       const b = page.locator(sel).first(); if (await b.isVisible().catch(() => false)) await b.click({ timeout: 1000 }).catch(() => {});
     }
+    // 视觉隐藏残留的底部固定 Cookie 提示横幅（不点击同意、不改条款状态，仅防遮挡正文截图）
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('div, section, aside, footer')) {
+        const cs = getComputedStyle(el);
+        if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+        const r = el.getBoundingClientRect();
+        if (r.height <= 0 || r.height > window.innerHeight * 0.35) continue;
+        const txt = (el.textContent || '').toLowerCase();
+        const hasCookieLink = !!el.querySelector('a[href*="cookie" i], a[href*="privacy" i]');
+        if ((txt.includes('cookie') && (hasCookieLink || /consent|同意|accept|reject|拒绝/.test(txt))) || /cookie[-_ ]?(banner|bar|notice|consent)/i.test((el.id || '') + ' ' + (el.className || ''))) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    }).catch(() => {});
     const sc = +(opt('scroll') || 0); if (sc) { await page.mouse.wheel(0, sc); await page.waitForTimeout(600); }
     const sel = opt('selector');
     if (sel && sel !== true) await page.locator(sel).first().screenshot({ path: out });

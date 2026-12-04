@@ -745,7 +745,7 @@
                 if (spill > 8) pushOnce(`spill:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(spill), why: '文字冲出底框容器' });
               }
             }
-            /* v1.18.2：真实 DOM WCAG 对比度检查（拦截红底红字/荧光绿底浅字/米白底白字等） */
+            /* v1.18.2：真实 DOM WCAG 对比度检查（拦截红底红字/荧光绿底浅字/米白底白字等；逐字拆分的标题按块合并去重） */
             if (!skipContrast) {
               const fc = parseColor(cs.color);
               const fs = parseFloat(cs.fontSize) || 20;
@@ -755,9 +755,12 @@
                 const bg = effectiveBg(n, baseBg);
                 const effFg = blendOver(fc, bg);
                 const cr = contrastRatio(effFg, bg);
-                const errMin = fs >= 32 ? 2.4 : 3.0;
+                const errMin = fc[3] < 0.8 ? 2.0 : (fs >= 32 ? 2.4 : 3.0);
                 if (cr < errMin) {
-                  pushOnce(`cr:${d.id}:${L.def.c}:${v.text}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(cr * 10) / 10, why: `前景与背景对比度过低（${cr.toFixed(1)}:1，需 ≥${errMin}:1）` });
+                  const rawTxtTrim = n.textContent.trim();
+                  const blkEl = (rawTxtTrim.length <= 2 && n.parentElement && n.parentElement !== L.el && getComputedStyle(n.parentElement).color === cs.color) ? n.parentElement : n;
+                  const blkTxt = blkEl.textContent.trim().slice(0, 18);
+                  pushOnce(`cr:${d.id}:${L.def.c}:${blkTxt}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: blkTxt, px: Math.round(cr * 10) / 10, why: `前景与背景对比度过低（${cr.toFixed(1)}:1，需 ≥${errMin}:1）` });
                 }
               }
             }

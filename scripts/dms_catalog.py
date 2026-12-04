@@ -173,45 +173,161 @@ def library():
 def everything(with_packs=False):
     return components() + effects(with_packs) + (templates() if with_packs else []) + library()
 
+def items_for(src='all', with_packs=True):
+    """按需加载来源，避免仅查组件/动效库时反复解析庞大的原卡库 HTML"""
+    if src == 'fx': return effects(with_packs) + (templates() if with_packs else [])
+    if src == 'comp': return components()
+    if src == 'core': return components() + effects(with_packs) + (templates() if with_packs else [])
+    if src == 'card': return library()
+    return everything(with_packs)
+
 SYN = {   # 口播里的说法 → 目录里的说法（搜索时一起找）
     '等待': ['进度', '执行'], '慢': ['进度', '对比'], '卡住': ['进度'], '断线': ['进度', '警告'], '思考': ['进度', '对话'],
     '快': ['数字', '倍'], '速度': ['数字', '倍'], '倍': ['数字'], '便宜': ['价格', '成本'], '成本': ['价格', '数字'], '钱': ['价格'], '贵': ['价格'],
-    '比': ['对比'], 'vs': ['对比'], '不一样': ['对比', '前后'], '以前': ['前后', '对比'], '现在': ['前后'],
-    '步骤': ['流程'], '先': ['流程'], '然后': ['流程'], '怎么做': ['流程', '步骤'], '注意': ['印章', '警告'], '风险': ['警告', '印章'], '提醒': ['印章'],
+    '比': ['对比'], 'vs': ['对比'], '不一样': ['对比', '前后'], '以前': ['前后', '对比'], '现在': ['前后'], '反差': ['前后', '对比'],
+    '步骤': ['流程'], '先': ['流程'], '然后': ['流程'], '怎么做': ['流程', '步骤'], '注意': ['印章', '警告'], '风险': ['警告', '印章'], '提醒': ['印章'], '红线': ['警告', '印章', '对比'], '封号': ['警告', '印章', '对比'],
     '问': ['对话', '聊天'], '回答': ['对话'], '告诉': ['对话'], '要求': ['对话'], '意见': ['对话'], '发给': ['对话'], '发过去': ['对话'], '回我': ['对话'], '提示词': ['输入', '打字'], '命令': ['终端', '打字'], '代码': ['终端', '代码'],
-    '软件': ['窗口', '界面'], '网站': ['窗口', '界面'], '录屏': ['窗口'], '手机': ['手机', '通知'], '粉丝': ['数字', '通知'],
-    '优势': ['叠卡', '功能'], '功能': ['叠卡'], '组成': ['节点'], '很多': ['网格'], '挑': ['网格', '高亮'], '结论': ['大字', '印章'],
-    '震惊': ['砸', '印章'], '夯': ['砸', '印章'], '厉害': ['砸', '彩纸'], '完美': ['彩纸', '印章'], '关注': ['三连', '关注'], '点赞': ['三连'], '开源': ['仓库'],
-    '热点': ['新闻', '热榜'], '新闻': ['新闻', '热榜'], '网友': ['评论', '社媒'], '评论': ['评论'], '排名': ['排行'], '第一': ['排行'], '占比': ['环形'], '趋势': ['折线'], '增长': ['折线', '数字'],
+    '软件': ['窗口', '界面'], '网站': ['窗口', '界面', '浏览器'], '网页': ['浏览器', '截图'], '条款': ['浏览器', '文档', '标注'], '新规': ['浏览器', '新闻', '警告'],
+    '录屏': ['窗口'], '手机': ['手机', '通知', '评论'], '粉丝': ['数字', '通知'], '抖音': ['手机', '评论'], '评论区': ['手机', '评论', '打字'], '留言': ['手机', '评论', '打字'], '打字': ['打字', '评论', '键盘'],
+    '文件': ['电脑', '目录', '扫描', '硬盘'], '硬盘': ['电脑', '扫描', '全盘'], '全盘': ['扫描', '粒子'], '目录': ['电脑', '文件夹'], '额度': ['额度', '掉血', '消耗'], '上下文': ['上下文', '压缩'],
+    '优势': ['叠卡', '功能'], '功能': ['叠卡'], '组成': ['节点'], '协同': ['节点', '流程'], '架构': ['节点', '流程'], '很多': ['网格'], '挑': ['网格', '高亮'], '结论': ['大字', '印章'],
+    '震惊': ['砸', '印章'], '夯': ['砸', '印章'], '厉害': ['砸', '彩纸'], '完美': ['彩纸', '印章'], '关注': ['三连', '关注'], '点赞': ['三连'], '开源': ['仓库'], '开场': ['开场', '钩子', '大标题'], '提问': ['钩子', '开场', '问号'],
+    '热点': ['新闻', '热榜'], '新闻': ['新闻', '热榜'], '网友': ['评论', '社媒'], '评论': ['评论', '手机'], '排名': ['排行'], '第一': ['排行'], '占比': ['环形'], '趋势': ['折线'], '增长': ['折线', '数字'],
     '下期': ['预告'], '系列': ['目录'], '官网': ['浏览器'], '截图': ['截图', '浏览器'], '细节': ['放大镜'], '转折': ['故障', '转场'], '回忆': ['漏光', '光斑'],
 }
 
-def search(words, limit=8):
-    items = everything(with_packs=True); ks = [w.lower() for w in words if w.strip()]; U = load_usage()
-    for w in list(ks):
-        for k, v in SYN.items():
-            if k in w: ks += [x for x in v if x not in ks]
+_STOP = {'的', '了', '在', '是', '我', '你', '他', '它', '们', '这', '那', '就', '都', '也', '和', '与', '把', '被', '让', '给', '到', '说', '要', '会', '能', '个', '一', '不', '很', '吗', '吧', '呢', '啊'}
+
+def _tokenize(words):
+    """把自然语言短语（如“手机评论区打字”）拆成高命中关键词 + 二字片段 + 同义词"""
+    exact, sub = [], []
+    for raw in words:
+        for seg in re.split(r'[\s,，。；;、/|｜：:（）()「」“”"\'\-\+\?？!！]+', str(raw or '').strip()):
+            if not seg: continue
+            s = seg.lower()
+            if s not in exact: exact.append(s)
+            for en in re.findall(r'[a-z0-9]{2,}', s):
+                if en not in exact: exact.append(en)
+            for zh in re.findall(r'[\u4e00-\u9fff]{2,}', s):
+                if zh not in exact: exact.append(zh)
+                if len(zh) >= 3:
+                    for i in range(len(zh) - 1):
+                        bg = zh[i:i + 2]
+                        if bg not in _STOP and bg[0] not in _STOP and bg not in sub: sub.append(bg)
+            for k, vs in SYN.items():
+                if k in s:
+                    for x in vs:
+                        if x not in sub and x not in exact: sub.append(x)
+    return exact, sub
+
+def _rank_items(items, words, U, stage=None, limit=8):
+    if stage:
+        st2 = str(stage).strip().zfill(2)[:2]
+        items = [x for x in items if x.get('stage') == st2]
+    if not words:
+        def stage_rank(it):
+            u = (U.get(it['id']) or {}).get('uses', 0)
+            src_w = 4 if it['src'] in ('行业包模板', '行业包动效') else (2 if it['src'] in ('动效库', '组件') else 0)
+            return src_w + STATUS_W.get(it.get('status') or ('stable' if it['src'] in ('组件', '原卡库') else 'candidate'), 2) + min(4, math.log2(u + 1))
+        return sorted(items, key=lambda x: (-stage_rank(x), x.get('code') or x['id']))[:limit]
+    exact, sub = _tokenize(words)
     def score(it):
+        name = (it.get('name') or '').lower()
+        use_head = (it.get('use') or '').lower()[:40]
         hay = ' '.join(str(it.get(k, '')) for k in ('id', 'code', 'name', 'use', 'props', 'tags')).lower() + ' ' + STAGES.get(it['stage'], '')
-        sc = sum(hay.count(k) * (3 if k in (it['name'] or '').lower() or k in (it['use'] or '').lower()[:30] else 1) for k in ks)
-        if it['src'] in ('行业包模板', '行业包动效') and sc: return sc * 2 + 5   # 装了行业包：同等匹配时包里的优先（这个行业专门做的）
-        return sc * 2 + 3 if it['src'] in ('动效库', '组件') and sc else sc   # 同等匹配时优先引擎组件和动效库（能按关键词对齐、自带音效、三画幅自适应）
-    import math
-    def rank(it):   # 先看语义匹配，同等匹配时：成熟度（stable > candidate > experimental）> 用得多的 > 新的
+        sc = 0.0
+        for k in exact:
+            c = hay.count(k)
+            if c: sc += min(c, 3) * (4.0 if k in name or k in use_head or k == (it.get('id') or '').lower() else 1.8)
+        for k in sub:
+            c = hay.count(k)
+            if c: sc += min(c, 2) * (1.6 if k in name or k in use_head else 0.7)
+        if sc <= 0: return 0.0
+        if it['src'] in ('行业包模板', '行业包动效'): return sc * 2 + 5
+        return sc * 2 + 3 if it['src'] in ('动效库', '组件') else sc
+    def rank(it):
         sc = score(it)
-        if sc <= 0: return 0
+        if sc <= 0: return 0.0
         u = (U.get(it['id']) or {}).get('uses', 0)
         return sc + STATUS_W.get(it.get('status') or ('stable' if it['src'] in ('组件', '原卡库') else 'candidate'), 2) + min(4, math.log2(u + 1))
-    hits = sorted((x for x in items if rank(x) > 0), key=lambda x: -rank(x))[:limit]
-    if hits: print(f'（按匹配度 + 成熟度 + 使用次数排序，只列前 {limit} 个；要更多加 --limit）')
-    if not hits: print('没有匹配：换个说法（如"数字""价格""对比""流程""聊天""手机""印章""开场"），或按 orchestration.md 第 4 节现做一个新动效'); return
+    return sorted((x for x in items if rank(x) > 0), key=lambda x: -rank(x))[:limit]
+
+import math
+
+def _print_hits(hits, U, compact=False):
     for it in hits:
         u = (U.get(it['id']) or {}).get('uses', 0); st = it.get('status')
-        print(f"[{it['src']}] {('#' + it['code'] + ' ') if it.get('code') else ''}{it['id']} · {it['name']} — {STAGES.get(it['stage'], '')}" + (f"  〔{st}〕" if st else '') + (f"  用过 {u} 次" if u else '') + (f"  变体：{'、'.join(it['presets'])}" if it.get('presets') else ''))
-        print(f"    用在：{it['use'][:90]}")
-        if it.get('props'): print(f"    {'动作' if it['src'] == '原卡库' else '参数'}：{str(it['props'])[:90]}")
-        print(f"    写法：{it['call']}")
-        if it.get('sheet'): print(f"    样张：{it['sheet']}")
+        code = ('#' + it['code'] + ' ') if it.get('code') else ''
+        pre = f" 变体:{','.join(it['presets'])}" if it.get('presets') else ''
+        if compact:
+            print(f"  {code}{it['id']} [{it['src']}] {it['name']} | {it['use'][:44]}{pre}")
+        else:
+            print(f"[{it['src']}] {code}{it['id']} · {it['name']} — {STAGES.get(it['stage'], '')}" + (f"  〔{st}〕" if st else '') + (f"  用过 {u} 次" if u else '') + (f"  变体：{'、'.join(it['presets'])}" if it.get('presets') else ''))
+            print(f"    用在：{it['use'][:90]}")
+            if it.get('props'): print(f"    {'动作' if it['src'] == '原卡库' else '参数'}：{str(it['props'])[:90]}")
+            print(f"    写法：{it['call']}")
+            if it.get('sheet'): print(f"    样张：{it['sheet']}")
+
+def search(words, limit=8, stage=None, src='all', compact=False):
+    items = items_for(src=src, with_packs=True); U = load_usage()
+    hits = _rank_items(items, words, U, stage=stage, limit=limit)
+    if hits:
+        tag = f"来源={src}" + (f" 分类={stage}" if stage else '') + (" 极简" if compact else '')
+        print(f'（{tag} · 前 {len(hits)}/{limit} 项；查参数用 dms.py catalog --show <id>）')
+    else:
+        print('没有匹配：换个说法（如"数字""价格""对比""流程""聊天""手机""印章""开场"），或按 orchestration.md 第 4 节现做一个新动效'); return
+    _print_hits(hits, U, compact=compact)
+
+def search_batch(spec, limit=4, src='core', compact=True):
+    """一次命令召回整片各段候选动效，避免全量读目录与多次往返"""
+    items = items_for(src=src, with_packs=True); U = load_usage()
+    p = Path(spec)
+    queries = []
+    if p.exists() and p.is_file():
+        data = json.loads(p.read_text(encoding='utf-8'))
+        if isinstance(data, dict) and isinstance(data.get('scenes'), list):
+            for i, s in enumerate(data['scenes'], 1):
+                queries.append((s.get('id') or f's{i:02d}', str(s.get('say') or s.get('note') or '')))
+        elif isinstance(data, list):
+            for i, c in enumerate(data, 1):
+                t = c.get('t', '') if isinstance(c, dict) else str(c)
+                if t.strip(): queries.append((f'c{i:02d}', t.strip()))
+    else:
+        for i, seg in enumerate(re.split(r'[;；\n]+', str(spec)), 1):
+            if seg.strip(): queries.append((f'q{i:02d}', seg.strip()))
+    if not queries: print('未解析到可检索段落'); return
+    print(f'批量召回 {len(queries)} 段（来源={src}，每段 Top {limit}；查详细参数用 dms.py catalog --show <id...>）：')
+    for qid, qtxt in queries:
+        hits = _rank_items(items, [qtxt], U, limit=limit)
+        print(f'[{qid}] {qtxt[:42]}')
+        if hits: _print_hits(hits, U, compact=compact)
+        else: print('  （无现成高匹配，考虑组合组件或现做定制动效）')
+
+def show_items(ids):
+    """选中候选后，按需只查看指定 1–N 个组件/动效的完整参数与调用示例（极省 Token）"""
+    wanted = [str(x).strip() for x in ids if str(x).strip()]
+    idx = {it['id']: it for it in items_for(src='all', with_packs=True)}
+    for wid in wanted:
+        it = idx.get(wid)
+        if not it:
+            print(f'✗ 未找到 {wid}')
+            continue
+        code = ('#' + it['code'] + ' ') if it.get('code') else ''
+        print(f"=== [{it['src']}] {code}{it['id']} · {it['name']} ===")
+        print(f"用在：{it['use']}")
+        if it.get('props'): print(f"参数：{it['props']}")
+        if it.get('presets'): print(f"变体：{'、'.join(it['presets'])}")
+        call_str = it['call']
+        ef = ROOT / 'effects' / wid / 'effect.json'
+        if ef.exists():
+            try:
+                ex_p = (json.loads(ef.read_text(encoding='utf-8')).get('example') or {}).get('props')
+                if isinstance(ex_p, dict):
+                    call_str = f'{{"c": "{wid}", "cue": "关键词", "box": "zone", "props": {json.dumps(ex_p, ensure_ascii=False)}}}'
+            except Exception:
+                pass
+        print(f"写法：{call_str}")
+        if it.get('sheet'): print(f"样张：{it['sheet']}")
 
 def write_md(path=None):
     items = everything(); path = Path(path or (ROOT / 'references' / 'catalog.md'))
