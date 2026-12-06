@@ -1,47 +1,91 @@
 {
  "id": "fx-depth-word",
  "name": "人物背后嵌入文字",
- "use": "开场或关键重点时，在抠像人物后方嵌入巨字、标题、数字或关键词（配合 scene.personFront: true）：支持直接出现（mode:'pop'）或横向滚动（mode:'scroll'），停留后平滑消失；pos 可选 center / left / right",
- "props": "word 文字（数字/关键词/标题）；mode pop(直接出现)|scroll(横向滚动)；pos center|left|right；dir left|right；speed 滚动速度；y 纵向位置%；color 字色；hold 停留秒数后自动消失；side:[{t,hl}]；sideAt；tilt 倾角",
- "ref": "C 巨字 + 人物前景（参考片 E1）",
+ "use": "开场或关键重点时，在抠像人物后方嵌入巨字、标题、数字或关键词（配合 scene.personFront: true）：支持直接出现（mode:'pop'）、横向滚动（mode:'scroll'）或头顶拱形逐字弹起环绕（mode:'arch'），停留后平滑消失；pos 可选 center / left / right",
+ "props": "word 文字（数字/关键词/标题）；mode pop(直接出现)|scroll(横向滚动)|arch(头顶拱形逐字环绕)；pos center|left|right；dir left|right；speed 滚动速度；y 纵向位置%(pop默认36稳过额头区，arch默认30)；archCurve 拱形下垂高度；archSpan 拱形跨度；archTilt 两端倾角；color 字色；glow 可选发光色；hold 停留秒数后自动消失；side:[{t,hl}]；sideAt；tilt 倾角",
+ "presets": {
+  "arch": {
+   "use": "开场或收尾在人物头顶上方拱形逐字环绕大字",
+   "props": {
+    "mode": "arch",
+    "pos": "center",
+    "y": 28,
+    "color": "#FFFFFF",
+    "archCurve": 15,
+    "archTilt": 15
+   }
+  },
+  "impact-gold": {
+   "use": "情绪爆点或结论词，明黄居中巨字砸在人物额头后方（稳过 lint ≤0.42 校验）",
+   "props": {
+    "mode": "pop",
+    "pos": "center",
+    "tilt": 0,
+    "y": 32,
+    "color": "#FFD84D",
+    "glow": "rgba(255,216,77,0.38)"
+   }
+  },
+  "sub-left": {
+   "use": "人物居中时大字压额头后方+左下角双行主副标角标",
+   "props": {
+    "mode": "pop",
+    "pos": "center",
+    "tilt": 0,
+    "y": 32,
+    "color": "#FFFFFF",
+    "sideAt": 0.45
+   }
+  }
+ },
+ "ref": "C 巨字 + 人物前景（参考片 E1 / E2 拱形环绕）",
  "cat": "01 开场 · 标识",
  "created": "2026-11-17",
- "version": "1.0.0",
+ "version": "1.2.0",
  "example": {
   "dur": 3.5,
   "props": {
-   "word": "急",
+   "word": "ANTIGRAVITY",
+   "mode": "arch",
+   "y": 28,
+   "color": "#FFFFFF",
    "side": [
     {
-     "t": "剪辑比拍摄"
+     "t": "上线一周年"
     },
     {
-     "t": "还费时",
+     "t": "365 天 · 入门实战",
      "hl": true
     }
    ],
-   "sideAt": 0.7
+   "sideAt": 0.75
   },
   "box": {
    "landscape": [
     0.04,
     0.06,
     0.92,
-    0.82
+    0.78
    ],
    "portrait": [
     0.04,
-    0.12,
+    0.1,
     0.92,
-    0.5
+    0.56
    ]
   }
  },
- "checked": "2026-11-17 17:50",
  "layouts": [
   "16:9",
   "4:3",
+  "3:4",
   "9:16"
  ],
- "code": "01-03"
+ "code": "01-03",
+ "editable": {
+  "checked": "2026-12-04 17:39",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-04 17:39"
 }

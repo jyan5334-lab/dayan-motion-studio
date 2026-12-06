@@ -1,0 +1,260 @@
+.fx-api-kill-switch {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "Microsoft YaHei UI", "Segoe UI", var(--f-sans), sans-serif;
+}
+
+.fx-api-kill-switch .aks-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, rgba(13, 17, 29, 0.97) 0%, rgba(8, 10, 18, 0.99) 100%);
+  color: #F8FAFC;
+  border-radius: min(2.0cqh, 1.6cqw);
+  border: 0.2cqh solid rgba(244, 63, 94, 0.48);
+  box-shadow: 0 2.4cqh 6.5cqh rgba(0, 0, 0, 0.68), inset 0 0 0 0.12cqh rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fx-api-kill-switch .aks-shell.is-firewall {
+  border-color: rgba(34, 211, 238, 0.52);
+}
+
+.fx-api-kill-switch .aks-top {
+  flex: none;
+  padding: 1.2cqh 1.8cqw;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 0.14cqh solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.0cqw;
+}
+
+.fx-api-kill-switch .aks-top-l {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-width: 0;
+}
+
+.fx-api-kill-switch .aks-logo {
+  width: min(4.0cqh, 3.1cqw);
+  height: min(4.0cqh, 3.1cqw);
+  border-radius: 0.6cqh;
+  flex: none;
+}
+
+.fx-api-kill-switch .aks-title {
+  font-size: min(2.9cqh, 2.25cqw);
+  font-weight: 900;
+  color: #FFFFFF;
+  overflow-wrap: anywhere;
+}
+
+.fx-api-kill-switch .aks-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-size: min(2.0cqh, 1.5cqw);
+  font-weight: 800;
+  padding: 0.45cqh 1.0cqw;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.18);
+  border: 0.14cqh solid rgba(148, 163, 184, 0.45);
+  color: #E2E8F0;
+}
+
+.fx-api-kill-switch .aks-sim {
+  font-size: 0.84em;
+  opacity: 0.82;
+  padding-left: 0.45cqw;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.fx-api-kill-switch .aks-pill.is-hot {
+  background: rgba(225, 29, 72, 0.28);
+  border-color: rgba(251, 113, 133, 0.78);
+  color: #FFE4E6;
+}
+
+.fx-api-kill-switch .aks-ep {
+  flex: none;
+  padding: 0.9cqh 1.8cqw;
+  background: rgba(15, 23, 42, 0.88);
+  border-bottom: 0.14cqh solid rgba(148, 163, 184, 0.20);
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+}
+
+.fx-api-kill-switch .aks-ep-tag {
+  flex: none;
+  font-family: Consolas, monospace;
+  font-size: min(1.8cqh, 1.38cqw);
+  font-weight: 900;
+  padding: 0.28cqh 0.75cqw;
+  border-radius: 0.45cqh;
+  background: rgba(34, 211, 238, 0.20);
+  color: #67E8F9;
+}
+
+.fx-api-kill-switch .aks-ep-txt {
+  font-family: Consolas, "Microsoft YaHei UI", monospace;
+  font-size: min(2.4cqh, 1.85cqw);
+  font-weight: 800;
+  color: #F1F5F9;
+  overflow-wrap: anywhere;
+}
+
+.fx-api-kill-switch .aks-ep-hl {
+  font-style: normal;
+  padding: 0.12cqh 0.5cqw;
+  border-radius: 0.4cqh;
+  background: rgba(251, 191, 36, 0.28);
+  color: #FDE68A;
+  font-weight: 900;
+}
+
+.fx-api-kill-switch .aks-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.3cqh 1.6cqw;
+  display: grid;
+  grid-template-columns: 42fr 16fr 42fr;
+  gap: 0.8cqw;
+}
+
+.fx-api-kill-switch .aks-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqh;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fx-api-kill-switch .aks-col-hd {
+  flex: none;
+  font-size: min(2.3cqh, 1.78cqw);
+  font-weight: 900;
+  padding: 0.65cqh 1.0cqw;
+  border-radius: 0.65cqh;
+  overflow-wrap: anywhere;
+}
+
+.fx-api-kill-switch .aks-col-hd.is-l {
+  background: rgba(244, 63, 94, 0.20);
+  border-left: 0.4cqw solid #F43F5E;
+  color: #FFE4E6;
+}
+
+.fx-api-kill-switch .aks-col-hd.is-r {
+  background: rgba(16, 185, 129, 0.20);
+  border-left: 0.4cqw solid #10B981;
+  color: #D1FAE5;
+}
+
+.fx-api-kill-switch .aks-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8cqh;
+}
+
+.fx-api-kill-switch .aks-item {
+  flex: 1;
+  min-height: 0;
+  padding: 0.75cqh 1.1cqw;
+  border-radius: 0.85cqh;
+  background: rgba(30, 41, 59, 0.78);
+  border: 0.16cqh solid rgba(148, 163, 184, 0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.38cqh;
+}
+
+.fx-api-kill-switch .aks-item.is-allow {
+  border-color: rgba(52, 211, 153, 0.62);
+  background: rgba(6, 78, 59, 0.42);
+}
+
+.fx-api-kill-switch .aks-item.is-severed {
+  background: rgba(127, 29, 29, 0.44);
+  border-color: rgba(248, 113, 113, 0.74);
+}
+
+.fx-api-kill-switch .aks-item.is-severed .aks-cmd {
+  text-decoration: line-through;
+  color: #FCA5A5;
+}
+
+.fx-api-kill-switch .aks-item.is-lit {
+  background: rgba(8, 51, 68, 0.62);
+  border-color: rgba(34, 211, 238, 0.72);
+}
+
+.fx-api-kill-switch .aks-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6cqw;
+  min-width: 0;
+}
+
+.fx-api-kill-switch .aks-cmd {
+  font-family: Consolas, "Microsoft YaHei UI", monospace;
+  font-size: min(2.5cqh, 1.95cqw);
+  font-weight: 900;
+  color: #FFFFFF;
+  overflow-wrap: anywhere;
+}
+
+.fx-api-kill-switch .aks-state {
+  flex: none;
+  font-size: min(1.7cqh, 1.32cqw);
+  font-weight: 800;
+  padding: 0.24cqh 0.65cqw;
+  border-radius: 0.45cqh;
+  background: rgba(244, 63, 94, 0.30);
+  color: #FFE4E6;
+}
+
+.fx-api-kill-switch .aks-item.is-allow .aks-state,
+.fx-api-kill-switch .aks-state.is-ok {
+  background: rgba(16, 185, 129, 0.28);
+  color: #D1FAE5;
+}
+
+.fx-api-kill-switch .aks-desc {
+  font-size: min(2.0cqh, 1.56cqw);
+  font-weight: 700;
+  color: #E2E8F0;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.fx-api-kill-switch .aks-mid {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fx-api-kill-switch .aks-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

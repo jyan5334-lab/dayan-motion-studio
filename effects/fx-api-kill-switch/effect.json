@@ -1,0 +1,144 @@
+{
+ "id": "fx-api-kill-switch",
+ "name": "API接口连夜拉闸与生态防火墙透视",
+ "use": "讲官方CLI或API上线后连夜紧急拉闸砍掉高危写入接口（如发视频、回评论报错28001056下线只剩只读功能），或大厂通过生态防火墙划分外部Agent只读军师与内部核心写权限边界时使用",
+ "triggers": [
+  "腰斩",
+  "拉闸",
+  "API已下线",
+  "只读功能",
+  "底层路径",
+  "边界划得死死的",
+  "幕后军师"
+ ],
+ "cat": "04 流程 · 关系",
+ "ref": "API 网关断路闸刀与生态权限防火墙可视化透视",
+ "created": "2026-12-05",
+ "version": "1.0.0",
+ "props": "mode 模式('guillotine'拉闸腰斩|'firewall'生态防火墙)；brand 品牌图标(默认douyin)；title 顶栏标题；pill 右上状态胶囊；endpoint 顶栏接口路径说明；leftHead 左栏标题；rightHead 右栏标题；cutItems 左栏被砍或拦截项数组[{cmd,desc}]；keepItems 右栏保留或锁死项数组[{cmd,desc}]；cutAt 拉闸或拦截触发时刻；keepAt 右栏点亮时刻",
+ "presets": {
+  "firewall": {
+   "use": "讲大厂接口底层带着自家产品标识、把外部智能体限制为只读军师而将核心写权限锁死在自家生态时使用",
+   "props": {
+    "mode": "firewall",
+    "brand": "doubao",
+    "title": "字节生态权限防火墙透视",
+    "pill": "边界锁死 · 严防越权",
+    "endpoint": "POST /dy_open_api/v1/doubao/video/...",
+    "leftHead": "外部 Agent · 仅限幕后军师",
+    "rightHead": "自家受控生态 · 核心护城河",
+    "cutItems": [
+     {
+      "cmd": "读收藏夹 ✓",
+      "desc": "允许拉取个人收藏素材",
+      "allow": true
+     },
+     {
+      "cmd": "拆逐字稿 ✓",
+      "desc": "允许提取视频口播文本",
+      "allow": true
+     },
+     {
+      "cmd": "自动发作品 ✕",
+      "desc": "写入请求被防火墙拦截",
+      "allow": false
+     },
+     {
+      "cmd": "秒回评论区 ✕",
+      "desc": "高频互动接口禁止外放",
+      "allow": false
+     }
+    ],
+    "keepItems": [
+     {
+      "cmd": "豆包原生通道 🔒",
+      "desc": "内部私有协议受控直连"
+     },
+     {
+      "cmd": "发作品与私信 🔒",
+      "desc": "核心写权限锁死自家生态"
+     },
+     {
+      "cmd": "流量核心底牌 🔒",
+      "desc": "播放量与完播率内部闭环"
+     }
+    ],
+    "cutAt": 1.4,
+    "keepAt": 3.0
+   }
+  }
+ },
+ "example": {
+  "dur": 9.5,
+  "props": {
+   "mode": "guillotine",
+   "brand": "douyin",
+   "title": "douyin-open-cli 权限连夜拉闸透视",
+   "pill": "ERR 28001056 · API已下线",
+   "endpoint": "12.03 23:00 满血上线  →  v1.0.12 不到24h腰斩",
+   "leftHead": "已砍掉的高权接口 (4项下线)",
+   "rightHead": "v1.0.12 仅剩只读功能 (3项)",
+   "cutItems": [
+    {
+     "cmd": "video upload",
+     "desc": "命令行全自动发视频"
+    },
+    {
+     "cmd": "comment reply",
+     "desc": "AI 自动秒回评论区"
+    },
+    {
+     "cmd": "search all",
+     "desc": "全站视频与用户搜索"
+    },
+    {
+     "cmd": "watch history",
+     "desc": "拉取近30天观看记录"
+    }
+   ],
+   "keepItems": [
+    {
+     "cmd": "video list",
+     "desc": "查询自己的作品列表"
+    },
+    {
+     "cmd": "video text",
+     "desc": "提取视频口播逐字稿"
+    },
+    {
+     "cmd": "user favorites",
+     "desc": "查询自己的收藏夹"
+    }
+   ],
+   "cutAt": 1.6,
+   "keepAt": 3.4
+  },
+  "box": {
+   "landscape": [
+    0.05,
+    0.05,
+    0.9,
+    0.71
+   ],
+   "portrait": [
+    0.04,
+    0.14,
+    0.92,
+    0.52
+   ]
+  }
+ },
+ "editable": {
+  "checked": "2026-12-05 17:33",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-05 17:33",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "04-12"
+}

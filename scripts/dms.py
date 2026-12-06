@@ -1077,6 +1077,15 @@ def cmd_effect(ns):
     if ns.action == 'check':
         """四种画幅（16:9 1920×1080 / 4:3 1440×1080 / 3:4 1080×1440 / 9:16 1080×1920）各渲染 4 帧，拼成 sheet.png；页面报错直接失败"""
         if not d.exists(): raise SystemExit(f'✗ 动效库和已装行业包里都没有 {fid}')
+        if fid.startswith('fx-bg-'):
+            js_src = (d / 'component.js').read_text(encoding='utf-8') if (d / 'component.js').exists() else ''
+            css_src = (d / 'style.css').read_text(encoding='utf-8') if (d / 'style.css').exists() else ''
+            if 'Math.random(' in js_src:
+                raise SystemExit(f'✗ 开场背景动效 {fid} 违反硬边界第 9 条：禁止使用 Math.random()，必须由时间 lt/t 确定性驱动')
+            if not re.search(r'\bupdate\s*\(', js_src):
+                raise SystemExit(f'✗ 开场背景动效 {fid} 违反硬边界第 9 条：缺少 update(lt/t) 实时动态驱动，严禁用静态纯色壳敷衍')
+            if re.search(r'\btransition\s*:', css_src):
+                raise SystemExit(f'✗ 开场背景动效 {fid} 违反硬边界第 9 条：style.css 禁止使用 CSS transition，必须 100% 由 lt/t 逐帧驱动')
         from PIL import Image, ImageDraw
         m = jload(d / 'effect.json'); ex = m.get('example') or {}; dur = float(ex.get('dur', 4))
         work = d / '_check'; shutil.rmtree(work, ignore_errors=True); work.mkdir()
@@ -1642,7 +1651,7 @@ def cmd_direct(ns):
             j = norm(c['t']).find(k)
             if j >= 0: return char_time(c, j)
         return None
-    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '机制可视化不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '机制可视化不足': [], '开场背景质量不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
     _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
     def _has_screen_focus(pr):
@@ -1795,8 +1804,12 @@ def cmd_direct(ns):
             early = [L for L in s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and float(L.get('at', s0['t0']) or 0) <= s0['t0'] + 1.0]
             if not early:
                 R['版面太空'].append(f"{s0.get('id')} 无真人开场前 1.0s 缺少明确主题画面：人物不出镜时，第 0–1s 必须出现主题大字/产品标识/核心钩子交代本期讲什么与怎么解决")
-    # 对比度冲突检查（WCAG 相对亮度）：覆盖 a-red / a-blue / a-violet / a-lime / b-paper 与 3/6 位 hex、rgb()、常见色名
-    _LOOK_BG_RGB = {'a-red': (234, 71, 72), 'a-blue': (51, 108, 232), 'a-violet': (75, 42, 168), 'a-lime': (200, 255, 61), 'b-paper': (246, 239, 227)}
+    # 对比度冲突检查（WCAG 相对亮度）：覆盖 a-red / a-cobalt / a-amber / a-blue / a-violet / a-lime / b-paper / o-vortex / o-radar / o-prism
+    _LOOK_BG_RGB = {
+        'a-red': (234, 71, 72), 'a-cobalt': (26, 98, 226), 'a-amber': (46, 30, 12),
+        'a-blue': (51, 108, 232), 'a-violet': (75, 42, 168), 'a-lime': (200, 255, 61),
+        'b-paper': (246, 239, 227), 'o-vortex': (14, 12, 36), 'o-radar': (28, 8, 14), 'o-prism': (11, 17, 29),
+    }
     _NAMED_RGB = {'red': (239, 68, 68), 'blue': (59, 130, 246), 'white': (255, 255, 255), 'black': (0, 0, 0), 'yellow': (255, 224, 71), 'lime': (200, 255, 61), 'purple': (124, 58, 237)}
     def _parse_rgb(s):
         s = (s or '').strip().lower()
@@ -1818,7 +1831,7 @@ def cmd_direct(ns):
     _hi_sat_looks = {}
     for S in scenes:
         lk = S.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else str(lk or '')
-        if lk_name in ('a-red', 'a-lime'):
+        if lk_name in ('a-red', 'a-lime', 'a-cobalt'):
             _hi_sat_looks.setdefault(lk_name, []).append(S.get('id'))
         bg_rgb = _LOOK_BG_RGB.get(lk_name)
         if not bg_rgb: continue
@@ -1856,6 +1869,24 @@ def cmd_direct(ns):
     if T['duration'] >= 25 and len(_mech_scenes) >= 2 and not _has_mech_viz:
         sample_sids = ', '.join(S.get('id') for S in _mech_scenes[:3])
         R['机制可视化不足'].append(f"段落（{sample_sids}）涉及底层运行机制/过程演变，但全片未见机制可视化动效（全用文字卡/通用框拼凑）：按第 7 条用现有机制动效或 dms.py effect new 现做 1 个透视可视化动画（Canvas/SVG）把过程演出来")
+    # 第 9 条硬检测【开场背景质量不足】（v1.18.8）：无真人开场段必须选用 6 套高能开场预设或按语义定制的高质量动态背景（fx-bg-* / bg-burst / fx-horizon-title），严禁用平淡纯色或普通文字墙敷衍开场
+    if not _has_real_presenter(T) and scenes and T['duration'] >= 15:
+        s0 = scenes[0]
+        lk0 = s0.get('look'); lk0_name = lk0.get('name') if isinstance(lk0, dict) else str(lk0 or '')
+        bg0 = [str(b.get('c', '')) for b in (s0.get('bg') or [])]
+        l0_cs = [str(L.get('c', '')) for L in (s0.get('layers') or [])]
+        _HIGH_OPEN_LOOKS = {'a-red', 'a-cobalt', 'a-amber', 'o-vortex', 'o-radar', 'o-prism'}
+        _has_high_open_bg = (
+            lk0_name in _HIGH_OPEN_LOOKS
+            or any(c.startswith('fx-bg-') or c in ('bg-burst', 'bg-grid') for c in bg0)
+            or any(c.startswith('fx-bg-') or c == 'fx-horizon-title' for c in l0_cs)
+        )
+        if not _has_high_open_bg:
+            R['开场背景质量不足'].append(
+                f"{s0.get('id')} 无真人开场使用了平淡底色/普通文字墙（look={lk0_name or '无'}，bg={','.join(bg0) or '无'}）："
+                f"按硬边界第 9 条，优先从 6 套高能开场背景（a-red/a-cobalt/a-amber/o-vortex/o-radar/o-prism）语义轮换；"
+                f"若当前主题均不适合，必须按整篇口播语义用 dms.py effect new fx-bg-<主题> 现做高质量动态开场背景（≥3层视觉层次、纯时间驱动、四画幅0错）"
+            )
     n = sum(len(v) for v in R.values())
     _has_p = _has_real_presenter(T)
     _cw0, _ch0 = T['canvas']['w'], T['canvas']['h']
@@ -1908,6 +1939,11 @@ LOOKS = {
     'a-blue':   ('comic-pop',   'A 纯蓝色块（讲解段、SHOW TIME）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(120% 90% at 30% 15%, #5584FF 0%, #2F6BFF 45%, #1A44C8 100%)'}}, {'c': 'bg-watermark', 'props': {'text': T, 'op': 0.10}}]),
     'a-violet': ('violet-dream','A 紫色过渡页（章节之间、锚点页）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(110% 90% at 70% 15%, #7446FF 0%, #3A1C9E 55%, #220E70 100%)'}}, {'c': 'bg-glow'}]),
     'a-red':    ('pop-red',     'A 红色放射（喊话、CTA、情绪高点）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#E2343E', 'c2': '#F25A52', 'rays': 20}}]),
+    'a-cobalt': ('dark-tech',   'A 电光钴蓝放射（产品发布、AI 工具实测、保姆级教程高能开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#1544D8', 'c2': '#1EA7FF', 'rays': 22}}]),
+    'a-amber':  ('film-warm',   'A 黑金熔岩射线（价格算账、省钱避坑、硬核榜单高奢开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#221307', 'c2': '#B45309', 'rays': 20, 'spin': 5}}]),
+    'o-vortex': ('dark-tech',   'O 赛博霓虹透视隧道（AI 智能体、前沿科技、颠覆性更新开场）', lambda T: [{'c': 'fx-bg-vortex', 'props': {'c1': '#25F4EE', 'c2': '#FF2E93', 'speed': 0.55}}]),
+    'o-radar':  ('pop-red',     'O 暗红警戒雷达冲击波（封号避坑、大厂踩刹车、安全警报开场）', lambda T: [{'c': 'fx-bg-radar', 'props': {'speed': 0.85}}]),
+    'o-prism':  ('dark-tech',   'O 电影级斜切棱镜光束（深度观点分析、行业大事件、模型横评开场）', lambda T: [{'c': 'fx-bg-prism', 'props': {'speed': 0.7}}]),
     'a-lime':   ('block-lime',  'A 荧光绿色块 + 巨字（节奏 / 数量 / 反差）', lambda T: [{'c': 'bg-solid', 'props': {'color': '#C8FF3D'}}, {'c': 'bg-watermark', 'props': {'text': T, 'op': 0.07}}]),
     'a-thumbs': ('dark-tech',   'A 倾斜作品墙（证据蒙太奇、成果展示）', lambda T: [{'c': 'bg-thumbs', 'props': {'dim': 0.55}}]),
     'b-film':   ('film-warm',   'B 暗胶片（情绪 / 产品 / 态度句）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(100% 80% at 50% 25%, #231A14 0%, #0B0907 100%)'}}, {'c': 'bg-glow', 'props': {'colors': ['#FF7A1A55', '#FF3D6E33', '#FFC24B33']}}, {'c': 'bg-film'}]),

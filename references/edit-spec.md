@@ -60,7 +60,7 @@
     {
       "id": "s02-prompt", "t0": 4.25, "t1": 13.25,      // 场景首尾相接，不留空档
       "energy": 1,                                      // 配乐能量 0–3（0 只有铺底 … 3 全编制）
-      "look": "a-blue",                                 // 章节外观预设：一键换主题 + 背景（b-film a-blue b-paper d-neon a-violet a-lime d-hud a-thumbs c-wall c-wall-gold a-red；文字墙换皮肤 wall-<皮肤>：wall-gold wall-jade wall-acid wall-chrome wall-lacquer wall-pop … 16 套，亮底 {"name":"wall-porcelain","light":true}），也可写 {"name":"d-neon","text":"SKILL"}；写了 theme/bg 就以手写为准；每分钟换 2–3 种
+      "look": "a-blue",                                 // 章节外观预设：一键换主题 + 背景（6 套高能开场轮换库：a-red / a-cobalt / a-amber / o-vortex / o-radar / o-prism；常规段：b-film a-blue b-paper d-neon a-violet a-lime d-hud a-thumbs c-wall c-wall-gold；文字墙换皮肤 wall-<皮肤> 16 套），也可写 {"name":"d-neon","text":"SKILL"}；每分钟换 2–3 种
       "theme": "dark-tech",                             // 可选：本场景换主题
       "transition": {"type": "push-left", "dur": 0.6},  // 进入本场景的转场
       "transitionSfx": "whoosh",                        // 可选：覆盖默认转场音效；false 关闭

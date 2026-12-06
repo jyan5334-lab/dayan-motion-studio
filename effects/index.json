@@ -1,5 +1,5 @@
 {
-"count": 84,
+"count": 92,
 "effects": [
 {
 "code": "01-01",
@@ -30,12 +30,16 @@
 "id": "fx-depth-word",
 "name": "人物背后嵌入文字",
 "stage": "01",
-"use": "开场或关键重点时，在抠像人物后方嵌入巨字、标题、数字或关键词（配合 scene.personFront: true）：支持直接出现（mode:'pop'）或横向滚动（mode:'scroll'），停留后平滑消失；pos 可选 center / left / right",
-"props": "word 文字（数字/关键词/标题）；mode pop(直接出现)|scroll(横向滚动)；pos center|left|right；dir left|right；speed 滚动速度；y 纵向位置%；color 字色；hold 停留秒数后自动消失；side:[{t,hl}]；sideAt；tilt 倾角",
+"use": "开场或关键重点时，在抠像人物后方嵌入巨字、标题、数字或关键词（配合 scene.personFront: true）：支持直接出现（mode:'pop'）、横向滚动（mode:'scroll'）或头顶拱形逐字弹起环绕（mode:'arch'），停留后平滑消失；pos 可选 center / left / right",
+"props": "word 文字（数字/关键词/标题）；mode pop(直接出现)|scroll(横向滚动)|arch(头顶拱形逐字环绕)；pos center|left|right；dir left|right；speed 滚动速度；y 纵向位置%(pop默认36稳过额头区，arch默认30)；archCurve 拱形下垂高度；archSpan 拱形跨度；archTilt 两端倾角；color 字色；glow 可选发光色；hold 停留秒数后自动消失；side:[{t,hl}]；sideAt；tilt 倾角",
 "triggers": [],
 "status": "candidate",
-"presets": {},
-"example": "{\"word\": \"急\", \"side\": [{\"t\": \"剪辑比拍摄\"}, {\"t\": \"还费时\", \"hl\": true}], \"sideAt\": 0.7}"
+"presets": {
+"arch": "开场或收尾在人物头顶上方拱形逐字环绕大字",
+"impact-gold": "情绪爆点或结论词，明黄居中巨字砸在人物额头后方（稳过 lint ≤0.42 校验）",
+"sub-left": "人物居中时大字压额头后方+左下角双行主副标角标"
+},
+"example": "{\"word\": \"ANTIGRAVITY\", \"mode\": \"arch\", \"y\": 28, \"color\": \"#FFFFFF\", \"side\": [{\"t\": \"上线一周年\"}, {\"t\": \"365 天 · 入门实战\", \"hl\": true}], \"sideAt\": 0.75}"
 },
 {
 "code": "01-04",
@@ -174,6 +178,25 @@
 "example": "{\"title\": \"后台配额异常消耗监控\", \"from\": 78, \"to\": 0, \"startTime\": \"23:00 睡前\", \"midTime\": \"03:15 死循环偷跑\", \"endTime\": \"08:00 睡醒\", \"culprit\": \"后台常驻 + 定时任务 / 子智能体卡死循环\", \"ale"
 },
 {
+"code": "02-09",
+"id": "fx-quota-bottles",
+"name": "多日液位消耗告警柱",
+"stage": "02",
+"use": "讲周额度、Token 消耗、电量或资源随天数快速掉血见底时：多日圆角液位瓶（顶部带定时图标）随天数依次下降，跌破阈值线按 lt 实时渐变由蓝转红并弹出过半/见底标签与系统限额告警条",
+"props": "brand 可选官方Logo；title 顶部标题；sub 右侧角标；threshold 警戒线百分比(默认50)；items:[{label, level(0-100), tag, warn, runs}]；alertTitle 见底告警主标题；alertSub 见底告警副标题；every 每列间隔(默认0.34)",
+"triggers": [
+"额度不够",
+"烧得快",
+"几天就见底",
+"限额",
+"剩余电量",
+"掉血"
+],
+"status": "experimental",
+"presets": {},
+"example": "{\"brand\": \"cursor\", \"title\": \"本周额度消耗监控\", \"sub\": \"每天仅跑定时任务\", \"threshold\": 50, \"alertTitle\": \"已达到本周用量限额 · 3 天后重置\", \"alertSub\": \"重度任务根本覆盖不了一周\", \"items\": [{\"label\":"
+},
+{
 "code": "03-01",
 "id": "fx-before-after",
 "name": "前后对比滑块",
@@ -244,6 +267,25 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"left\": {\"name\": \"手动剪辑\", \"color\": \"#3A3F55\", \"points\": [\"一条 3 小时\", \"字幕手打\", \"音效现找\"]}, \"right\": {\"name\": \"AI 剪辑\", \"color\": \"#FF6A1A\", \"points\": [\"一条 5 分钟\", \"字幕自动"
+},
+{
+"code": "03-07",
+"id": "fx-flip-card",
+"name": "3D正反翻转对比卡",
+"stage": "03",
+"use": "讲同一个产品的红榜优点与黑榜短板、表面现象与底层真相、反转评价时：带官方 Logo 的高定卡片原地做 3D Y 轴 180 度翻转，正面直接翻成背面并逐条弹入要点",
+"props": "brand 官方Logo标识(如claude/openai/gemini/doubao)；name 产品名；vendor 厂商副名；front:{badge, title, sub, points:[...], foot, tone:'red'|'gold'|'blue'}；back:{badge, title, sub, points:[...], foot, tone:'dark'|'warn'|'green'}；flipAt 翻转时刻(默认1.45)；flipDur 翻转耗时(默认0.74)",
+"triggers": [
+"红黑榜",
+"缺点",
+"短板",
+"但是",
+"反转",
+"两面性"
+],
+"status": "experimental",
+"presets": {},
+"example": "{\"brand\": \"claude\", \"name\": \"Claude\", \"vendor\": \"Anthropic\", \"flipAt\": 1.45, \"front\": {\"badge\": \"红榜\", \"title\": \"代码 · 前端第一\", \"sub\": \"智力顶级，复杂工程主力\", \"points\": [\"前端"
 },
 {
 "code": "04-01",
@@ -376,6 +418,28 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"n\": 7, \"every\": 0.35, \"current\": 5, \"start\": \"构思\", \"end\": \"成片\"}"
+},
+{
+"code": "04-12",
+"id": "fx-api-kill-switch",
+"name": "API接口连夜拉闸与生态防火墙透视",
+"stage": "04",
+"use": "讲官方CLI或API上线后连夜紧急拉闸砍掉高危写入接口（如发视频、回评论报错28001056下线只剩只读功能），或大厂通过生态防火墙划分外部Agent只读军师与内部核心写权限边界时使用",
+"props": "mode 模式('guillotine'拉闸腰斩|'firewall'生态防火墙)；brand 品牌图标(默认douyin)；title 顶栏标题；pill 右上状态胶囊；endpoint 顶栏接口路径说明；leftHead 左栏标题；rightHead 右栏标题；cutItems 左栏被砍或拦截项数组[{cmd,desc}]；keepItems 右栏保留或锁死项数组[{cmd,desc}]；cutAt 拉闸或拦截触发时刻；keepAt 右栏点亮时刻",
+"triggers": [
+"腰斩",
+"拉闸",
+"API已下线",
+"只读功能",
+"底层路径",
+"边界划得死死的",
+"幕后军师"
+],
+"status": "candidate",
+"presets": {
+"firewall": "讲大厂接口底层带着自家产品标识、把外部智能体限制为只读军师而将核心写权限锁死在自家生态时使用"
+},
+"example": "{\"mode\": \"guillotine\", \"brand\": \"douyin\", \"title\": \"douyin-open-cli 权限连夜拉闸透视\", \"pill\": \"ERR 28001056 · API已下线\", \"endpoint\": \"12.03 23:00 满血上线  →  v1.0.12 不到24h腰"
 },
 {
 "code": "05-01",
@@ -681,6 +745,25 @@
 "example": "{\"cx\": 0.5, \"cy\": 0.5}"
 },
 {
+"code": "08-08",
+"id": "fx-coverflow-switch",
+"name": "空间卡片轮播翻页",
+"stage": "08",
+"use": "切换大章节、轮流介绍多个工具或方案、滑入居中展开进入演示、以及结尾聚合成网格总览墙时：多张带官方 Logo 或真实截图的圆角窗口卡片在深色空间沿 3D 水平滑轨轮播切换，目标卡居中放大高光，支持 expandAt 放大展开或 gridAt 聚合成网格总览",
+"props": "title 可选顶部总标题；items:[{brand 官方Logo, title, sub, tags:[...], color, img 真实截图, url}]；active 初始居中索引(默认0)；to 目标居中索引；switchAt 切换时刻(默认0.85)；steps:[{idx, at}] 多步轮播；expandAt 可选目标卡居中后放大铺满主舞台时刻；gridAt 可选聚合成网格总览时刻",
+"triggers": [
+"下一个工具",
+"第几个软件",
+"翻页",
+"总览",
+"这几款工具",
+"切换软件"
+],
+"status": "experimental",
+"presets": {},
+"example": "{\"title\": \"AI 工作流核心工具\", \"active\": 0, \"to\": 1, \"switchAt\": 0.9, \"gridAt\": 2.5, \"items\": [{\"brand\": \"antigravity\", \"title\": \"Antigravity\", \"sub\": \"多智能体协作与工作流编排\", "
+},
+{
 "code": "09-01",
 "id": "fx-editor-timeline",
 "name": "剪辑工程时间线",
@@ -844,6 +927,25 @@
 "example": "{\"goodTitle\": \"MyApp\", \"goodPath\": \"D:\\\\Projects\\\\MyApp\", \"goodSub\": \"12 个项目文件 · 干净隔离\", \"goodBadge\": \"✓ 独立项目目录\", \"badDesktopTitle\": \"✕ 暴露全桌面杂乱文件\", \"badCDriveTit"
 },
 {
+"code": "09-12",
+"id": "fx-quote-callout",
+"name": "局部弹出荧光划重点",
+"stage": "09",
+"use": "展示长文档、聊天记录、报错日志或配置截图中的关键一两句时：背景原图压暗退后，核心完整原文与荧光重点栏以大号悬浮卡弹出到前景，荧光笔从左到右刷亮核心重点句",
+"props": "brand 可选官方Logo；title 背景窗口标题；context:[上下文行]；img 可选背景真实截图；quote 完整核心原文(支持{{关键词}}自动提取)；hl 可选荧光高亮重点句；hlColor 荧光笔颜色；tags:[{t, hl}]；popAt 弹出时刻；sweepAt 划线时刻",
+"triggers": [
+"原话",
+"文档里写",
+"划重点",
+"关键这一句",
+"官方说明",
+"报错信息"
+],
+"status": "experimental",
+"presets": {},
+"example": "{\"brand\": \"antigravity\", \"title\": \"迁移方案确认 · 本地配置\", \"quote\": \"所有迁移产物只写入独立插件目录，完全不影响原有工作流，随时可一键移除。\", \"hl\": \"零改动原文件 · 随时一键还原\", \"tags\": [{\"t\": \"独立沙箱隔离\", \"hl\": true}"
+},
+{
 "code": "10-01",
 "id": "fx-bg-aurora",
 "name": "极光流动",
@@ -902,6 +1004,65 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"words\": [\"AI 剪辑\", \"MOTION\", \"口播\", \"DAYAN\", \"自动化\", \"SKILL\"]}"
+},
+{
+"code": "10-06",
+"id": "fx-bg-prism",
+"name": "电影级斜切棱镜光束",
+"stage": "10",
+"use": "深度观点分析、行业大事件、AI模型横评对比的高级电影感开场底：暗夜深翠基底上多束斜切棱镜极光柱交错慢扫，配柔和折射高光与微尘颗粒，稳重又具发布会大片质感",
+"props": "speed 光束扫动速度(默认0.7)；dim 压暗强度(默认0.32)",
+"triggers": [
+"分析",
+"深度",
+"观点",
+"横评",
+"发布会",
+"电影",
+"棱镜"
+],
+"status": "candidate",
+"presets": {},
+"example": "{}"
+},
+{
+"code": "10-07",
+"id": "fx-bg-radar",
+"name": "暗红警戒雷达冲击波",
+"stage": "10",
+"use": "封号避坑、大厂踩刹车、安全警报、翻车复盘类视频的电影级高能开场底：战术暗红底色叠加同心脉冲波纹、旋转扫描扇叶与顶底警戒微纹，压迫感与信息聚焦力兼备",
+"props": "c1 警戒主色(默认#FE2C55)；c2 辅助高亮色(默认#F59E0B)；speed 扫描转速(默认0.85)；dim 压暗强度(默认0.36)",
+"triggers": [
+"警报",
+"避坑",
+"刹车",
+"封号",
+"腰斩",
+"雷达",
+"安全"
+],
+"status": "candidate",
+"presets": {},
+"example": "{}"
+},
+{
+"code": "10-08",
+"id": "fx-bg-vortex",
+"name": "赛博霓虹透视隧道",
+"stage": "10",
+"use": "无真人高能开场、AI智能体发布、前沿科技评测的强冲击动态底：Canvas 2D 多层电光青与霓虹品红透视矩形隧道高速向镜头推进，叠加放射速度星线与中心对比压暗，搭配大标题实现 2 秒急停吸睛",
+"props": "c1 主霓虹色(默认#25F4EE)；c2 副霓虹色(默认#FF2E93)；speed 推进速度(默认0.55)；dim 中心压暗强度(默认0.42)",
+"triggers": [
+"开场",
+"智能体",
+"科技",
+"隧道",
+"高能",
+"发布"
+],
+"status": "candidate",
+"presets": {},
+"example": "{}"
 },
 {
 "code": "11-01",

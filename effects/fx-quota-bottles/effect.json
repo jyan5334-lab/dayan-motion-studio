@@ -1,0 +1,90 @@
+{
+ "id": "fx-quota-bottles",
+ "name": "多日液位消耗告警柱",
+ "use": "讲周额度、Token 消耗、电量或资源随天数快速掉血见底时：多日圆角液位瓶（顶部带定时图标）随天数依次下降，跌破阈值线按 lt 实时渐变由蓝转红并弹出过半/见底标签与系统限额告警条",
+ "created": "2026-12-04",
+ "version": "2.0.0",
+ "status": "experimental",
+ "cat": "02 数据 · 报表",
+ "triggers": [
+  "额度不够",
+  "烧得快",
+  "几天就见底",
+  "限额",
+  "剩余电量",
+  "掉血"
+ ],
+ "props": "brand 可选官方Logo；title 顶部标题；sub 右侧角标；threshold 警戒线百分比(默认50)；items:[{label, level(0-100), tag, warn, runs}]；alertTitle 见底告警主标题；alertSub 见底告警副标题；every 每列间隔(默认0.34)",
+ "ref": "风格 E · 多日液位消耗告警柱与限额提示卡",
+ "example": {
+  "dur": 4.2,
+  "props": {
+   "brand": "cursor",
+   "title": "本周额度消耗监控",
+   "sub": "每天仅跑定时任务",
+   "threshold": 50,
+   "alertTitle": "已达到本周用量限额 · 3 天后重置",
+   "alertSub": "重度任务根本覆盖不了一周",
+   "items": [
+    {
+     "label": "第 1 天",
+     "level": 82,
+     "runs": 2
+    },
+    {
+     "label": "第 2 天",
+     "level": 58,
+     "runs": 2
+    },
+    {
+     "label": "第 3 天",
+     "level": 36,
+     "tag": "过半",
+     "warn": true,
+     "runs": 2
+    },
+    {
+     "label": "第 4 天",
+     "level": 8,
+     "tag": "见底",
+     "warn": true,
+     "runs": 2
+    },
+    {
+     "label": "第 5 天",
+     "level": 0,
+     "tag": "限额",
+     "warn": true,
+     "runs": 0
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.04,
+    0.04,
+    0.92,
+    0.74
+   ],
+   "portrait": [
+    0.03,
+    0.07,
+    0.94,
+    0.6
+   ]
+  }
+ },
+ "code": "02-09",
+ "editable": {
+  "checked": "2026-12-04 17:33",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-04 17:33",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "id": "fx-flip-card",
+ "name": "3D正反翻转对比卡",
+ "use": "讲同一个产品的红榜优点与黑榜短板、表面现象与底层真相、反转评价时：带官方 Logo 的高定卡片原地做 3D Y 轴 180 度翻转，正面直接翻成背面并逐条弹入要点",
+ "created": "2026-12-04",
+ "version": "2.0.0",
+ "status": "experimental",
+ "cat": "03 对比 · 论证",
+ "triggers": [
+  "红黑榜",
+  "缺点",
+  "短板",
+  "但是",
+  "反转",
+  "两面性"
+ ],
+ "props": "brand 官方Logo标识(如claude/openai/gemini/doubao)；name 产品名；vendor 厂商副名；front:{badge, title, sub, points:[...], foot, tone:'red'|'gold'|'blue'}；back:{badge, title, sub, points:[...], foot, tone:'dark'|'warn'|'green'}；flipAt 翻转时刻(默认1.45)；flipDur 翻转耗时(默认0.74)",
+ "ref": "风格 E · 红黑榜 3D 原地翻面",
+ "example": {
+  "dur": 4.0,
+  "props": {
+   "brand": "claude",
+   "name": "Claude",
+   "vendor": "Anthropic",
+   "flipAt": 1.45,
+   "front": {
+    "badge": "红榜",
+    "title": "代码 · 前端第一",
+    "sub": "智力顶级，复杂工程主力",
+    "points": [
+     "前端还原度与架构设计极稳",
+     "长链路多文件重构首选"
+    ],
+    "foot": "日常开发核心主力工具",
+    "tone": "red"
+   },
+   "back": {
+    "badge": "黑榜",
+    "title": "中文像机翻",
+    "sub": "生态单薄，缺多模态模型",
+    "points": [
+     "中文长文生涩有翻译腔",
+     "无自有生图与视频生成模型"
+    ],
+    "foot": "中文创作建议搭配本土模型",
+    "tone": "dark"
+   }
+  },
+  "box": {
+   "landscape": [
+    0.06,
+    0.05,
+    0.88,
+    0.72
+   ],
+   "portrait": [
+    0.05,
+    0.08,
+    0.9,
+    0.58
+   ]
+  }
+ },
+ "code": "03-07",
+ "editable": {
+  "checked": "2026-12-04 17:40",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-04 17:40",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

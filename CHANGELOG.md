@@ -1,5 +1,25 @@
 # 更新记录
 
+- **1.18.8**（2026-12-06 硬边界第 9 条代码级锁死：语义驱动高定开场背景 + 双层质量门禁）：
+  - **规则锁死（`SKILL.md` / `references/orchestration.md`）**：新增执行细节硬边界第 9 条——内置 6 套高能开场背景优先按语义轮换（相邻期严禁重复）；**当前主题不适合内置背景时，AI 必须按整篇口播核心语义现做专属高定动态开场背景（`fx-bg-<主题>`）**，严禁硬套违和背景或用平淡纯色敷衍，并明确 5 条硬质量底线（≥3 层视觉层次、纯 `lt/t` 确定性驱动、中心护字高对比、四画幅 `effect check` + `editcheck` 0 error / 0 warn、自动入库复用）。
+  - **代码级硬拦截（`scripts/dms.py`）**：
+    - `cmd_direct` 新增第 16 项检查 **【开场背景质量不足】**：无真人开场段若仅使用平淡纯色或普通文字墙而未采用 6 套高能预设或定制 `fx-bg-*` / `bg-burst` / `fx-horizon-title`，直接拦截不准渲染；
+    - `cmd_effect check` 新增对 `fx-bg-*` 背景动效的代码质检：硬拦 `Math.random()`、缺少 `update(lt/t)` 动态驱动的静态壳及 CSS `transition:`。
+  - **同步更新全部文档**：`SKILL.md`、`README.md`、`CHANGELOG.md`、`package.json`、`references/orchestration.md` 同步升级至 `v1.18.8`。
+
+- **1.18.7**（2026-12-06 高能无真人开场背景 6 套轮换库 + API 权限拉闸机制透视 + 抖音官方矢量 Logo，全量四画幅 + `editcheck` 0 error / 0 warn）：
+  - **新增 3 套 Canvas 2D 高能开场背景动效**：`fx-bg-vortex`（赛博霓虹透视隧道）、`fx-bg-radar`（暗红警戒雷达冲击波）、`fx-bg-prism`（电影级斜切棱镜光束），均通过 16:9 / 4:3 / 3:4 / 9:16 四画幅渲染与 `editcheck` 零错验证。
+  - **新增 5 套高能开场 `LOOKS` 预设（`scripts/dms.py`）**：`a-cobalt`（电光钴蓝放射）、`a-amber`（黑金熔岩射线）、`o-vortex`、`o-radar`、`o-prism`，并纳入 `_LOOK_BG_RGB` 真实 WCAG 对比度检测，与 `a-red` 共同组成 6 套开场轮换库（样张见 `assets/高能开场背景_6套样张.jpg`）。
+  - **新增机制透视动效与官方图标**：新增 `fx-api-kill-switch`（支持 `guillotine` 接口连夜拉闸与 `firewall` 生态边界防火墙双模式）及 `engine/logos/douyin.svg`；同步更新 `effects/index.json`（92 个）、`references/catalog.md`、`references/edit-spec.md`、`SKILL.md`、`README.md`、`package.json`。
+
+- **1.18.6**（2026-12-04 人物背后拱形大字 + 空间轮播翻页 / 3D 翻面对比 / 局部荧光划重点 / 多日液位告警柱，v2.0 精修定稿，全量四画幅 + `editcheck` 0 error / 0 warn）：
+  - **精修 `#01-03 fx-depth-word`（v1.2.0）**：新增逐字弹性弧线弹起的 `mode: "arch"`（头顶拱形环绕大字，运行时按字数自适应字号与跨度，修复偏右裁切并过四画幅实测），预设 `impact-gold` / `sub-left` 中心默认 `y: 32` 稳过 `lint` 额头区校验，老动效同步清零至 `editcheck 0 error / 0 warn`。
+  - **精修 `#08-08 fx-coverflow-switch`（v2.0.0 · 空间卡片轮播翻页舞台）**：大画幅占比（`58cqw` 主卡）+ 接入官方矢量 `brand` Logo 与真实截图槽位 + 新增 `expandAt`（目标卡居中后放大铺满主舞台）与 `gridAt`（聚合成 `2×N` 总览墙）。
+  - **精修 `#03-07 fx-flip-card`（v2.0.0 · 3D 正反翻转对比卡）**：接入官方 `brand` Logo + 厂商副名 + 底部结论条 + 要点逐条滑入 + 3D Y 轴 180° 原地翻面与扫光。
+  - **精修 `#09-12 fx-quote-callout`（v2.0.0 · 局部弹出荧光划重点）**：彻底消除断行孤立逗号，改用完整自然原文 + 独立荧光笔左向右刷亮核心金句栏 + 背景窗官方 Logo 与压暗虚化。
+  - **精修 `#02-09 fx-quota-bottles`（v2.0.0 · 多日液位消耗告警柱）**：移除全部 CSS `transition` 改为 100% 纯 `lt` 实时 RGB 插值（蓝→红）与正弦液面波动，补齐官方 Logo、柱顶定时任务图标与底部系统限额告警条。
+  - **同步更新索引与文档**：`effects/index.json`（88 个）、`references/catalog.md`、`package.json`、`SKILL.md`、`README.md`、`CHANGELOG.md` 同步更新至 `v1.18.6`。
+
 - **1.18.5**（2026-12-04 堵死智能体偷懒空子 + 消除 `chips` 标签渐亮闪烁）：
   - **新增第 7 条代码级硬拦截【机制可视化不足】（`scripts/dms.py` `cmd_direct`）**：当口播涉及底层机制、冷却、自迭代、雪崩、上限封顶、配额/额度池等过程演变，但全片未见任何机制可视化/定制动效（全用 `flow`/`checklist`/`compare`/`chips` 等通用文字卡拼凑）时直接拦截，倒逼按第 7 条用现有或现做 Canvas/SVG 可视化动画演活过程。
   - **新增【构图套路撞车】检测（`scripts/dms.py` `cmd_direct` `【样式单一】`）**：对场景主次图层分栏坐标签名统计，同一分栏骨架在 5 段以上片子中重复 ≥ 3 次即报警，杜绝“左 56% + 右 33%”套娃。

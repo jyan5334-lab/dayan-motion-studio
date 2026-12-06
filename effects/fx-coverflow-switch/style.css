@@ -1,0 +1,80 @@
+.fx-coverflow-switch { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
+.fx-coverflow-switch .cf-wrap {
+  position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 65% 55% at 50% 52%, color-mix(in srgb, var(--accent, #4DA3FF) 16%, transparent), transparent 72%);
+}
+.fx-coverflow-switch .cf-head {
+  position: absolute; top: 3%; left: 50%; transform: translate(-50%, 0);
+  font: 900 min(5.4cqh, 3.8cqw)/1.15 var(--f-title); color: var(--fg, #FFFFFF);
+  letter-spacing: .04em; white-space: nowrap; text-shadow: 0 .5cqh 1.8cqh rgba(0,0,0,.55); z-index: 120;
+}
+.fx-coverflow-switch .cf-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+.fx-coverflow-switch .cf-card {
+  position: absolute; width: min(58cqw, 84cqh); max-width: 82cqw;
+  --cc: var(--accent, #4DA3FF);
+  background: linear-gradient(160deg, rgba(28, 34, 48, 0.96), rgba(14, 17, 25, 0.96));
+  border: 1.5px solid rgba(255,255,255,0.16);
+  border-radius: min(2.8cqmin, 22px);
+  padding: min(2.4cqh, 2.2cqw);
+  box-shadow: 0 3cqh 7cqh rgba(0,0,0,0.58);
+  display: flex; flex-direction: column; gap: min(1.8cqh, 1.5cqw);
+  box-sizing: border-box; will-change: transform, opacity;
+}
+.fx-coverflow-switch .cf-card.is-active {
+  border-color: var(--cc);
+  box-shadow: 0 3.2cqh 8cqh rgba(0,0,0,0.72), 0 0 0 1px var(--cc), 0 0 5cqh color-mix(in srgb, var(--cc) 30%, transparent);
+}
+.fx-coverflow-switch .cf-hdr { display: flex; align-items: center; justify-content: space-between; gap: 1.2cqw; flex-wrap: wrap; }
+.fx-coverflow-switch .cf-brand { display: flex; align-items: center; gap: 1.2cqw; min-width: 0; }
+.fx-coverflow-switch .cf-lbox {
+  width: min(5.4cqh, 4.4cqw); height: min(5.4cqh, 4.4cqw); border-radius: min(1.4cqmin, 10px);
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0.7cqmin; box-sizing: border-box;
+}
+.fx-coverflow-switch .cf-lbox img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fx-coverflow-switch .cf-idx { font: 900 min(2.8cqh, 2.2cqw)/1 var(--f-title); color: var(--cc); }
+.fx-coverflow-switch .cf-name { font: 900 min(3.8cqh, 2.9cqw)/1.15 var(--f-title); color: #FFFFFF; word-break: break-word; }
+.fx-coverflow-switch .cf-pills { display: flex; align-items: center; gap: 0.8cqw; flex-wrap: wrap; }
+.fx-coverflow-switch .cf-pill {
+  font: 800 min(2.2cqh, 1.7cqw)/1.1 var(--f-body); color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cc) 48%, transparent);
+  padding: 0.5cqh 1.2cqw; border-radius: 999px; white-space: nowrap;
+}
+
+.fx-coverflow-switch .cf-win {
+  width: 100%; border-radius: min(1.8cqmin, 14px); overflow: hidden;
+  background: #0B0E15; border: 1px solid rgba(255,255,255,0.10);
+}
+.fx-coverflow-switch .cf-shot { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+.fx-coverflow-switch .cf-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.fx-coverflow-switch .cf-mock { display: flex; flex-direction: column; width: 100%; }
+.fx-coverflow-switch .cf-mbar {
+  display: flex; align-items: center; gap: 1.2cqw; padding: 1.1cqh 1.6cqw;
+  background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.fx-coverflow-switch .dots { display: inline-flex; gap: 0.55cqw; }
+.fx-coverflow-switch .dots i { width: 0.9cqmin; height: 0.9cqmin; border-radius: 50%; display: block; }
+.fx-coverflow-switch .dots i:nth-child(1) { background: #FF5F56; }
+.fx-coverflow-switch .dots i:nth-child(2) { background: #FFBD2E; }
+.fx-coverflow-switch .dots i:nth-child(3) { background: #27C93F; }
+.fx-coverflow-switch .cf-murl { font: 600 min(1.9cqh, 1.45cqw)/1.1 var(--f-body); color: rgba(255,255,255,0.46); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fx-coverflow-switch .cf-mgrid { display: flex; gap: 1.6cqw; padding: 2.4cqh 2.2cqw; min-height: min(26cqh, 24cqw); box-sizing: border-box; }
+.fx-coverflow-switch .cf-mmain { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqh; }
+.fx-coverflow-switch .cf-mhero { display: flex; align-items: center; gap: 1.8cqw; }
+.fx-coverflow-switch .cf-mlogo { width: min(6.6cqh, 5.4cqw); height: min(6.6cqh, 5.4cqw); object-fit: contain; flex-shrink: 0; }
+.fx-coverflow-switch .cf-msub { font: 700 min(3.2cqh, 2.4cqw)/1.35 var(--f-body); color: rgba(255,255,255,0.94); word-break: break-word; }
+.fx-coverflow-switch .cf-mstats { display: flex; flex-wrap: wrap; gap: 1cqw; }
+.fx-coverflow-switch .cf-stat-chip {
+  font: 700 min(2.1cqh, 1.55cqw)/1.1 var(--f-body); color: rgba(255,255,255,0.72);
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  padding: 0.65cqh 1.2cqw; border-radius: 0.8cqmin; white-space: nowrap;
+}
+.fx-coverflow-switch .cf-stat-chip.is-accent {
+  color: var(--cc); background: color-mix(in srgb, var(--cc) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cc) 38%, transparent);
+}
+.fx-coverflow-switch .cf-foot { font: 600 min(2.5cqh, 1.9cqw)/1.3 var(--f-body); color: rgba(255,255,255,0.78); word-break: break-word; }

@@ -1,0 +1,74 @@
+.fx-quota-bottles { position: absolute; inset: 0; container-type: size; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.fx-quota-bottles .qb-wrap {
+  width: 96cqw; max-width: 96cqw;
+  background: var(--card-bg, rgba(16, 20, 30, 0.94));
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: min(2.8cqmin, 22px);
+  padding: min(3.2cqh, 2.8cqw);
+  box-shadow: 0 3cqh 7cqh rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.12);
+  display: flex; flex-direction: column; gap: min(2.4cqh, 2cqw); box-sizing: border-box;
+}
+.fx-quota-bottles .qb-head { display: flex; align-items: center; justify-content: space-between; gap: 1.6cqw; flex-wrap: wrap; }
+.fx-quota-bottles .qb-hleft { display: flex; align-items: center; gap: 1.3cqw; min-width: 0; }
+.fx-quota-bottles .qb-lbox {
+  width: min(4.8cqh, 4cqw); height: min(4.8cqh, 4cqw); border-radius: min(1.2cqmin, 10px);
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  display: inline-flex; align-items: center; justify-content: center; padding: 0.6cqmin; box-sizing: border-box; flex-shrink: 0;
+}
+.fx-quota-bottles .qb-lbox img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fx-quota-bottles .qb-title { font: 900 min(4.2cqh, 3.1cqw)/1.15 var(--f-title); color: var(--fg, #FFFFFF); }
+.fx-quota-bottles .qb-sub {
+  font: 800 min(2.4cqh, 1.8cqw)/1.1 var(--f-body); color: #FCD34D;
+  background: rgba(252, 211, 77, 0.14); border: 1px solid rgba(252, 211, 77, 0.38);
+  padding: 0.65cqh 1.4cqw; border-radius: 999px; white-space: nowrap;
+}
+
+.fx-quota-bottles .qb-grid { display: flex; align-items: stretch; justify-content: space-between; gap: min(2cqw, 2.4cqh); }
+.fx-quota-bottles .qb-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.9cqh; }
+.fx-quota-bottles .qb-clks { display: flex; align-items: center; justify-content: center; gap: 0.5cqw; height: min(2.4cqh, 2cqw); color: rgba(255,255,255,0.52); }
+.fx-quota-bottles .qb-clk { width: min(2.2cqh, 1.8cqw); height: min(2.2cqh, 1.8cqw); display: block; }
+.fx-quota-bottles .qb-lock { font: 900 min(2.2cqh, 1.7cqw)/1 var(--f-body); color: #FB7185; }
+.fx-quota-bottles .qb-day { font: 700 min(2.5cqh, 1.85cqw)/1.1 var(--f-body); color: rgba(255,255,255,0.82); white-space: nowrap; }
+
+.fx-quota-bottles .qb-bottle {
+  position: relative; width: 100%; height: min(40cqh, 36cqw); min-height: 24cqh;
+  border-radius: min(2cqmin, 16px);
+  background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.18);
+  overflow: hidden; box-sizing: border-box;
+}
+.fx-quota-bottles .qb-th-zone {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: rgba(255, 93, 108, 0.08);
+  border-top: 1.5px dashed rgba(255,255,255,0.42);
+  pointer-events: none;
+}
+.fx-quota-bottles .qb-liq { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; }
+.fx-quota-bottles .qb-wave {
+  position: absolute; top: -0.7cqh; left: -4%; right: -4%; height: 1.5cqh;
+  background: rgba(255,255,255,0.28); border-radius: 50%;
+}
+.fx-quota-bottles .qb-tag {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font: 900 min(2.4cqh, 1.75cqw)/1.1 var(--f-body); color: #FFFFFF;
+  background: rgba(16, 18, 26, 0.94); border: 1.5px solid #FF5D6C;
+  padding: 0.55cqh 1.1cqw; border-radius: 999px; white-space: nowrap; opacity: 0;
+  box-shadow: 0 0.8cqh 2.2cqh rgba(0,0,0,0.5);
+}
+.fx-quota-bottles .qb-pct { font: 800 min(2.6cqh, 1.95cqw)/1 var(--f-num, var(--f-body)); color: #E2E8F0; }
+
+.fx-quota-bottles .qb-alert {
+  display: flex; align-items: center; gap: 1.5cqw;
+  padding: 1.5cqh 2cqw; border-radius: min(1.8cqmin, 14px);
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.28), rgba(24, 20, 28, 0.92));
+  border: 1.5px solid rgba(255, 93, 108, 0.65);
+  box-shadow: 0 1.4cqh 3.5cqh rgba(0,0,0,0.45);
+  opacity: 0; will-change: transform, opacity;
+}
+.fx-quota-bottles .qb-aico {
+  width: min(4.2cqh, 3.4cqw); height: min(4.2cqh, 3.4cqw); border-radius: 50%;
+  background: #FF5D6C; color: #160609; font: 900 min(2.8cqh, 2.2cqw)/1 var(--f-title);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.fx-quota-bottles .qb-atxt { display: flex; flex-direction: column; gap: 0.4cqh; min-width: 0; }
+.fx-quota-bottles .qb-at { font: 800 min(2.9cqh, 2.15cqw)/1.2 var(--f-title); color: #FFFFFF; word-break: break-word; }
+.fx-quota-bottles .qb-as { font: 600 min(2.2cqh, 1.65cqw)/1.25 var(--f-body); color: rgba(255, 190, 198, 0.88); word-break: break-word; }

@@ -1,0 +1,63 @@
+.fx-quote-callout { position: absolute; inset: 0; container-type: size; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.fx-quote-callout .qc-wrap {
+  position: relative; width: 94cqw; max-width: 96cqw;
+  --qc-hl: #FFE14D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqh;
+}
+.fx-quote-callout .qc-bg {
+  width: 94%; border-radius: min(2.4cqmin, 18px);
+  background: var(--card-bg, rgba(18, 22, 32, 0.94));
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 2.2cqh 5cqh rgba(0,0,0,0.48);
+  overflow: hidden; will-change: transform, filter, opacity;
+}
+.fx-quote-callout .qc-bar {
+  display: flex; align-items: center; gap: 1.4cqw;
+  padding: 1.4cqh 2.2cqw; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.fx-quote-callout .dots { display: inline-flex; gap: 0.6cqw; }
+.fx-quote-callout .dots i { width: 0.95cqmin; height: 0.95cqmin; border-radius: 50%; display: block; }
+.fx-quote-callout .dots i:nth-child(1) { background: #FF5F56; }
+.fx-quote-callout .dots i:nth-child(2) { background: #FFBD2E; }
+.fx-quote-callout .dots i:nth-child(3) { background: #27C93F; }
+.fx-quote-callout .qc-blogo { width: min(2.8cqh, 2.2cqw); height: min(2.8cqh, 2.2cqw); object-fit: contain; flex-shrink: 0; }
+.fx-quote-callout .qc-bt { font: 700 min(2.5cqh, 1.9cqw)/1.2 var(--f-body); color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-quote-callout .qc-bg-body { padding: 2cqh 2.6cqw; display: flex; flex-direction: column; gap: 1cqh; }
+.fx-quote-callout .qc-ctx-line { font: 500 min(2.3cqh, 1.75cqw)/1.4 var(--f-body); color: rgba(255,255,255,0.5); word-break: break-word; }
+.fx-quote-callout .qc-img { width: 100%; max-height: 26cqh; object-fit: cover; border-radius: 1.2cqmin; display: block; }
+
+.fx-quote-callout .qc-fg {
+  position: relative; width: 100%; z-index: 10;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1.8cqh;
+}
+.fx-quote-callout .qc-card {
+  width: 100%; border-radius: min(2.6cqmin, 20px);
+  background: linear-gradient(158deg, #212A3B, #111622);
+  border: 2px solid rgba(255,255,255,0.22);
+  padding: min(3.4cqh, 3cqw) min(3.6cqw, 4cqh);
+  box-shadow: 0 3.2cqh 7.5cqh rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.16);
+  display: flex; flex-direction: column; gap: 1.8cqh;
+  box-sizing: border-box; will-change: transform, opacity;
+}
+.fx-quote-callout .qc-kicker {
+  font: 800 min(2.1cqh, 1.55cqw)/1 var(--f-body); letter-spacing: 0.12em;
+  color: var(--qc-hl); opacity: 0.9;
+}
+.fx-quote-callout .qc-q {
+  font: 700 min(3.7cqh, 2.75cqw)/1.5 var(--f-body); color: #F7F9FC; word-break: break-word;
+}
+.fx-quote-callout .qc-hl-row { display: flex; align-items: center; }
+.fx-quote-callout .qc-hl-mark {
+  display: inline-block; padding: 0.35em 0.7em; border-radius: 0.35em;
+  font: 900 min(3.6cqh, 2.7cqw)/1.28 var(--f-title); color: #FFFFFF; word-break: break-word;
+  border-left: 4px solid var(--qc-hl);
+  background-image: linear-gradient(var(--qc-hl), var(--qc-hl));
+  background-repeat: no-repeat; background-position: left center; background-size: 0% 100%;
+}
+
+.fx-quote-callout .qc-tags { display: flex; flex-wrap: wrap; gap: 1.2cqw; }
+.fx-quote-callout .qc-tag {
+  font: 800 min(2.7cqh, 2cqw)/1.15 var(--f-body); padding: 0.85cqh 1.8cqw; border-radius: 999px;
+  background: rgba(24, 30, 44, 0.96); color: #E2E8F0; border: 1.5px solid rgba(255,255,255,0.2);
+  box-shadow: 0 1.2cqh 2.8cqh rgba(0,0,0,0.45); white-space: nowrap;
+}
+.fx-quote-callout .qc-tag.is-hl { background: var(--qc-hl); color: #14161A; border-color: transparent; }

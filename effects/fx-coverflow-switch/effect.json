@@ -1,0 +1,96 @@
+{
+ "id": "fx-coverflow-switch",
+ "name": "空间卡片轮播翻页",
+ "use": "切换大章节、轮流介绍多个工具或方案、滑入居中展开进入演示、以及结尾聚合成网格总览墙时：多张带官方 Logo 或真实截图的圆角窗口卡片在深色空间沿 3D 水平滑轨轮播切换，目标卡居中放大高光，支持 expandAt 放大展开或 gridAt 聚合成网格总览",
+ "created": "2026-12-04",
+ "version": "2.0.0",
+ "status": "experimental",
+ "cat": "08 转场",
+ "triggers": [
+  "下一个工具",
+  "第几个软件",
+  "翻页",
+  "总览",
+  "这几款工具",
+  "切换软件"
+ ],
+ "props": "title 可选顶部总标题；items:[{brand 官方Logo, title, sub, tags:[...], color, img 真实截图, url}]；active 初始居中索引(默认0)；to 目标居中索引；switchAt 切换时刻(默认0.85)；steps:[{idx, at}] 多步轮播；expandAt 可选目标卡居中后放大铺满主舞台时刻；gridAt 可选聚合成网格总览时刻",
+ "ref": "风格 E · 3D 空间卡片轮播、居中展开与总览收束",
+ "example": {
+  "dur": 4.2,
+  "props": {
+   "title": "AI 工作流核心工具",
+   "active": 0,
+   "to": 1,
+   "switchAt": 0.9,
+   "gridAt": 2.5,
+   "items": [
+    {
+     "brand": "antigravity",
+     "title": "Antigravity",
+     "sub": "多智能体协作与工作流编排",
+     "tags": [
+      "Agent",
+      "MCP"
+     ],
+     "color": "#4DA3FF"
+    },
+    {
+     "brand": "claude",
+     "title": "Claude Code",
+     "sub": "复杂架构与前端工程主力",
+     "tags": [
+      "CLI",
+      "API"
+     ],
+     "color": "#F59E0B"
+    },
+    {
+     "brand": "cursor",
+     "title": "Cursor",
+     "sub": "沉浸式代码编辑与局部补全",
+     "tags": [
+      "IDE"
+     ],
+     "color": "#22D3EE"
+    },
+    {
+     "brand": "gemini",
+     "title": "Gemini 4",
+     "sub": "多模态视频理解与中文长文",
+     "tags": [
+      "多模态"
+     ],
+     "color": "#A78BFA"
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.03,
+    0.04,
+    0.94,
+    0.74
+   ],
+   "portrait": [
+    0.03,
+    0.07,
+    0.94,
+    0.6
+   ]
+  }
+ },
+ "code": "08-08",
+ "editable": {
+  "checked": "2026-12-04 17:40",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-04 17:40",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

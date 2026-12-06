@@ -1,0 +1,4 @@
+.fx-bg-prism { position: absolute; inset: 0; overflow: hidden; background: #060B14; }
+.fx-bg-prism .bp-cvs { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fx-bg-prism .bp-grain { position: absolute; inset: 0; opacity: .10; pointer-events: none; background-image: radial-gradient(rgba(255,255,255,.65) .5px, transparent .6px); background-size: 3px 3px; }
+.fx-bg-prism .bp-scrim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(68% 60% at 50% 48%, rgba(6, 10, 20, 0.56) 0%, rgba(6, 10, 20, 0.14) 55%, rgba(6, 10, 20, 0.72) 100%); }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="58" fill="#0B0B0F"/>
+  <!-- Cyan glitch offset -->
+  <path d="M166 50h-26v103.5a26.5 26.5 0 1 1-18.5-25.3v-27a53.5 53.5 0 1 0 44.5 52.3V102a63 63 0 0 0 36 11.5v-26A37.5 37.5 0 0 1 166 50Z" fill="#25F4EE" transform="translate(-5,-4)"/>
+  <!-- Red glitch offset -->
+  <path d="M166 50h-26v103.5a26.5 26.5 0 1 1-18.5-25.3v-27a53.5 53.5 0 1 0 44.5 52.3V102a63 63 0 0 0 36 11.5v-26A37.5 37.5 0 0 1 166 50Z" fill="#FE2C55" transform="translate(5,4)"/>
+  <!-- White overlap core -->
+  <path d="M166 50h-26v103.5a26.5 26.5 0 1 1-18.5-25.3v-27a53.5 53.5 0 1 0 44.5 52.3V102a63 63 0 0 0 36 11.5v-26A37.5 37.5 0 0 1 166 50Z" fill="#FFFFFF"/>
+</svg>
