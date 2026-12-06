@@ -12,10 +12,13 @@
   const IOS_SIG = `<svg viewBox="0 0 18 12" fill="currentColor"><rect x="1" y="8" width="2.6" height="3.5" rx="0.8"/><rect x="5.2" y="6" width="2.6" height="5.5" rx="0.8"/><rect x="9.4" y="3.5" width="2.6" height="8" rx="0.8"/><rect x="13.6" y="1" width="2.6" height="10.5" rx="0.8"/></svg>`;
   const IOS_BAT = `<svg viewBox="0 0 26 13" fill="none"><rect x="1" y="1.5" width="21" height="10" rx="2.8" stroke="rgba(255,255,255,0.62)" stroke-width="1.4"/><rect x="3" y="3.5" width="17" height="6" rx="1.4" fill="#34D399"/><rect x="23" y="4.5" width="2" height="4" rx="1" fill="rgba(255,255,255,0.55)"/></svg>`;
 
-  function fmtFans(n) {
-    const num = Number(n);
-    if (!Number.isFinite(num)) return String(n || '2016');
-    return String(Math.round(num));
+  function resolveFansPair(raw, rawAfter) {
+    const before = raw == null || raw === '' ? '99,999' : String(raw);
+    if (rawAfter != null && rawAfter !== '') return { before, after: String(rawAfter) };
+    const cleanNum = Number(before.replace(/,/g, ''));
+    if (cleanNum === 99999) return { before: '99,999', after: '10万+' };
+    if (Number.isFinite(cleanNum)) return { before, after: String(Math.round(cleanNum + 1)) };
+    return { before, after: '+1' };
   }
 
   function avatarHtml(avatar, name, cls) {
@@ -36,9 +39,9 @@
       const bannerTags = Array.isArray(p.bannerTags) && p.bannerTags.length
         ? p.bannerTags.slice(0, 3)
         : ['01 办公自动化提效', '02 AI 工作流拆解', '03 智能体实战技巧'];
-      const likes = p.likes || '2.0万';
-      const following = p.following || '85';
-      const fansBase = Number.isFinite(Number(p.fans)) ? Number(p.fans) : 2016;
+      const likes = p.likes || '99.9万+';
+      const following = p.following == null ? '0' : String(p.following);
+      const fansPair = resolveFansPair(p.fans, p.fansAfter);
       const bioArr = Array.isArray(p.bio)
         ? p.bio
         : String(p.bio || '分享更多有用的 AI 使用技巧\n专注智能体与自动化工作流实战').split('\n').filter(Boolean);
@@ -79,7 +82,7 @@
       const toast = el('div', 'pf-toast', `<span class="pf-toast-dot">✓</span><span data-edit="toast">${esc(toastText)}</span>`, screen);
       toast.setAttribute('data-attach', 'pf-name');
 
-      const state = { wrap, mode, toast, fansBase, fansEl: null, followBtn: null, msgBtn: null, tap: null, plusBtn: null, likeEl: null, likeCntEl: null, sheet: null, ring: null };
+      const state = { wrap, mode, toast, fansPair, fansEl: null, followBtn: null, msgBtn: null, tap: null, plusBtn: null, likeEl: null, likeCntEl: null, sheet: null, ring: null };
 
       if (mode === 'profile') {
         // ===== 样式 A：1:1 真实短视频个人主页（无平台标识）=====
@@ -105,7 +108,7 @@
           `<div class="pf-stats">` +
             `<div class="pf-st"><b>${esc(likes)}</b><span>获赞</span></div>` +
             `<div class="pf-st"><b>${esc(following)}</b><span>关注</span></div>` +
-            `<div class="pf-st"><b class="pf-fans-num">${fmtFans(fansBase)}</b><span>粉丝</span></div>` +
+            `<div class="pf-st"><b class="pf-fans-num">${esc(fansPair.before)}</b><span>粉丝</span></div>` +
           `</div>` +
           `<div class="pf-bio">${bioArr.slice(0, 3).map((b, i) => `<p data-edit="bio-${i}">${esc(b)}</p>`).join('')}</div>` +
           `<div class="pf-actions">` +
@@ -174,7 +177,7 @@
             `<div class="pf-dr-info">` +
               `<div class="pf-dr-name" data-edit="pf-name">${esc(name)}</div>` +
               `<div class="pf-dr-id" data-edit="pf-handle">${esc(handle)}</div>` +
-              `<div class="pf-dr-stats"><b>${esc(likes)}</b> 获赞 · <b class="pf-fans-num">${fmtFans(fansBase)}</b> 粉丝</div>` +
+              `<div class="pf-dr-stats"><b>${esc(likes)}</b> 获赞 · <b class="pf-fans-num">${esc(fansPair.before)}</b> 粉丝</div>` +
             `</div>` +
           `</div>` +
           `<div class="pf-dr-bio" data-edit="bio-0">${esc(bioArr[0] || '分享更多有用的 AI 使用技巧')}</div>` +
@@ -233,7 +236,13 @@
         s.followBtn.classList.toggle('is-done', done);
         const lbl = s.followBtn.querySelector('.pf-btn-lbl');
         if (lbl) lbl.textContent = done ? '✓ 已关注' : (s.mode === 'popup-card' ? '+ 关注作者' : '+ 关注');
-        if (s.fansEl) s.fansEl.textContent = fmtFans(done ? s.fansBase + 1 : s.fansBase);
+        if (s.fansEl) {
+          s.fansEl.textContent = done ? s.fansPair.after : s.fansPair.before;
+          s.fansEl.classList.toggle('is-milestone', done);
+          const mk = prog(lt, clickAt + 0.14, 0.36);
+          const mSc = done ? (1 + Math.sin(mk * Math.PI) * 0.24) : 1;
+          s.fansEl.style.transform = `scale(${mSc.toFixed(3)})`;
+        }
         if (s.msgBtn) s.msgBtn.classList.toggle('is-active', done);
       } else if (s.mode === 'feed-plus') {
         const doneK = prog(lt, clickAt + 0.12, 0.45);

@@ -690,7 +690,7 @@
 "name": "真实手机关注主页交互（去平台化3样式）",
 "stage": "07",
 "use": "结尾或中段讲到「关注我」「点个关注」「点加号关注」「进我主页看更多」时，以苹果最新款 Pro 钛金属原型机 1:1 真实模拟去平台化的短视频关注交互（无具体平台Logo/水印，全平台通用），内置 3 套样式：profile（真实个人主页点关注）、feed-plus（刷视频右侧头像红加号关注+点赞）、popup-card（看片滑出半屏主页名片抽屉关注）",
-"props": "mode 样式('profile'真实个人主页|'feed-plus'刷视频右侧红加号|'popup-card'半屏主页名片抽屉)；avatar 头像图片路径(可选)；name 账号名；handle 账号ID(如ID: XXX)；bannerTitle 顶部横幅标题；bannerTags 横幅右侧3条亮点数组；likes 获赞数文案；following 关注数文案；fans 粉丝数字(点击后+1)；bio 简介行数组或字符串；works 3条作品缩略卡[{t,views,tag}]；videoTitle 当前播放视频标题(feed-plus/popup-card)；clickAt 点击关注时刻(默认1.0)；toast 关注成功提示语",
+"props": "mode 样式('profile'真实个人主页|'feed-plus'刷视频右侧红加号|'popup-card'半屏主页名片抽屉)；avatar 头像图片路径(可选)；name 账号名；handle 账号ID(如ID: XXX)；bannerTitle 顶部横幅标题；bannerTags 横幅右侧3条亮点数组；likes 获赞数文案(默认99.9万+)；following 关注数文案(默认0)；fans 点击前粉丝数(默认99,999)；fansAfter 点击后粉丝里程碑文案(默认10万+)；bio 简介行数组或字符串；works 3条作品缩略卡[{t,views,tag}]；videoTitle 当前播放视频标题(feed-plus/popup-card)；clickAt 点击关注时刻(默认1.0)；toast 关注成功提示语",
 "triggers": [
 "关注我",
 "点关注",

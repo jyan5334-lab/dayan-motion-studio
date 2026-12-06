@@ -300,9 +300,15 @@
 }
 
 .fx-phone-follow .pf-st b {
+  display: inline-block;
   font-size: min(2.35cqh, 4.9cqw);
   font-weight: 900;
   color: #0F172A;
+  transform-origin: center bottom;
+}
+
+.fx-phone-follow .pf-fans-num.is-milestone {
+  color: #FE2C55;
 }
 
 .fx-phone-follow .pf-st span {
