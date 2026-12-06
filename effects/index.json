@@ -1,5 +1,5 @@
 {
-"count": 92,
+"count": 93,
 "effects": [
 {
 "code": "01-01",
@@ -683,6 +683,30 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"title\": \"调教保命四句口诀\", \"badge\": \"建议截屏收藏\", \"footer\": \"遇到报错或额度告急 · 照着口诀直接排坑\", \"items\": [{\"no\": \"01\", \"tag\": \"安全\", \"t\": \"沙箱打开锁目录，极速放行不卡手\", \"hl\": \"沙箱打开\"}, {\"no\": \"02"
+},
+{
+"code": "07-08",
+"id": "fx-phone-follow",
+"name": "真实手机关注主页交互（去平台化3样式）",
+"stage": "07",
+"use": "结尾或中段讲到「关注我」「点个关注」「点加号关注」「进我主页看更多」时，以苹果最新款 Pro 钛金属原型机 1:1 真实模拟去平台化的短视频关注交互（无具体平台Logo/水印，全平台通用），内置 3 套样式：profile（真实个人主页点关注）、feed-plus（刷视频右侧头像红加号关注+点赞）、popup-card（看片滑出半屏主页名片抽屉关注）",
+"props": "mode 样式('profile'真实个人主页|'feed-plus'刷视频右侧红加号|'popup-card'半屏主页名片抽屉)；avatar 头像图片路径(可选)；name 账号名；handle 账号ID(如ID: XXX)；bannerTitle 顶部横幅标题；bannerTags 横幅右侧3条亮点数组；likes 获赞数文案；following 关注数文案；fans 粉丝数字(点击后+1)；bio 简介行数组或字符串；works 3条作品缩略卡[{t,views,tag}]；videoTitle 当前播放视频标题(feed-plus/popup-card)；clickAt 点击关注时刻(默认1.0)；toast 关注成功提示语",
+"triggers": [
+"关注我",
+"点关注",
+"点个关注",
+"加关注",
+"点加号",
+"个人主页",
+"看主页",
+"关注不迷路"
+],
+"status": "candidate",
+"presets": {
+"feed-plus": "快节奏结尾引导「点个红加号关注+红心点赞」，1:1 模拟观众刷短视频时的真实操作界面（无平台标识）",
+"popup-card": "深度拆解结尾边展示最新代表作边引导关注：模拟看视频时从底部弹起半屏作者主页名片抽屉点关注（无平台标识）"
+},
+"example": "{\"mode\": \"profile\", \"name\": \"AI实战工坊\", \"handle\": \"ID: AI_STUDIO_01\", \"bannerTitle\": \"全场景 AI 实战 · 效率进阶\", \"bannerTags\": [\"01 办公自动化提效\", \"02 AI 工作流拆解\", \"03 智能体实战技巧\"]"
 },
 {
 "code": "08-01",

@@ -1654,6 +1654,7 @@ def cmd_direct(ns):
     R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '机制可视化不足': [], '开场背景质量不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
     _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
+    _FOLLOW_CTA_RE = re.compile(r'(关注我|点个关注|点关注|加个关注|点加号关注|主页看更多)')
     def _has_screen_focus(pr):
         zs = pr.get('zoom') if isinstance(pr.get('zoom'), list) else []
         has_zoom = any((isinstance(k, dict) and float(k.get('s', 1) or 1) >= 1.25) for k in zs)
@@ -1723,6 +1724,10 @@ def cmd_direct(ns):
             _cnames = {L.get('c', '') for L in layers}
             if 'fx-comment-ask' in _cnames or not (_cnames & {'fx-phone-comment-send', 'fx-phone-comments', 'window', 'media'}):
                 R['语义模拟不到位'].append(f"{sid} 口播提到「{_COMMENT_CTA_RE.search(_seg_full_say).group(0)}」，画面缺少真实手机评论区交互模拟：请改用 fx-phone-comment-send（真实手机输入框打字发送留言），严禁用扁平 fx-comment-ask 或纯文字敷衍")
+        if _FOLLOW_CTA_RE.search(_seg_full_say):
+            _cnames = {L.get('c', '') for L in layers}
+            if 'fx-follow-card' in _cnames or not (_cnames & {'fx-phone-follow', 'fx-phone-comment-send', 'fx-cta-buttons', 'window', 'media'}):
+                R['语义模拟不到位'].append(f"{sid} 口播提到「{_FOLLOW_CTA_RE.search(_seg_full_say).group(0)}」，画面使用了老旧扁平卡片或缺少真实手机关注模拟：请改用 fx-phone-follow（苹果 Pro 原型机 1:1 去平台化真实关注交互：profile 个人主页 / feed-plus 右侧红加号 / popup-card 半屏主页抽屉）")
         for L in layers:   # 演示区：自己在动的一拍（录屏/打字/进度/动效库动效等）从这一拍开始到下一拍
             if L.get('c') != 'demo-zone': continue
             bs = sorted([b for b in (L.get('props') or {}).get('beats') or [] if isinstance(b.get('at'), (int, float))], key=lambda b: b['at'])
