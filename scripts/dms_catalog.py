@@ -244,6 +244,7 @@ def _rank_items(items, words, U, stage=None, limit=8):
             if c: sc += min(c, 2) * (1.6 if k in name or k in use_head else 0.7)
         if sc <= 0: return 0.0
         if it['src'] in ('行业包模板', '行业包动效'): return sc * 2 + 5
+        if it['src'] == '原卡库': return sc * 1.7 + 2.0
         return sc * 2 + 3 if it['src'] in ('动效库', '组件') else sc
     def rank(it):
         sc = score(it)
@@ -278,8 +279,8 @@ def search(words, limit=8, stage=None, src='all', compact=False):
         print('没有匹配：换个说法（如"数字""价格""对比""流程""聊天""手机""印章""开场"），或按 orchestration.md 第 4 节现做一个新动效'); return
     _print_hits(hits, U, compact=compact)
 
-def search_batch(spec, limit=4, src='core', compact=True):
-    """一次命令召回整片各段候选动效，避免全量读目录与多次往返"""
+def search_batch(spec, limit=4, src='all', compact=True):
+    """一次命令召回整片各段候选动效（默认全库联合召回组件/动效/原卡），避免全量读目录与多次往返"""
     items = items_for(src=src, with_packs=True); U = load_usage()
     p = Path(spec)
     queries = []

@@ -23,7 +23,7 @@
 - **先找现成的**（catalog），找不到再现做；现做的动效要画"这一句话里的那个东西"，不要做通用面板。
 - **行业模板包**：`dms.py pack list` 看本机装了哪些包；选题属于那个行业就在 edit.json 写 `"packs": ["包名"]`（scaffold 加 `--packs`），模板写 `"template": "<包名>:<模板 id>"`。新动效通用的存主库，行业专属的 `effect new --pack <包名>`。规范见 `references/motion-templates.md`。
 - **剪辑台能改、改了不坏**：新动效按 `references/editable.md` 十条做（连线用 `DMS.link` 自动跟随、装饰做成被装饰元素的子元素、文字自适应不出框、flex / grid 互相让位、数字和图形同参数、可编辑元素写 `data-edit`），`effect check` 自带可编辑性体检，不通过不能入库；用户丢来的卡片 / 动效先升级再入库。
-- **328 张原卡（`dayan` 组件）都能改来用**：卡里的文字是样板，`dms.py card <卡号>` 列出全部可见文字，用 `replace` 换成本期口播内容，换完再看样张。
+- **328 张原卡（`dayan` 组件）与 94 个动效协同混用**：`assets/dayan-library.html` 已随仓库完整随附，默认 `dms.py catalog` 与 `--batch` 均开启全库联合召回（`src='all'`，同时检索 40 个组件 + 94 个动效 + 328 张原卡）；横屏 / 4:3 推荐将原卡整屏重点与 `fx-*` / 引擎组件交替编排，用 `dms.py card <卡号>` 列出样板字并以 `replace` 全部换成本期口播内容后看样张核对。
 - **密度**：每分钟至少 15–20 个动效；一两句话（4–10 秒）换一次画面；每分钟 2–3 种背景，文字墙换皮肤（`look: "wall-jade"` 等 16 套）。
 - **必须看图**：`stills` 出接触表后逐张看；`plan` 看编排单；`direct` 导演检查做到 0 条建议；`sweep` 0 报错，然后才能 `render`。
 - **主体要大、字要清楚，前景与背景严禁近色（死规则，2026-12-07 v1.19.1 锁死进引擎与双门禁）**：1080p 下正文 ≥ 28px，前景文案/数字/动效与背景必须具备绝对对比度（深黑底配纯白/高亮反差色，绝不允许橙底配橙字、蓝底配青字或高饱和彩底配同色系字）；对于 `bg-burst` 双色放射与 `bg-solid` 渐变背景，`sweep` 与 `direct` 均强制逐个色标取最坏 WCAG 对比度硬拦（绝不做双色平均掩盖撞色）。编写自定义动效调用 `classList.toggle(cls, force)` 时，第二参数必须显式转布尔（`Boolean(...)`），严禁传入可能为 `undefined` 的短路表达式导致 60fps 逐帧闪烁。
@@ -62,5 +62,5 @@ python scripts/dms.py export proj
 2. **版本与变更记录**：同步递增 `package.json` 的 `version`，并在 `CHANGELOG.md` 顶部补充对应版本的清晰变更说明（含新增命令/字段/硬规则）。
 3. **首页 README 与展示图片强一致**：同步更新 `README.md` 的版本标题、核心特性、目录文件与动效数量统计；**凡功能或视觉效果发生变化，必须同步重新生成并替换 `README.md` 中对应的展示样张图**（如封面展示图、开场背景样张、手机关注样张、动效 `sheet.png` 等），严禁“文字已升级、配图仍挂旧版”。
 4. **全链路回归验证**：跑通 `py_compile` / `kickoff --test-headless` / 对应功能端到端测试，确认所有新增或调整项 0 报错。
-5. **仓库推送（严格排除私有资产）**：推送修改至 `https://github.com/jyan5334-lab/dayan-motion-studio.git` `main` 分支（严禁推入私有 `assets/dayan-library.html`）。
+5. **仓库推送（完整资产同步）**：推送修改至 `https://github.com/jyan5334-lab/dayan-motion-studio.git` `main` 分支，确保 `assets/dayan-library.html`、动效库、引擎与文档索引完整同步（排除临时渲染产物 `work/`、`proj/`、`*.mp4` 等 `.gitignore` 项）。
 6. **打 Tag 并发布 GitHub Release**：每次发布新版本后，必须执行 `git tag -a vX.Y.Z` 并通过 `gh release create vX.Y.Z --latest` 同步创建/更新仓库右侧 **Releases** 页面与完整更新日志，确保用户刷新仓库主页就能一眼看到最新版本号与更新记录。

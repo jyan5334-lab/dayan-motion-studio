@@ -57,11 +57,11 @@ ffmpeg -i work/master.mp4 -vf "fps=1/5,scale=384:-1,tile=6x5" -frames:v 3 work/s
 ## 3. 选动效：按需 CLI Top-K 召回（省 Token，严禁整份通读大目录），先用现成的再现做
 
 1. **优先用 CLI 按需召回（库涨到几百上千个也始终 O(1) Token，禁止整份读 `references/catalog.md` 或 `effects/index.json`）**：
-   - 整片一次性召回：`dms.py catalog --batch "开场提问;网页条款框选;前后对比;手机评论区打字" --limit 4`（或直接传 `--batch edit.json` / `work/subs.json`）；
-   - 单段轻量检索：`dms.py catalog --compact --src core 手机评论区打字`、`dms.py catalog --stage 09 --compact`；
-   - 选中 1–3 个候选 id 后按需查完整参数：`dms.py catalog --show fx-phone-comment-send fx-browser-shot`。
+   - 整片一次性联合召回（默认 `src=all`，同时覆盖 40 组件 + 94 动效 + 328 张原卡）：`dms.py catalog --batch "开场提问;网页条款框选;前后对比;手机评论区打字" --limit 4`（或直接传 `--batch edit.json` / `work/subs.json`）；
+   - 单段轻量检索：`dms.py catalog --compact 手机评论区打字`、`dms.py catalog --stage 09 --compact`（如需按类单独筛原卡/动效，可加 `--src card` / `--src fx` / `--src core`）；
+   - 选中 1–3 个候选 id 后按需查完整参数：`dms.py catalog --show fx-phone-comment-send M03·2`。
 2. **仅需人工按类浏览时再参考** `references/catalog.md`（01 开场 / 02 数字 / 03 对比 / 04 流程 / 05 对话 / 09 界面 / 11 卡片标注 / 12 质感）。
-3. **原卡（328 张）可以直接改来用**（原卡库文件 `assets/dayan-library.html` 不随公开仓库分发，需自行放入；没有时跳过这一项）。 原卡里的文字、数字、价格、产品名都是样板，按本期口播换掉即可：
+3. **原卡（328 张）已随技能内置开箱即用（`assets/dayan-library.html`）**：不要整片只用通用卡片，建议横屏 / 4:3 重点屏与升级版组件/动效交替混用。原卡里的文字、数字、价格、产品名都是样板，按本期口播换掉即可：
    ```bash
    dms.py card M03·2                       # 样张（入场 / 落定 / 后段）+ 列出卡里全部可见文字 + 写法
    ```

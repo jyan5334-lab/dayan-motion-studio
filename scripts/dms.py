@@ -2580,7 +2580,7 @@ def cmd_catalog(ns):
     if getattr(ns, 'show', None):
         K.show_items(ns.show)
     elif getattr(ns, 'batch', None):
-        K.search_batch(ns.batch, limit=ns.limit, src=getattr(ns, 'src', 'core'), compact=True)
+        K.search_batch(ns.batch, limit=ns.limit, src=getattr(ns, 'src', 'all'), compact=True)
     elif ns.keys or getattr(ns, 'stage', None):
         K.search(ns.keys or [], limit=ns.limit, stage=getattr(ns, 'stage', None), src=getattr(ns, 'src', 'all'), compact=bool(getattr(ns, 'compact', False)))
     else:

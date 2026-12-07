@@ -1,5 +1,13 @@
 # 更新记录
 
+- **1.19.2**（2026-12-07 恢复随仓内置 `dayan-library.html` 334 张原卡库 + 接通全库联合召回）：
+  - **恢复并随仓随附原卡总库（`assets/dayan-library.html`）**：补回完整内置原卡库（含 328 张原卡 + 6 张 JS 平台界面包装件，已统一脱敏 `@XXX1` 占位），解除先前“不随仓库分发”限制，开箱即可直接运行 `dms.py card <卡号>` 预览样张并写 `replace` 替换表嵌入成片。
+  - **修复全库召回断层（`scripts/dms_catalog.py` / `scripts/dms.py`）**：
+    - 修复 `dms.py catalog --batch` 默认 `src='core'` 长期跳过原卡库的断层，统一改为默认 `src='all'`（全量联合检索 40 组件 + 94 定制动效 + 334 原卡）；
+    - 优化 `_rank_items` 混合打分权重（`原卡库` 权重从 `sc` 提升至 `sc * 1.7 + 2.0`），彻底解决检索结果被组件/动效霸榜、原卡难以排进 Top-8 的问题；
+    - 重建完整 [references/catalog.md](references/catalog.md)（共 468 项：组件 40 · 动效库 94 · 原卡 334）。
+  - **文档与规范同步**：`SKILL.md`、`AGENTS.md`（同步修改第 5 步发版规范随仓推入 `assets/dayan-library.html`）、`references/orchestration.md`、`README.md`、`CHANGELOG.md`、`package.json` 同步更新至 `v1.19.2`。
+
 - **1.19.1**（2026-12-07 根治 `flow` 组件 30Hz 闪烁 Bug + 前景/背景绝对对比度硬门禁与放射底主题重校）：
   - **彻底修复 `C.flow` 逐帧闪烁 Bug（`engine/components-data.js` / `engine/themes.css`）**：
     - 定位根因：`C.flow.update` 中 `classList.toggle('on', act == null ? (p.highlightLast && ...) : act === i)` 在未传 `active`/`highlightLast` 时第二参数求值为 `undefined`，导致 DOM 每帧翻转 `.on` 类产生 30Hz 连续闪烁；
