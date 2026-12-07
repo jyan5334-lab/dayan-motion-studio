@@ -585,12 +585,16 @@
       }
       return null;
     };
-    const avgGradient = (str) => {
-      if (!str || str === 'none') return null;
+    const gradientStops = (str) => {
+      if (!str || str === 'none') return [];
       const cols = [];
       const re = /rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}\b/g;
       let m;
       while ((m = re.exec(str))) { const c = parseColor(m[0]); if (c && c[3] > 0.15) cols.push(c); }
+      return cols;
+    };
+    const avgGradient = (str) => {
+      const cols = gradientStops(str);
       if (!cols.length) return null;
       const n = cols.length;
       return [cols.reduce((a, c) => a + c[0], 0) / n, cols.reduce((a, c) => a + c[1], 0) / n, cols.reduce((a, c) => a + c[2], 0) / n, Math.min(1, cols.reduce((a, c) => a + c[3], 0) / n)];
@@ -607,33 +611,36 @@
       const l1 = relLum(c1), l2 = relLum(c2);
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     };
-    const sceneBackdrop = (S) => {
+    const sceneBackdrops = (S) => {
       const bgs = (S.def && S.def.bg) || [];
       for (const b of bgs) {
         const bp = b.props || {};
         if (b.c === 'bg-burst') {
           const c1 = parseColor(bp.c1 || '#E8304E') || [232, 48, 78, 1];
           const c2 = parseColor(bp.c2 || '#FF5A6E') || [255, 90, 110, 1];
-          return [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2, (c1[2] + c2[2]) / 2, 1];
+          return [c1, c2];
         }
         if (b.c === 'bg-solid') {
-          const g = avgGradient(bp.gradient) || parseColor(bp.color);
-          if (g) return g;
+          const stops = gradientStops(bp.gradient);
+          if (stops.length) return stops;
+          const solid = parseColor(bp.color);
+          if (solid) return [solid];
         }
         if (b.c === 'bg-paper') {
-          if (bp.tone === 'dark') return [22, 24, 30, 1];
-          if (bp.tone === 'kraft') return [216, 194, 158, 1];
-          if (bp.tone === 'white') return [250, 250, 250, 1];
-          return [246, 239, 227, 1];
+          if (bp.tone === 'dark') return [[22, 24, 30, 1]];
+          if (bp.tone === 'kraft') return [[216, 194, 158, 1]];
+          if (bp.tone === 'white') return [[250, 250, 250, 1]];
+          return [[246, 239, 227, 1]];
         }
         if (b.c === 'bg-wall') {
-          if (bp.light || bp.skin === 'porcelain' || bp.skin === 'frost') return [236, 238, 242, 1];
-          return [14, 16, 24, 1];
+          if (bp.light || bp.skin === 'porcelain' || bp.skin === 'frost') return [[236, 238, 242, 1]];
+          return [[14, 16, 24, 1]];
         }
       }
-      const sc = parseColor(getComputedStyle(S.el).backgroundColor);
-      if (sc && sc[3] > 0.5) return sc;
-      return [11, 14, 20, 1];
+      const bgEl = (S && S.el instanceof Element) ? S.el : (S && S.node instanceof Element ? S.node : null);
+      const sc = bgEl ? parseColor(getComputedStyle(bgEl).backgroundColor) : null;
+      if (sc && sc[3] > 0.5) return [sc];
+      return [[11, 14, 20, 1]];
     };
     const effectiveBg = (node, baseBg) => {
       const chain = [];
@@ -699,7 +706,7 @@
 
     for (let i = 0; i < scenes.length; i++) {
       const S = scenes[i], d = S.def;
-      const baseBg = sceneBackdrop(S);
+      const baseBgs = sceneBackdrops(S);
       const sampleTimes = new Set([+((d.t0 + d.t1) / 2).toFixed(2)]);
       for (const L of S.layers) {
         if (L.el.querySelector('.dms-missing')) {
@@ -745,22 +752,25 @@
                 if (spill > 8) pushOnce(`spill:${d.id}:${L.def.c}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: v.text, px: Math.round(spill), why: '文字冲出底框容器' });
               }
             }
-            /* v1.18.2：真实 DOM WCAG 对比度检查（拦截红底红字/荧光绿底浅字/米白底白字等；逐字拆分的标题按块合并去重） */
+            /* v1.19.1：真实 DOM WCAG 逐色最坏对比度检查（双色放射 bg-burst 与渐变底逐个色标取最小对比度，杜绝橙底橙字等近色撞车） */
             if (!skipContrast) {
               const fc = parseColor(cs.color);
               const fs = parseFloat(cs.fontSize) || 20;
               const strokeW = parseFloat(cs.webkitTextStrokeWidth) || 0;
               const clipText = (cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text');
               if (fc && fc[3] >= 0.65 && fs >= 16 && strokeW <= 1 && !clipText) {
-                const bg = effectiveBg(n, baseBg);
-                const effFg = blendOver(fc, bg);
-                const cr = contrastRatio(effFg, bg);
-                const errMin = fc[3] < 0.8 ? 2.0 : (fs >= 32 ? 2.4 : 3.0);
+                let cr = 99;
+                for (const baseBg of baseBgs) {
+                  const bg = effectiveBg(n, baseBg);
+                  const effFg = blendOver(fc, bg);
+                  cr = Math.min(cr, contrastRatio(effFg, bg));
+                }
+                const errMin = fc[3] < 0.8 ? 2.4 : (fs >= 32 ? 2.8 : 3.2);
                 if (cr < errMin) {
                   const rawTxtTrim = n.textContent.trim();
                   const blkEl = (rawTxtTrim.length <= 2 && n.parentElement && n.parentElement !== L.el && getComputedStyle(n.parentElement).color === cs.color) ? n.parentElement : n;
                   const blkTxt = blkEl.textContent.trim().slice(0, 18);
-                  pushOnce(`cr:${d.id}:${L.def.c}:${blkTxt}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: blkTxt, px: Math.round(cr * 10) / 10, why: `前景与背景对比度过低（${cr.toFixed(1)}:1，需 ≥${errMin}:1）` });
+                  pushOnce(`cr:${d.id}:${L.def.c}:${blkTxt}`, { level: 'error', scene: d.id, c: L.def.c, t: +t.toFixed(2), text: blkTxt, px: Math.round(cr * 10) / 10, why: `前景与背景对比度过低（最坏 ${cr.toFixed(1)}:1，需 ≥${errMin}:1，严禁近色撞底）` });
                 }
               }
             }

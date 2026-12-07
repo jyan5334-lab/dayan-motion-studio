@@ -1823,13 +1823,20 @@ def cmd_direct(ns):
             early = [L for L in s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and float(L.get('at', s0['t0']) or 0) <= s0['t0'] + 1.0]
             if not early:
                 R['版面太空'].append(f"{s0.get('id')} 无真人开场前 1.0s 缺少明确主题画面：人物不出镜时，第 0–1s 必须出现主题大字/产品标识/核心钩子交代本期讲什么与怎么解决")
-    # 对比度冲突检查（WCAG 相对亮度）：覆盖 a-red / a-cobalt / a-amber / a-blue / a-violet / a-lime / b-paper / o-vortex / o-radar / o-prism
-    _LOOK_BG_RGB = {
-        'a-red': (234, 71, 72), 'a-cobalt': (26, 98, 226), 'a-amber': (46, 30, 12),
-        'a-blue': (51, 108, 232), 'a-violet': (75, 42, 168), 'a-lime': (200, 255, 61),
-        'b-paper': (246, 239, 227), 'o-vortex': (14, 12, 36), 'o-radar': (28, 8, 14), 'o-prism': (11, 17, 29),
+    # 对比度冲突检查（WCAG 相对亮度，双色放射/渐变底逐色取最坏值）：覆盖 a-red / a-cobalt / a-amber / a-blue / a-violet / a-lime / b-paper / o-vortex / o-radar / o-prism
+    _LOOK_BG_RGBS = {
+        'a-red': [(153, 27, 27), (200, 30, 43)],
+        'a-cobalt': [(12, 37, 122), (24, 73, 198)],
+        'a-amber': [(13, 8, 4), (92, 42, 6)],
+        'a-blue': [(30, 64, 175), (29, 78, 216), (23, 37, 84)],
+        'a-violet': [(116, 70, 255), (58, 28, 158), (34, 14, 112)],
+        'a-lime': [(200, 255, 61)],
+        'b-paper': [(246, 239, 227)],
+        'o-vortex': [(14, 12, 36)],
+        'o-radar': [(28, 8, 14)],
+        'o-prism': [(11, 17, 29)],
     }
-    _NAMED_RGB = {'red': (239, 68, 68), 'blue': (59, 130, 246), 'white': (255, 255, 255), 'black': (0, 0, 0), 'yellow': (255, 224, 71), 'lime': (200, 255, 61), 'purple': (124, 58, 237)}
+    _NAMED_RGB = {'red': (239, 68, 68), 'orange': (255, 122, 26), 'amber': (245, 158, 11), 'blue': (59, 130, 246), 'white': (255, 255, 255), 'black': (0, 0, 0), 'yellow': (255, 224, 71), 'lime': (200, 255, 61), 'purple': (124, 58, 237)}
     def _parse_rgb(s):
         s = (s or '').strip().lower()
         if s in _NAMED_RGB: return _NAMED_RGB[s]
@@ -1852,16 +1859,16 @@ def cmd_direct(ns):
         lk = S.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else str(lk or '')
         if lk_name in ('a-red', 'a-lime', 'a-cobalt'):
             _hi_sat_looks.setdefault(lk_name, []).append(S.get('id'))
-        bg_rgb = _LOOK_BG_RGB.get(lk_name)
-        if not bg_rgb: continue
+        bg_rgbs = _LOOK_BG_RGBS.get(lk_name)
+        if not bg_rgbs: continue
         for L in S.get('layers', []):
             lp = L.get('props') or {}
             col = str(lp.get('tone') or lp.get('color') or '').strip()
             fg_rgb = _parse_rgb(col)
             if fg_rgb:
-                cr = _wcag_cr(fg_rgb, bg_rgb)
-                if cr < 2.6:
-                    R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在 {lk_name} 背景上使用了低对比前景 {col}（WCAG 仅 {cr:.1f}:1，需 ≥3.0:1）：改用高反差色或换深色背景")
+                cr = min(_wcag_cr(fg_rgb, bg_rgb) for bg_rgb in bg_rgbs)
+                if cr < 3.0:
+                    R['对比度冲突'].append(f"{S.get('id')}/{L.get('c')} 在 {lk_name} 背景上使用了低对比/近色前景 {col}（最坏 WCAG 仅 {cr:.1f}:1，需 ≥3.0:1）：改用纯白/高反差色或换深色背景")
     if T['duration'] < 65:
         for lk_name, sids in _hi_sat_looks.items():
             if len(sids) >= 2:
@@ -1955,11 +1962,11 @@ def resolve_cues(obj, words, base_at=None, window=None):
 LOOKS = {
     'c-wall':   ('film-warm',   'C 品牌文字墙（深灰墙慢移，最"家常"的底）', lambda T: [{'c': 'bg-wall', 'props': {'skin': 'platinum'}}]),
     'c-wall-gold': ('film-warm', 'C 品牌文字墙 · 金', lambda T: [{'c': 'bg-wall', 'props': {'skin': 'gold'}}]),
-    'a-blue':   ('comic-pop',   'A 纯蓝色块（讲解段、SHOW TIME）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(120% 90% at 30% 15%, #5584FF 0%, #2F6BFF 45%, #1A44C8 100%)'}}, {'c': 'bg-watermark', 'props': {'text': T, 'op': 0.10}}]),
+    'a-blue':   ('comic-pop',      'A 纯蓝色块（高对比宝蓝底：讲解段、SHOW TIME）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(120% 90% at 30% 15%, #1E40AF 0%, #1D4ED8 45%, #172554 100%)'}}, {'c': 'bg-watermark', 'props': {'text': T, 'op': 0.10}}]),
     'a-violet': ('violet-dream','A 紫色过渡页（章节之间、锚点页）', lambda T: [{'c': 'bg-solid', 'props': {'gradient': 'radial-gradient(110% 90% at 70% 15%, #7446FF 0%, #3A1C9E 55%, #220E70 100%)'}}, {'c': 'bg-glow'}]),
-    'a-red':    ('pop-red',     'A 红色放射（喊话、CTA、情绪高点）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#E2343E', 'c2': '#F25A52', 'rays': 20}}]),
-    'a-cobalt': ('dark-tech',   'A 电光钴蓝放射（产品发布、AI 工具实测、保姆级教程高能开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#1544D8', 'c2': '#1EA7FF', 'rays': 22}}]),
-    'a-amber':  ('film-warm',   'A 黑金熔岩射线（价格算账、省钱避坑、硬核榜单高奢开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#221307', 'c2': '#B45309', 'rays': 20, 'spin': 5}}]),
+    'a-red':    ('pop-red',     'A 深猩红放射（高反差白/亮黄字：喊话、CTA、情绪高点）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#991B1B', 'c2': '#C81E2B', 'rays': 20}}]),
+    'a-cobalt': ('dark-tech',      'A 电光钴蓝放射（产品发布、AI 工具实测、保姆级教程高能开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#0C257A', 'c2': '#1849C6', 'rays': 22}}]),
+    'a-amber':  ('amber-contrast', 'A 黑金深铜放射（高反差纯白前景：价格算账、省钱避坑、硬核榜单高奢开场）', lambda T: [{'c': 'bg-burst', 'props': {'c1': '#0D0804', 'c2': '#5C2A06', 'rays': 20, 'spin': 5}}]),
     'o-vortex': ('dark-tech',   'O 赛博霓虹透视隧道（AI 智能体、前沿科技、颠覆性更新开场）', lambda T: [{'c': 'fx-bg-vortex', 'props': {'c1': '#25F4EE', 'c2': '#FF2E93', 'speed': 0.55}}]),
     'o-radar':  ('pop-red',     'O 暗红警戒雷达冲击波（封号避坑、大厂踩刹车、安全警报开场）', lambda T: [{'c': 'fx-bg-radar', 'props': {'speed': 0.85}}]),
     'o-prism':  ('dark-tech',   'O 电影级斜切棱镜光束（深度观点分析、行业大事件、模型横评开场）', lambda T: [{'c': 'fx-bg-prism', 'props': {'speed': 0.7}}]),

@@ -1,5 +1,16 @@
 # 更新记录
 
+- **1.19.1**（2026-12-07 根治 `flow` 组件 30Hz 闪烁 Bug + 前景/背景绝对对比度硬门禁与放射底主题重校）：
+  - **彻底修复 `C.flow` 逐帧闪烁 Bug（`engine/components-data.js` / `engine/themes.css`）**：
+    - 定位根因：`C.flow.update` 中 `classList.toggle('on', act == null ? (p.highlightLast && ...) : act === i)` 在未传 `active`/`highlightLast` 时第二参数求值为 `undefined`，导致 DOM 每帧翻转 `.on` 类产生 30Hz 连续闪烁；
+    - 修复：对 `C.flow`、`C.compare`、`C.grid` 全部 `classList.toggle` 显式 `Boolean(...)` 强转，彻底杜绝 `undefined` 翻转；
+    - 增强排版：`C.flow` 兼容 `t`/`title` 双字段，并将主标题与副标题升级为双行垂直紧凑结构（`fl-n4` 四步横排自适应不溢出），高亮态 `.st.on` 序号圆点与小字对比度同步拉满。
+  - **前景与背景绝对对比度死规则锁死进引擎 + `sweep` + `direct`（`engine/core.js` / `engine/themes.css` / `scripts/dms.py`）**：
+    - 新增高反差主题 `amber-contrast`（纯白 `#FFFFFF` 主色与数字高亮 + 亮金白 `#FFE875` 点缀），将 `a-amber` 升级为黑金深铜放射（`#0D0804` / `#5C2A06`）绑定 `amber-contrast`，彻底消灭“黑橙放射底配橙色大字”的近色碰撞；同步深化 `a-red`（`#991B1B`/`#C81E2B`）、`a-cobalt`（`#0C257A`/`#1849C6`）与 `a-blue`（`#1E40AF`→`#172554`，`comic-pop` `--fg` 改纯白 `#FFFFFF`）；
+    - 修复 `engine/core.js` `sweep` 对比度盲区：废弃原先对 `bg-burst` 双色射线求平均的假底色算法，升级为 `sceneBackdrops(S)` **逐个射线色 / 渐变色标取最小最坏 WCAG 对比度**（大字 `≥ 2.8:1`、常规字 `≥ 3.2:1`），任何前景与任一射线撞色当场报错拦截；同步修复 `sceneBackdrops` 对非 `Element` 节点的容错保护（防 `o-vortex`/`o-radar`/`o-prism` 报错）；
+    - 同步升级 `scripts/dms.py` `direct`【对比度冲突】为多色标最坏 WCAG 校验（阈值提升至 `≥ 3.0:1`）。
+  - **文档与规范同步**：`SKILL.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`package.json` 同步升级至 `v1.19.1`。
+
 - **1.19.0**（2026-12-07 双模极简自媒体封面系统全面升级：主力 AI 定制生图横竖双版统一穿搭 + 备用内置免额度人物放大去字墙极简优化）：
   - **方案一 · AI 智能体定制生图版（`cover.mode: "ai-gen"`，主力推荐）**：
     - **横版（`16:9`/`4:3`）+ 竖版（`3:4`）独立构图重排**：严禁简单裁切，按画幅独立布局；

@@ -117,7 +117,7 @@
         const base = E.outExpo(k);
         x.c.style.opacity = clamp(k * 2.5) * (wa != null && !win ? lerp(1, 0.45, clamp(wk)) : 1);
         x.c.style.transform = `translateY(${lerp(70, 0, base)}px) rotate(${lerp(x.i % 2 ? 4 : -4, 0, base)}deg) scale(${win ? 1 + 0.06 * clamp(wk) : 1})`;
-        x.c.classList.toggle('win', win && lt >= (wa || 0));
+        x.c.classList.toggle('win', Boolean(win && lt >= (wa || 0)));
       });
     },
     sfx: p => { const a = (p.items || []).map((it, i) => ({ at: it.at == null ? i * (p.stagger || 0.6) : it.at, kind: 'card', gain: 0.45 })); if (p.winnerAt != null) a.push({ at: p.winnerAt, kind: 'success', gain: 0.6 }); return a; },
@@ -153,11 +153,17 @@
   C.flow = {
     enter: 'none',
     build(e, p) {
+      const list = p.steps || [];
       e.classList.add('c-flow', 'fl-' + (p.dir || 'row'), 'fs-' + (p.style || 'chip'));
-      const steps = (p.steps || []).map((it, i) => {
+      if (list.length >= 4) e.classList.add('fl-n4');
+      const steps = list.map((it, i) => {
         const o = typeof it === 'string' ? { t: it } : it;
+        const ttl = o.t != null ? o.t : (o.title || '');
         const link = i > 0 ? el('div', 'lk', '<i></i>' + DMS.icon('arrow'), e) : null;
-        const s = el('div', 'st tn-' + (o.tone || 'default'), `${o.icon ? DMS.icon(o.icon) : `<span class="n">${i + 1}</span>`}<b>${esc(o.t)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}`, e);
+        const body = o.sub
+          ? `<span class="tx"><b>${esc(ttl)}</b><small>${esc(o.sub)}</small></span>`
+          : `<b>${esc(ttl)}</b>`;
+        const s = el('div', 'st tn-' + (o.tone || 'default'), `${o.icon ? DMS.icon(o.icon) : `<span class="n">${i + 1}</span>`}${body}`, e);
         return { s, link, at: o.at == null ? i * (p.stagger || 0.55) : o.at };
       });
       return { steps };
@@ -167,7 +173,7 @@
       s.steps.forEach((x, i) => {
         const k = prog(lt, x.at, 0.45);
         x.s.style.opacity = clamp(k * 3); x.s.style.transform = `scale(${lerp(0.7, 1, E.spring(k))})`;
-        x.s.classList.toggle('on', act == null ? (p.highlightLast && i === s.steps.length - 1 && k > 0.5) : act === i);
+        x.s.classList.toggle('on', Boolean(act == null ? (p.highlightLast && i === s.steps.length - 1 && k > 0.5) : act === i));
         if (x.link) { const q = E.inOutExpo(prog(lt, x.at - 0.3, 0.35)); x.link.style.setProperty('--lk', q.toFixed(3)); x.link.style.opacity = q > 0 ? 1 : 0; }
       });
     },
@@ -296,7 +302,7 @@
         if (k > 0) shown++;
         x.c.style.opacity = clamp(k * 3) * (ha != null && lt >= ha && !hl.has(i) ? lerp(1, 0.18, E.outQuad(prog(lt, ha, 0.5))) : 1);
         x.c.style.transform = `scale(${lerp(0.4, 1, E.outBack(k))})`;
-        x.c.classList.toggle('hl', ha != null && lt >= ha && hl.has(i));
+        x.c.classList.toggle('hl', Boolean(ha != null && lt >= ha && hl.has(i)));
       });
       if (s.cnt) s.cnt.textContent = `${Math.min(shown, p.total || s.n)} / ${p.total || s.n}`;
     },
