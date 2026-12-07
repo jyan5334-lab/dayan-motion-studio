@@ -61,7 +61,7 @@ ffmpeg -i work/master.mp4 -vf "fps=1/5,scale=384:-1,tile=6x5" -frames:v 3 work/s
    - 单段轻量检索：`dms.py catalog --compact 手机评论区打字`、`dms.py catalog --stage 09 --compact`（如需按类单独筛原卡/动效，可加 `--src card` / `--src fx` / `--src core`）；
    - 选中 1–3 个候选 id 后按需查完整参数：`dms.py catalog --show fx-phone-comment-send M03·2`。
 2. **仅需人工按类浏览时再参考** `references/catalog.md`（01 开场 / 02 数字 / 03 对比 / 04 流程 / 05 对话 / 09 界面 / 11 卡片标注 / 12 质感）。
-3. **原卡（328 张）已随技能内置开箱即用（`assets/dayan-library.html`）**：不要整片只用通用卡片，建议横屏 / 4:3 重点屏与升级版组件/动效交替混用。原卡里的文字、数字、价格、产品名都是样板，按本期口播换掉即可：
+3. **原卡（334 张）已随技能内置开箱即用（`assets/dayan-library.html`）**：**核心原则是「优先高质量，不强行匹配」**——按当前口播语义与画幅择优混用组件、定制动效和原卡；只有原卡视觉质感、画幅比例与语义高度契合时才选用，严禁为用而用强行塞入不协调的原卡。原卡里的文字、数字、价格、产品名都是样板，按本期口播换掉即可：
    ```bash
    dms.py card M03·2                       # 样张（入场 / 落定 / 后段）+ 列出卡里全部可见文字 + 写法
    ```
