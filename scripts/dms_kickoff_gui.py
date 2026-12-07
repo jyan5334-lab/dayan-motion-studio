@@ -143,10 +143,10 @@ def run_kickoff_gui(last_brand=None, out_path=None, test_headless=False):
     _enable_hidpi()
 
     root = tk.Tk()
-    root.title("大琰DAYAN Motion Studio · 开工规格确认（v1.17.16）")
+    root.title("大琰DAYAN Motion Studio · 开工规格确认（v1.19.0）")
     root.configure(bg=BG)
-    root.geometry("760x660")
-    root.minsize(680, 580)
+    root.geometry("780x730")
+    root.minsize(700, 620)
     try:
         root.attributes("-topmost", True)
         root.after(250, lambda: root.attributes("-topmost", False))
@@ -239,24 +239,47 @@ def run_kickoff_gui(last_brand=None, out_path=None, test_headless=False):
 
     # ---------------- Page 3: 第 4 步 · 封面怎么做 ----------------
     p3 = pages[3]
-    g_cover_mode = RadioCardGroup(p3, "8. 封面生成方式（cover.mode）", [
-        ("custom", "参考图极客精简风 · 按语义自动设计（默认推荐）"),
+    g_cover_mode = RadioCardGroup(p3, "8. 封面生成方式（cover.mode · 均出横版 + 竖版）", [
+        ("ai-gen", "【主力】AI 定制生图（锁脸·同选题统一穿搭/新动作·Logo环绕/极简）"),
+        ("custom", "【备用】内置免额度极简版（0额度·固定人物放大衬底·去文字墙）"),
         ("template", "内置 3 套模板（A 手账 / B 科技 / C 电影）"),
-        ("both", "两种都出（语义自定义 + 模板）"),
+        ("both", "两种都出（AI 定制或免额度极简 + 模板）"),
         ("ref_new", "我发一张新参考封面图")
-    ], default_val="custom")
-    g_cover_mode.pack(fill="x", pady=8)
+    ], default_val="ai-gen")
+    g_cover_mode.pack(fill="x", pady=4)
+
+    ai_box = tk.Frame(p3, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
+    ai_box.pack(fill="x", pady=4)
+    tk.Label(ai_box, text="AI 定制生图可选参数（留空则由 AI 根据口播自由发挥，横竖同穿搭）", bg=CARD, fg=CYAN, font=("Microsoft YaHei UI", 9, "bold"), anchor="w").pack(fill="x", padx=12, pady=(6, 4))
+    g_ai_pos = RadioCardGroup(ai_box, "人物位置（person_pos）", [
+        ("auto", "AI 自适应"), ("right", "靠右"), ("left", "靠左"), ("center", "居中")
+    ], default_val="auto", allow_custom=False)
+    g_ai_pos.pack(fill="x", padx=8, pady=2)
+
+    ai_person_var = tk.StringVar(value="")
+    ai_title_var = tk.StringVar(value="")
+    ai_visual_var = tk.StringVar(value="")
+    for lbl_txt, var in [
+        ("人物动作/服装：", ai_person_var),
+        ("标题/副标要求：", ai_title_var),
+        ("视觉元素/卡片：", ai_visual_var),
+    ]:
+        row = tk.Frame(ai_box, bg=CARD)
+        row.pack(fill="x", padx=12, pady=2)
+        tk.Label(row, text=lbl_txt, width=15, anchor="w", bg=CARD, fg=FG, font=("Microsoft YaHei UI", 9)).pack(side="left")
+        tk.Entry(row, textvariable=var, bg=INPUT_BG, fg=FG, insertbackground=ACCENT, relief="flat", font=("Microsoft YaHei UI", 9), highlightbackground=BORDER, highlightthickness=1).pack(side="left", fill="x", expand=True, ipady=3)
+    tk.Frame(ai_box, bg=CARD, height=4).pack()
 
     g_cover_tpl = RadioCardGroup(p3, "若选模板：选择模板风格", [
         ("ABC", "A/B/C 三种都出"), ("A", "A 手账贴纸"), ("B", "B 科技海报"), ("C", "C 电影海报")
     ], default_val="ABC")
-    g_cover_tpl.pack(fill="x", pady=6)
+    g_cover_tpl.pack(fill="x", pady=4)
 
     cover_img = ROOT / "assets" / "cover" / "风格样张.jpg"
     tk.Button(
         p3, text="👁 查看封面风格样张", bg=CARD_HOVER, fg=ACCENT, relief="flat", cursor="hand2",
-        font=("Microsoft YaHei UI", 9, "bold"), padx=12, pady=8, command=lambda: _open_file(cover_img)
-    ).pack(anchor="w", pady=6)
+        font=("Microsoft YaHei UI", 9, "bold"), padx=12, pady=6, command=lambda: _open_file(cover_img)
+    ).pack(anchor="w", pady=4)
 
     # ---------------- Page 4: 第 5 步 · 封面人物 ----------------
     p4 = pages[4]
@@ -265,8 +288,8 @@ def run_kickoff_gui(last_brand=None, out_path=None, test_headless=False):
     ], default_val="yes")
     g_cover_person.pack(fill="x", pady=8)
 
-    g_cover_src = RadioCardGroup(p4, "10. 若有人物：人物图来源（零美颜零改脸、0 配额本地合成）", [
-        ("library_auto", "工作库人物资产 · AI 按风格自动挑动作（推荐）"),
+    g_cover_src = RadioCardGroup(p4, "10. 若有人物：人物图来源（AI 版作锁脸底图；免额度版原图抠像）", [
+        ("library_auto", "工作库人物资产 · AI 自动挑最清晰/契合照（推荐）"),
         ("library_pick", "工作库人物资产 · 我自己挑编号"),
         ("user_new", "我自己发新人物图"),
         ("video_frame", "从正片视频自动抽帧")
@@ -318,6 +341,12 @@ def run_kickoff_gui(last_brand=None, out_path=None, test_headless=False):
                 "styles": list(g_cover_tpl.get_value()) if (cover_on and g_cover_mode.get_value() in ("template", "both")) else [],
                 "has_person": (g_cover_person.get_value() != "no") if cover_on else False,
                 "person_source": g_cover_src.get_value() if (cover_on and g_cover_person.get_value() != "no") else "none",
+                "ai_gen": {
+                    "person_pos": g_ai_pos.get_value(),
+                    "person_style": ai_person_var.get().strip(),
+                    "title_spec": ai_title_var.get().strip(),
+                    "visual_elements": ai_visual_var.get().strip(),
+                } if (cover_on and g_cover_mode.get_value() in ("ai-gen", "both")) else None,
             },
         }
         result.clear()

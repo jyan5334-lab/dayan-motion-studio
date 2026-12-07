@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- 大琰DAYAN Motion Studio 内置免额度极简封面样板（v1.19.0 定稿）
+     人物固定原图抠像放大占位 + 暖金轮廓光融底 + 1-2 行大标题 + 1 条高亮副标 + 极简 2 卡（SVG Logo + 进度条）
+     数据从 data.js (window.COVER.custom[c]) 读取，全面适配 3:4 竖版 / 4:3 / 16:9 横版 -->
+<link rel="stylesheet" href="fonts.css">
+<script src="fontlist.js"></script>
+<script src="data.js"></script>
+<script src="cover-kit.js"></script>
+<style>
+  @font-face { font-family: DMSSmiley; src: url(smiley.woff2); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #040914; overflow: hidden; }
+  #root {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 78% 66%, rgba(255, 162, 48, 0.20) 0%, transparent 65%),
+      radial-gradient(58% 55% at 22% 58%, rgba(36, 175, 255, 0.24) 0%, transparent 70%),
+      radial-gradient(90% 42% at 50% 0%, rgba(16, 62, 118, 0.62) 0%, transparent 75%),
+      linear-gradient(155deg, #040A16 0%, #09182E 52%, #040812 100%);
+  }
+  .grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(110, 195, 255, 0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110, 195, 255, 0.075) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(90% 85% at 50% 50%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(90% 85% at 50% 50%, #000 40%, transparent 100%);
+  }
+  .beam {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(52% 42% at 10% 8%, rgba(56, 215, 255, 0.26) 0%, rgba(56, 215, 255, 0.05) 45%, transparent 72%);
+  }
+  .bg-wm {
+    position: absolute; z-index: 1; pointer-events: none;
+    font-family: "Inter", "Arial Black", sans-serif; font-weight: 900;
+    color: rgba(160, 215, 255, 0.045); letter-spacing: -0.04em; line-height: 0.85; white-space: nowrap;
+  }
+  .horizon-glow {
+    position: absolute; z-index: 2; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 190, 72, 0.68) 0%, rgba(255, 138, 36, 0.28) 42%, transparent 72%);
+    filter: blur(26px);
+  }
+  .header { position: absolute; z-index: 6; display: flex; flex-direction: column; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    border-radius: 999px; border: 1.5px solid rgba(110, 220, 255, 0.45);
+    background: rgba(10, 28, 52, 0.78); color: #9EE8FF; font-weight: 800; letter-spacing: 0.14em;
+    box-shadow: 0 0 26px rgba(56, 200, 255, 0.20);
+  }
+  .title { font-weight: 900; line-height: 1.06; letter-spacing: -0.025em; }
+  .title .line1 { display: block; color: #FFFFFF; text-shadow: 0 4px 32px rgba(70, 205, 255, 0.42), 0 6px 18px rgba(0, 0, 0, 0.7); }
+  .title .line2 {
+    display: block; margin-top: 8px;
+    background: linear-gradient(92deg, #FFD24D 0%, #FF8A2B 55%, #FF4D2E 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 20px rgba(255, 115, 30, 0.36));
+  }
+  .sub-bar {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(90deg, #FBBF24 0%, #F59E0B 100%); color: #0B1220; font-weight: 900;
+    border-radius: 999px; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.38), inset 0 2px 0 rgba(255, 250, 220, 0.65);
+    white-space: nowrap;
+  }
+  .person-wrap { position: absolute; z-index: 4; pointer-events: none; }
+  .person-wrap img {
+    width: 100%; height: 100%; object-fit: contain; object-position: right bottom; display: block;
+    filter: drop-shadow(0 0 22px rgba(60, 200, 255, 0.35)) drop-shadow(-8px -6px 18px rgba(255, 178, 60, 0.42));
+  }
+  .cards-col { position: absolute; z-index: 5; display: flex; flex-direction: column; }
+  .glass-card {
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(16, 35, 62, 0.86), rgba(8, 17, 34, 0.92));
+    border: 1.5px solid rgba(105, 210, 255, 0.38);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+  }
+  .logos-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .logo-chip {
+    flex: 1; border-radius: 14px; background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex; align-items: center; justify-content: center; color: #E2F4FF; font-weight: 800;
+  }
+  .logo-chip img { width: 62%; height: 62%; object-fit: contain; }
+  .card-main { display: flex; align-items: center; justify-content: space-between; color: #FFFFFF; font-weight: 900; }
+  .card-main .hl { color: #38BDF8; }
+  .meter-title { color: #FFFFFF; font-weight: 900; }
+  .meter-row { display: flex; flex-direction: column; gap: 8px; }
+  .meter-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .meter-head .lbl { color: #CBD5E1; }
+  .meter-head .val-cyan { color: #34D399; }
+  .meter-head .val-gold { color: #FBBF24; }
+  .meter-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+  .meter-fill-cyan { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34D399, #38BDF8); box-shadow: 0 0 16px rgba(52, 211, 153, 0.65); }
+  .meter-fill-gold { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FBBF24, #FB7185); box-shadow: 0 0 16px rgba(251, 191, 36, 0.65); }
+  .cta-card {
+    border-radius: 20px; background: linear-gradient(95deg, rgba(25, 42, 68, 0.90), rgba(14, 24, 42, 0.94));
+    border: 1.5px solid rgba(251, 191, 36, 0.45); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    display: flex; align-items: center; gap: 14px; font-weight: 900; color: #FBBF24;
+  }
+  .cta-dot {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    background: #EF4444; box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.28), 0 0 18px #EF4444;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="grid"></div>
+  <div class="beam"></div>
+  <div class="bg-wm" id="wm">SKILL</div>
+  <div class="horizon-glow" id="hglow"></div>
+  <div class="header" id="hdr">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="title" id="ttl"></div>
+    <div class="sub-bar" id="sub"></div>
+  </div>
+  <div class="cards-col" id="cards"></div>
+  <div class="person-wrap" id="pwrap"></div>
+</div>
+<script>
+const D = KIT.boot(), W = KIT.W, H = KIT.H, V = KIT.V, px = KIT.px, root = KIT.root;
+(async () => {
+  await KIT.fonts();
+  const CN = (window.COVER_FONTS || []).map(f => `"${f}"`).concat(['"Alibaba PuHuiTi 3.0"', '"Source Han Sans SC"', '"Noto Sans CJK SC"', '"Microsoft YaHei"', 'sans-serif']).join(',');
+  root.style.fontFamily = CN;
+  document.getElementById('wm').textContent = D.watermark || 'AI · STUDIO';
+  document.getElementById('eyebrow').textContent = D.label || 'DAYAN MOTION STUDIO';
+
+  const lines = Array.isArray(D.title) ? D.title : String(D.title || '极简极客封面 / 自定义标题').split(/\s*[/\n]\s*/);
+  document.getElementById('ttl').innerHTML = `<span class="line1">${lines[0] || ''}</span>` + (lines[1] ? `<span class="line2">${lines[1]}</span>` : '');
+  document.getElementById('sub').textContent = D.sub || '极简排版 · 高点击率自媒体封面';
+
+  const cards = document.getElementById('cards');
+  const logos = (D.logos || ['CLAUDE', 'CODEX', 'GEMINI', 'GITHUB']).slice(0, 4);
+  const c1 = D.card1 || { left: '多平台', right: '→ 一句话出片' };
+  const c2 = D.card2 || { title: '核心能力', rows: [{ label: '动效库', val: '93+', pct: 92, tone: 'cyan' }, { label: '工程帧率', val: '60 FPS', pct: 80, tone: 'gold' }] };
+  cards.innerHTML = `
+    <div class="glass-card" style="padding:${px(V ? 18 : 22)}px ${px(V ? 20 : 24)}px">
+      <div class="logos-row">${logos.map(l => `<div class="logo-chip" style="height:${px(V ? 48 : 54)}px;font-size:${px(18)}px">${l.endsWith('.svg') ? `<img src="${l}">` : l}</div>`).join('')}</div>
+      <div class="card-main" style="font-size:${px(V ? 26 : 30)}px;margin-top:${px(14)}px"><span>${c1.left}</span><span class="hl">${c1.right}</span></div>
+    </div>
+    <div class="glass-card" style="padding:${px(V ? 18 : 22)}px ${px(V ? 20 : 24)}px">
+      <div class="meter-title" style="font-size:${px(V ? 27 : 30)}px;margin-bottom:${px(14)}px">${c2.title}</div>
+      ${(c2.rows || []).slice(0, 2).map(r => `<div class="meter-row" style="margin-top:${px(10)}px"><div class="meter-head" style="font-size:${px(V ? 22 : 24)}px"><span class="lbl">${r.label}</span><span class="val-${r.tone || 'cyan'}">${r.val}</span></div><div class="meter-track"><div class="meter-fill-${r.tone || 'cyan'}" style="width:${r.pct || 85}%"></div></div></div>`).join('')}
+    </div>
+    ${D.note ? `<div class="cta-card" style="padding:${px(V ? 15 : 17)}px ${px(V ? 18 : 22)}px;font-size:${px(V ? 23 : 26)}px"><span class="cta-dot"></span><span>${D.note}</span></div>` : ''}
+  `;
+
+  const wm = document.getElementById('wm'), hdr = document.getElementById('hdr'), eb = document.getElementById('eyebrow'), ttl = document.getElementById('ttl'), sub = document.getElementById('sub'), hg = document.getElementById('hglow'), pw = document.getElementById('pwrap');
+  if (V) {
+    Object.assign(wm.style, { fontSize: px(320) + 'px', left: px(-20) + 'px', top: px(430) + 'px' });
+    Object.assign(hdr.style, { left: px(44) + 'px', right: px(44) + 'px', top: px(46) + 'px', alignItems: 'center', textAlign: 'center' });
+    Object.assign(eb.style, { fontSize: px(20) + 'px', padding: `${px(7)}px ${px(20)}px`, marginBottom: px(16) + 'px' });
+    Object.assign(ttl.style, { fontSize: px(108) + 'px' });
+    Object.assign(sub.style, { fontSize: px(32) + 'px', padding: `${px(13)}px ${px(36)}px`, marginTop: px(20) + 'px', width: '94%' });
+    Object.assign(cards.style, { left: px(40) + 'px', top: px(510) + 'px', width: px(382) + 'px', gap: px(16) + 'px' });
+    Object.assign(hg.style, { right: px(-110) + 'px', bottom: px(170) + 'px', width: px(800) + 'px', height: px(400) + 'px' });
+    Object.assign(pw.style, { right: px(-135) + 'px', bottom: px(-14) + 'px', width: px(820) + 'px', height: px(870) + 'px' });
+  } else {
+    Object.assign(wm.style, { fontSize: px(300) + 'px', left: px(38) + 'px', top: px(340) + 'px' });
+    Object.assign(hdr.style, { left: px(56) + 'px', top: px(46) + 'px', width: Math.round(W * 0.56) + 'px', alignItems: 'flex-start', textAlign: 'left' });
+    Object.assign(eb.style, { fontSize: px(19) + 'px', padding: `${px(6)}px ${px(18)}px`, marginBottom: px(14) + 'px' });
+    Object.assign(ttl.style, { fontSize: px(108) + 'px' });
+    Object.assign(sub.style, { fontSize: px(30) + 'px', padding: `${px(12)}px ${px(32)}px`, marginTop: px(18) + 'px' });
+    Object.assign(cards.style, { left: px(56) + 'px', bottom: px(46) + 'px', width: Math.round(W * 0.49) + 'px', gap: px(14) + 'px' });
+    Object.assign(hg.style, { right: px(-60) + 'px', bottom: px(120) + 'px', width: px(900) + 'px', height: px(480) + 'px' });
+    Object.assign(pw.style, { right: px(-45) + 'px', bottom: px(-14) + 'px', width: Math.round(W * 0.52) + 'px', height: Math.round(H * 0.94) + 'px' });
+  }
+  if (KIT.PER) pw.innerHTML = `<img src="${KIT.PER.src}">`;
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => 0)));
+  requestAnimationFrame(() => requestAnimationFrame(() => { window.__coverReady = true; }));
+})();
+</script>
+</body>
+</html>

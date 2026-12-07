@@ -1215,9 +1215,12 @@ def cmd_kickoff(ns):
     print('   拿到答案后：dms.py scaffold … --wall-main "主行" --wall-sub "副行"')
     print('封面（视频设置问完后，最后问，分步；规则见 references/cover.md「开工时问的封面问题」）：')
     print('  第 3 步 · 6. 要不要封面（单独一个弹窗）：同时生成（默认）/ 不要封面（选不要，后面不问）')
-    print('  第 4 步 · 7. 封面怎么做（cover.mode）：参考图极客精简风·按文章/口播语义+人物资产自动设计（默认推荐，1套横竖+2-3张透气卡+氛围光，不再追问套数与风格方向）/ 用模板（A 手账 / B 科技 / C 电影）/ 两种都出 / 我发一张新参考封面')
+    print('  第 4 步 · 7. 封面怎么做（cover.mode）：')
+    print('     - 【主力推荐】AI 智能体定制生图版（ai-gen · 消耗生图额度）：横版+竖版双规格，只锁人脸五官不变，服装/手势/风格配色全随当前项目创意生成，且同选题横竖双版服装必须完全统一；大标题 1-2 行自适应，辅助元素不局限于固定卡片（Logo 环绕/3D道具/极简浮层等），文字极简（支持自定义：人物位置/动作服装/标题/视觉元素）')
+    print('     - 【备用省额度】内置免额度极简版（custom · 0 生图额度）：沿用固定人物原图抠像放大衬底 + 轮廓光融底，去掉多余文字墙、向 AI 版极简排版看齐')
+    print('     - 内置 3 套模板（template：A 手账 / B 科技 / C 电影）/ 两种都出（both）/ 我发一张新参考封面')
     print(f'     选了模板：先发样张（dms.py show 风格样张），回复正文贴 → {_md_image("封面风格样张", cover_img)}，再问 三种都出 / A / B / C（cover.styles）')
-    print('     选了默认自定义：直接按文章语义提炼主副标题 + 2-3张演示卡，进入第 5 步选人物（无需再问套数/方向）')
+    print('     选了 AI 定制生图或内置极简：直接进入第 5 步选人物（AI 版可选填定制项，留空则由 AI 按语义全权发挥）')
     print('  第 5 步 · 8. 封面有没有人物（模板和自定义都问）：有人物 / 没有人物（文字 + 背景版）')
     print('     有人物 → 9. 人物从哪来：工作库里的人物图（发总览图，让用户选编号或说"随意"由 AI 按每套风格挑动作）/ 我自己准备新图 / 从视频里自动挑（有真人出镜时）')
     ps = _find_people_sheet()
@@ -1255,12 +1258,23 @@ def cmd_lint(ns):
         elif miss: probs.append(f'字幕选了中英双语，还有 {len(miss)} 条没写英文 en，如「{miss[0][:16]}」：逐条翻译后写进 cuesFile 的 en 字段')
     elif sub.get('lang') not in (None, 'zh', 'zh-en', 'none'):
         probs.append(f"subtitles.lang 只能是 zh / zh-en / none，现在是 {sub.get('lang')}")
-    cv = E.get('cover') or {}   # v1.17 封面：模板 / 自定义 / 两种都出
+    cv = E.get('cover') or {}   # v1.19 封面：ai-gen 主力定制 / custom 内置免额度极简 / template / both
     if cv and cv.get('enabled') is not False:
         md = cv.get('mode', 'template')
-        if md not in ('template', 'custom', 'both'): probs.append(f'cover.mode 只能是 template / custom / both，现在是 {md}')
+        if md not in ('ai-gen', 'template', 'custom', 'both'): probs.append(f'cover.mode 只能是 ai-gen / template / custom / both，现在是 {md}')
+        if md == 'ai-gen':
+            ag = cv.get('ai_gen') or {}
+            pos = ag.get('person_pos')
+            if pos and pos not in ('auto', 'left', 'right', 'center'): probs.append(f'cover.ai_gen.person_pos 只能是 auto / left / right / center，现在是 {pos}')
+            if cv.get('photo'):
+                phs = cv['photo'] if isinstance(cv['photo'], list) else [cv['photo']]
+                for ph in phs:
+                    if ph and not (base / ph).exists(): probs.append(f'cover.photo 锁脸底图找不到：{ph}')
+            outs = ag.get('outputs') or {}
+            for k in ('landscape', 'portrait'):
+                if outs.get(k) and not (base / outs[k]).exists(): warns.append(f'cover.ai_gen.outputs.{k} 尚未生成或找不到：{outs[k]}')
         if md in ('custom', 'both'):
-            if not cv.get('custom'): probs.append('cover.mode 选了自定义，但 cover.custom 是空的：每一套写 {"name", "html", "photo", 文案…}（见 cover.md「自定义封面」）')
+            if not cv.get('custom'): probs.append('cover.mode 选了自定义，但 cover.custom 是空的：每一套写 {"name", "html", "photo", 文案…}（见 cover.md「内置免额度极简版」）')
             for k, c in enumerate(cv.get('custom') or []):
                 if not c.get('html') or not (base / c['html']).exists(): probs.append(f"cover.custom[{k}] 的 html 找不到：{c.get('html')}")
                 if c.get('photo') and not (base / c['photo']).exists(): probs.append(f"cover.custom[{k}] 的人物图找不到：{c['photo']}")

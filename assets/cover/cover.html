@@ -123,8 +123,8 @@ const asideItems = [];
 if (d.note) asideItems.push({ k: 'note' });
 const hasAside = asideItems.length > 0;
 let G;
-if (MODE === 'P') G = V ? { hx: 44, hy: 56, hw: W / u - 88, hh: 0.32 * H / u, ax: 44, aw: 0.42 * W / u, ab: 0.88 * H / u, max: 180, pw: 0.66, ph: 0.62 }
-                        : { hx: 0.04 * W / u, hy: 0.05 * H / u, hw: 0.54 * W / u, hh: 0.40 * H / u, ax: 0.04 * W / u, aw: 0.54 * W / u, ab: 0.94 * H / u, max: 165, pw: 0.50, ph: 0.92 };
+if (MODE === 'P') G = V ? { hx: 44, hy: 52, hw: W / u - 88, hh: 0.31 * H / u, ax: 44, aw: 0.43 * W / u, ab: 0.90 * H / u, max: 186, pw: 0.72, ph: 0.64 }
+                        : { hx: 0.04 * W / u, hy: 0.05 * H / u, hw: 0.56 * W / u, hh: 0.40 * H / u, ax: 0.04 * W / u, aw: 0.54 * W / u, ab: 0.94 * H / u, max: 170, pw: 0.54, ph: 0.94 };
 else if (V) G = { hx: 40, hy: 0.06 * H / u, hw: W / u - 80, hh: 0.44 * H / u, ax: 44, aw: W / u - 88, ab: 0.90 * H / u, max: 240, tight: 1 };
 else G = hasAside ? { hx: 0.04 * W / u, hy: 0.08 * H / u, hw: 0.56 * W / u, hh: 0.80 * H / u, ax: 0.62 * W / u, ay: 0.08 * H / u, aw: 0.34 * W / u, ab: 0.92 * H / u, max: 215, tight: 1 }
                   : { hx: 0.045 * W / u, hy: 0.10 * H / u, hw: 0.91 * W / u, hh: 0.78 * H / u, ax: 0.05 * W / u, aw: 0.90 * W / u, ab: 0.92 * H / u, max: 250, center: 1, tight: 1 };

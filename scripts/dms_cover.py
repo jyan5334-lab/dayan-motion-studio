@@ -295,15 +295,37 @@ def make_covers(P, brand, out=None, person='auto', frames=None):
     photos = cfg.get('photo') or cfg.get('photos')
     if isinstance(photos, str): photos = [photos]
     people = {}
-    mode = cfg.get('mode', 'template')   # v1.17：template 模板（A/B/C）/ custom 按口播自定义 / both 两种都出
-    if mode not in ('template', 'custom', 'both'): raise SystemExit(f'✗ cover.mode 只能是 template / custom / both，现在是 {mode}')
-    styles = [x for x in (cfg.get('styles') or ['A', 'B', 'C']) if x in 'ABC'] if mode != 'custom' else []
+    mode = cfg.get('mode', 'template')   # v1.19：ai-gen 主力定制生图 / custom 内置免额度极简 / template 模板（A/B/C）/ both 两种都出
+    if mode not in ('ai-gen', 'template', 'custom', 'both'): raise SystemExit(f'✗ cover.mode 只能是 ai-gen / template / custom / both，现在是 {mode}')
+    styles = [x for x in (cfg.get('styles') or ['A', 'B', 'C']) if x in 'ABC'] if mode in ('template', 'both') else []
     base_dir = Path(pj['edit']).parent if pj.get('edit') else P
     def find(p):
         f = Path(p); f = f if f.is_absolute() else (base_dir / f)
         if not f.exists(): f = P / p
         if not f.exists(): raise SystemExit(f'✗ 封面文件找不到：{p}')
         return f
+    if mode == 'ai-gen':
+        ag = cfg.get('ai_gen') or {}
+        outs = ag.get('outputs') or {}
+        p_in = outs.get('portrait')
+        l_in = outs.get('landscape')
+        files = []
+        for tag, raw in (('竖版3比4', p_in), ('横版16比9', l_in)):
+            if raw:
+                src_f = Path(raw) if Path(raw).is_absolute() else (base_dir / raw)
+                if not src_f.exists(): src_f = P / raw
+                if src_f.exists():
+                    dst_f = out / f'封面_AI定制_{tag}{src_f.suffix.lower() or ".png"}'
+                    if src_f.resolve() != dst_f.resolve(): shutil.copy2(src_f, dst_f)
+                    files.append(dst_f)
+                else:
+                    log(f'⚠ AI 定制封面尚未生成：{raw}')
+        if len(files) >= 2:
+            sheet(files[:2], out / '封面_总览.jpg')
+            log(f'AI 定制封面 {len(files)} 张已整理 → {out}')
+        else:
+            log('AI 定制生图模式（cover.mode = "ai-gen"）：请由智能体按 cover.md 调用生图模型生成横竖双版（锁脸且服装严格统一），写入 cover.ai_gen.outputs')
+        return files
     customs = []
     if mode in ('custom', 'both'):
         import numpy as np
@@ -350,6 +372,9 @@ def make_covers(P, brand, out=None, person='auto', frames=None):
     if not cfg: log('edit.json 没写 "cover"：标题用片名自动拆两行（', ' / '.join(data['title']), '），交付前建议补上 cover 文案')
     (wk / 'data.js').write_text('window.COVER=' + json.dumps(data, ensure_ascii=False) + ';', encoding='utf-8')
     shutil.copy(ROOT / 'assets' / 'cover' / 'cover.html', wk / 'cover.html'); shutil.copy(ROOT / 'assets' / 'cover' / 'cover-kit.js', wk / 'cover-kit.js')
+    if (ROOT / 'engine' / 'logos').exists():
+        (wk / 'logos').mkdir(exist_ok=True)
+        for lg in (ROOT / 'engine' / 'logos').glob('*.svg'): shutil.copy(lg, wk / 'logos' / lg.name)
     jobs = [{'page': 'cover.html', 'q': f's={s}', 'name': f'封面_{s}_{NAMES[s]}'} for s in styles]
     jobs += [{'page': c['page'], 'q': f'c={i}', 'name': f"封面_自定义{i + 1}_{re.sub(r'[^0-9A-Za-z一-鿿]+', '', c.get('name') or '') or i + 1}"} for i, c in enumerate(customs)]
     (wk / 'jobs.json').write_text(json.dumps(jobs, ensure_ascii=False), encoding='utf-8')
