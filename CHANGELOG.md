@@ -1,5 +1,29 @@
 # 更新记录
 
+- **1.21.0**（2026-12-09 二次可编辑工程包新增「剪映专业版原生可编辑草稿」直出 + `--codec png` 无损轻量透明 `.mov`，剪映 11.9.3 实测全轨通过）：
+  - **新增剪映原生草稿导出器（`scripts/dms_jianying.py` + `scripts/dms_export.py`）**：
+    - `dms.py export` 在保留 Premiere / 达芬奇 FCP7 XML 的基础上，自动在交付包中生成 **`剪映草稿/<标题>_剪映草稿/`**（明文标准 `draft_content.json` + `draft_meta_info.json` + `draft_cover.jpg`，经剪映 11.9.3 实测直接加载全轨无报错）；
+    - 自动编排全套独立可编辑轨道：**V0 隐藏备用纯口播原片**（点亮即可随时露出真人替换局部包装）、**V1 按 `timeline.json` 分镜精确切段的无字幕主画面**、**V2 分镜切段透明动效层**（存在透明 `.mov` 时自动上轨）、**A1 人声 / A2 音效 / A3 配乐独立 48kHz WAV 音轨**、**T1 中文 + T2 英文剪映原生可双击改字双语字幕轨**；
+    - 随包生成便携式 **`一键导入剪映.bat`**（自动探测本机剪映草稿目录并重写所有素材为当前真实路径，工程包移动到任意盘符/电脑均不丢素材），同时为 `dms.py export` 新增 **`--install-jianying`** 与 **`--jianying-dir`** 参数支持导出即直装进剪映草稿库。
+  - **升级透明动效层编码（`scripts/render.mjs` + `scripts/dms.py overlay`）**：
+    - 新增 **`--codec png`**（无损 RGBA PNG-in-MOV，直接 `-c:v copy` 零重编码封装，剪映 11.9.3 实测 100% 透明不黑底且体积仅为 ProRes 4444 的 1/4），淘汰旧版文档对剪映推荐 `.webm` 的容易黑底做法。
+  - **文档与版本同步**：`SKILL.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`package.json` 同步升级至 `v1.21.0`。
+
+- **1.20.0**（2026-12-09 跨模型通用实拍图与视频节选取材体系 + 硬边界第 11–15 条代码级硬门禁 + 11 套原创 Canvas 2D / SVG 语义动效沉淀入库）：
+  - **去掉“AI 视频生成”依赖，固化跨模型通用「联网找真实图片 + 视频节选」规则（`references/sourcing.md` / `SKILL.md` / `AGENTS.md` / `references/orchestration.md`）**：
+    - 彻底不依赖任何模型自带的 AI 视频生成能力，保证 Claude / Codex / Antigravity / WorkBuddy / 豆包表现一致；
+    - 新增「宏观 / 微观 / 科学 / 城市 / 抽象意象」三级取材链路：① 优先联网获取 **CC0 / 公有领域 / 官方 3–8 秒静音视频节选**（Pexels / Pixabay / Coverr / NASA / ESA / YouTube 官方频道）；② 其次使用 **Wikimedia Commons / NASA / 官方高清实拍图**配平滑推镜；③ 无合适实拍或网络受限时，**严禁退回文字卡片**，必须启用或现写高精 Canvas 2D / SVG 语义动画演活画面；所有外采素材统一登记进 `素材来源.json`。
+  - **新增执行硬边界第 11–15 条并锁死进 `scripts/dms.py`（`lint` + `direct` 代码级硬拦截）**：
+    - **第 11 条 · 反文字卡堆叠与反“大框小字”**：`direct` 新增 **【文字卡堆叠过度】**（泛用纯文字卡作主画面的段落占比硬封顶 `≤ 35%`）；`lint` 新增硬拦截 `number` 填入非数字空壳词（如 `CEO`/`AI`/`核心`/`H1`）；
+    - **第 12 条 · 评论与长文截图完整无裁切**：`direct` 智能区分软件操作录屏与原文阅读截图（网友评论、AI 完整回答、公告长文），豁免原文 `fit: "contain"` 全图展示，并新增 **【原文截图裁切】** 拦截对原文图盲目施加 `zoom > 1.2`；
+    - **第 13 条 · 开篇节奏与呼吸感（禁 1–2s 闪切）**：有真人首选第 0 秒真人直出 + 局部抠像背后巨字（`fx-depth-word` + `personFront: true`）；`lint` 硬拦无真人开篇纯标题段 `dur < 2.2s` 闪切消失；
+    - **第 14 条 · 单行横排与工程防呆**：标题/标签能单行不换行、能横排不竖排；`lint` 硬拦引用顶层 `media` 表资源漏写 `@` 前缀（防渲染透明空白框）及 `glow-quote` 进矮框（`h ≤ 0.16`）未显式设 `size ≤ 28`；
+    - **第 15 条 · 渲染前 24 帧接触表双重验收**：≥ 2 分钟长片跑 60fps 最终渲染前，必须先出 24 帧 `stills/contact.jpg`，Agent 逐帧目视查错后再交用户确认放行。
+  - **新增 11 套高精语义动效入库（全过四画幅 `effect check` + `editcheck` 0 error / 0 warn，动效库增至 105 个）**：
+    - `fx-venn-insight`、`fx-title-dock`、`fx-ai-wave-rise`、`fx-code-flow-live`、`fx-cosmos-science`、`fx-crutch-vs-engine`、`fx-prompt-dispatch`、`fx-editorial-doc`、`fx-watershed-ridge`、`fx-human-ai-loop`、`fx-digital-tribute`；
+    - 同步重建 [effects/index.json](effects/index.json)（105 个动效）与 [references/catalog.md](references/catalog.md)（共 479 项：组件 40 · 动效库 105 · 原卡 334）。
+  - **文档与版本全面同步**：`SKILL.md`、`AGENTS.md`、`references/sourcing.md`、`references/orchestration.md`、`README.md`、`CHANGELOG.md`、`package.json` 同步升级至 `v1.20.0`。
+
 - **1.19.2**（2026-12-07 恢复随仓内置 `dayan-library.html` 334 张原卡库 + 接通全库联合召回）：
   - **恢复并随仓随附原卡总库（`assets/dayan-library.html`）**：补回完整内置原卡库（含 328 张原卡 + 6 张 JS 平台界面包装件，已统一脱敏 `@XXX1` 占位），解除先前“不随仓库分发”限制，开箱即可直接运行 `dms.py card <卡号>` 预览样张并写 `replace` 替换表嵌入成片。
   - **修复全库召回断层（`scripts/dms_catalog.py` / `scripts/dms.py`）**：

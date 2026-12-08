@@ -1,5 +1,5 @@
 {
-"count": 93,
+"count": 105,
 "effects": [
 {
 "code": "01-01",
@@ -98,6 +98,23 @@
 "example": "{\"brand\": \"antigravity\", \"eyebrow\": \"GOOGLE ANTIGRAVITY\", \"line0\": \"谷歌反重力新手调教指南\", \"line1\": \"黄金设置 & 避坑指南\", \"line2\": \"六项神仙设置\", \"tags\": [{\"t\": \"沙箱锁目录\", \"icon\": \"lo"
 },
 {
+"code": "01-08",
+"id": "fx-title-dock",
+"name": "开篇大标题平滑停靠",
+"stage": "01",
+"use": "视频开篇让观众彻底看清主标题与副标题，随后不硬切消失，而是平滑缩小停靠到画面左上/右上角陪伴真人全屏开场",
+"props": "",
+"triggers": [
+"开场标题",
+"主题停靠",
+"片头承接",
+"大标题缩小"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"eyebrow\": \"AI ERA · DEEP DIALOGUE\", \"title\": \"AI 时代，人该何去何从？\", \"sub\": \"实测 6 大主流平台 · 7 个 AI 的深度回答\", \"tags\": [\"90后深度对谈\", \"6平台真实测评\", \"网友清醒共鸣\"], \"dockAt\": 2.6, \"do"
+},
+{
 "code": "02-01",
 "id": "fx-donut",
 "name": "环形占比",
@@ -176,6 +193,24 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"title\": \"后台配额异常消耗监控\", \"from\": 78, \"to\": 0, \"startTime\": \"23:00 睡前\", \"midTime\": \"03:15 死循环偷跑\", \"endTime\": \"08:00 睡醒\", \"culprit\": \"后台常驻 + 定时任务 / 子智能体卡死循环\", \"ale"
+},
+{
+"code": "02-07",
+"id": "fx-ai-wave-rise",
+"name": "AI 浪潮跃升曲线",
+"stage": "02",
+"use": "展示从上半年起步平缓到短短三四个月行业指数级爆发、各大主流 AI 平台同期点亮跃迁的动态能量波形动画",
+"props": "",
+"triggers": [
+"行业变天",
+"全面爆发",
+"百花齐放",
+"上半年下半年",
+"指数级"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"短短 3–4 个月 · 全球 AI 生产力跨代爆发\", \"leftLabel\": \"今年上半年 · 尚不完美\", \"rightLabel\": \"下半年 · 全面爆发\", \"nodes\": [{\"name\": \"豆包工作\", \"tag\": \"国内效率\", \"color\": \"#38BDF8\"}, {"
 },
 {
 "code": "02-09",
@@ -286,6 +321,23 @@
 "status": "experimental",
 "presets": {},
 "example": "{\"brand\": \"claude\", \"name\": \"Claude\", \"vendor\": \"Anthropic\", \"flipAt\": 1.45, \"front\": {\"badge\": \"红榜\", \"title\": \"代码 · 前端第一\", \"sub\": \"智力顶级，复杂工程主力\", \"points\": [\"前端"
+},
+{
+"code": "03-08",
+"id": "fx-crutch-vs-engine",
+"name": "拐杖与协同引擎隐喻",
+"stage": "03",
+"use": "讲到不要把 AI 当成甩掉脑子的拐杖/重度依赖，而要当成辅助工具跑出良性循环时的物理隐喻动态动画",
+"props": "",
+"triggers": [
+"拐杖",
+"重度依赖",
+"辅助工具",
+"良性循环"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"别把 AI 当甩掉脑子的拐杖 · 跑出人机良性循环\", \"leftTitle\": \"✗ 思维拐杖 · 能力退化\", \"rightTitle\": \"✓ 辅助引擎 · 良性循环\"}"
 },
 {
 "code": "04-01",
@@ -440,6 +492,101 @@
 "firewall": "讲大厂接口底层带着自家产品标识、把外部智能体限制为只读军师而将核心写权限锁死在自家生态时使用"
 },
 "example": "{\"mode\": \"guillotine\", \"brand\": \"douyin\", \"title\": \"douyin-open-cli 权限连夜拉闸透视\", \"pill\": \"ERR 28001056 · API已下线\", \"endpoint\": \"12.03 23:00 满血上线  →  v1.0.12 不到24h腰"
+},
+{
+"code": "04-13",
+"id": "fx-venn-insight",
+"name": "双圆交汇洞察",
+"stage": "04",
+"use": "讲两种核心能力的交汇点、跨界融合或复合型人才定义（如技术洞察与人性共情交汇、看见拐角之外）",
+"props": "",
+"triggers": [
+"交汇点",
+"既具备",
+"又拥有",
+"跨界融合",
+"技术与人性",
+"拐角之外",
+"复合能力"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"kicker\": \"黄仁勋 · 聪明人的定义\", \"left\": {\"title\": \"技术洞察\", \"sub\": \"敏锐 · 扎实\"}, \"right\": {\"title\": \"人性共情\", \"sub\": \"温度 · 深刻\"}, \"center\": \"交汇点\", \"points\": [{\"t\": \"看懂桌面上的规"
+},
+{
+"code": "04-14",
+"id": "fx-cosmos-science",
+"name": "生命科学与黑洞宇宙推演",
+"stage": "04",
+"use": "讲到生命科学、基因 DNA、天文学、黑洞、宇宙深处推演计算或百年科学难题被 AI 极短时间算通时的电影级 Canvas 2D 科学动画",
+"props": "",
+"triggers": [
+"生命科学",
+"基因",
+"天文学",
+"黑洞",
+"宇宙",
+"手算",
+"算通"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"mode\": \"dna-cosmos\", \"title\": \"微观生命基因 × 宏观黑洞宇宙推演\", \"leftTag\": \"生命科学 · DNA 双螺旋\", \"rightTag\": \"天文学 · 黑洞引力推演\"}"
+},
+{
+"code": "04-15",
+"id": "fx-human-ai-loop",
+"name": "人机双循环校验引擎",
+"stage": "04",
+"use": "讲到人机双循环、与 AI 协作时不断校验踢掉幻觉、反向吸收长处、取之 AI 用之 AI 的可视化闭环动画",
+"props": "",
+"triggers": [
+"人机双循环",
+"踢掉幻觉",
+"不断校验",
+"吸收长处",
+"取之AI"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"第二道分水岭 · 人机双循环进化引擎\", \"foot\": \"清晰引导 → 校验踢掉幻觉 → 吸收长处反哺自己\"}"
+},
+{
+"code": "04-16",
+"id": "fx-prompt-dispatch",
+"name": "多模型同题广播与收敛",
+"stage": "04",
+"use": "讲到把同一个问题原封不动问多个 AI 模型，性格逻辑各异但底层结论惊人一致时的神经光束广播与收敛动画",
+"props": "",
+"triggers": [
+"原封不动",
+"同题实测",
+"惊人一致",
+"六个平台",
+"七个模型"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"prompt\": \"AI 时代，人该何去何从？\", \"conclusion\": \"底层结论 · 惊人一致\"}"
+},
+{
+"code": "04-17",
+"id": "fx-watershed-ridge",
+"name": "三道分水岭地形跃升",
+"stage": "04",
+"use": "讲到普通人的三道分水岭（用与不用 / 人机双循环 / 硬实力与实战经验）或能力阶梯拉开差距时的等高线山脊动态地形图",
+"props": "",
+"triggers": [
+"分水岭",
+"三道分水岭",
+"第一道",
+"第三道",
+"小白和老手",
+"拉高上限"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"stage\": 0, \"title\": \"AI 时代 · 普通人的三道分水岭\", \"sub\": \"用与不用 → 人机双循环 → 硬实力与实战经验\"}"
 },
 {
 "code": "05-01",
@@ -709,6 +856,24 @@
 "example": "{\"mode\": \"profile\", \"name\": \"AI实战工坊\", \"handle\": \"ID: AI_STUDIO_01\", \"bannerTitle\": \"全场景 AI 实战 · 效率进阶\", \"bannerTags\": [\"01 办公自动化提效\", \"02 AI 工作流拆解\", \"03 智能体实战技巧\"]"
 },
 {
+"code": "07-09",
+"id": "fx-digital-tribute",
+"name": "数字世界微光致敬",
+"stage": "07",
+"use": "讲到庞大的数字世界由人类亲手缔造、荣耀永远属于普通劳动者时的 3D 点阵数字地球微光汇聚电影级动画",
+"props": "",
+"triggers": [
+"数字世界",
+"人类缔造",
+"普通劳动者",
+"荣耀属于",
+"智慧结晶"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"荣耀永远属于创造它的普通劳动者\", \"sub\": \"庞大的数字世界 · 终究由人类亲手缔造\"}"
+},
+{
 "code": "08-01",
 "id": "fx-glitch-hit",
 "name": "故障闪切",
@@ -970,6 +1135,41 @@
 "example": "{\"brand\": \"antigravity\", \"title\": \"迁移方案确认 · 本地配置\", \"quote\": \"所有迁移产物只写入独立插件目录，完全不影响原有工作流，随时可一键移除。\", \"hl\": \"零改动原文件 · 随时一键还原\", \"tags\": [{\"t\": \"独立沙箱隔离\", \"hl\": true}"
 },
 {
+"code": "09-13",
+"id": "fx-code-flow-live",
+"name": "代码自检与工作流实演",
+"stage": "09",
+"use": "讲到 AI 写代码、写完自己跑校验、搭工作流、把复杂劳动全自动化时，用双屏拟真编码+绿勾自测+节点光束流转动画演出来",
+"props": "",
+"triggers": [
+"写代码",
+"跑校验",
+"工作流",
+"自动化",
+"无所不能"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"AI 全栈闭环 · 编码 · 自检 · 自动化工作流\", \"checks\": [\"语法与类型校验 PASS\", \"单元测试 12/12 PASS\", \"自动部署工作流 DONE\"], \"nodes\": [\"需求解析\", \"自动编码\", \"闭环校验\", \"工作流编排\", \"自动交付\"]}"
+},
+{
+"code": "09-14",
+"id": "fx-editorial-doc",
+"name": "完整原文高清展示框",
+"stage": "09",
+"use": "完整高清呈现网友评论截图或 AI 完整回答原文，绝不乱放大裁切文字，配合顶部极简出处眉标与底部单行精炼提炼句",
+"props": "",
+"triggers": [
+"评论原文",
+"完整截图",
+"真实回答",
+"原文展示"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"kicker\": \"真实评论 · @Wait True~\", \"badge\": \"原文完整呈现\", \"caption\": \"不让 AI 接替大脑，不让幻觉代替思考\"}"
+},
+{
 "code": "10-01",
 "id": "fx-bg-aurora",
 "name": "极光流动",
@@ -1183,6 +1383,33 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"x\": 0.2, \"y\": 0.2, \"title\": \"DAYAN 技能\", \"sub\": \"口播剪辑 · v1.9\", \"price\": \"¥0 开源\", \"code\": \"DMS-2026-1117\", \"side\": \"right\"}"
+},
+{
+"code": "11-09",
+"id": "fx-orbit-cards",
+"name": "3D星环旋转抽卡",
+"stage": "11",
+"use": "口播串讲多个知识点、模块、功能或案例时（按实际语义动态生成3到12张卡，绝不凑数）：有人出镜时卡片在人物身后沿3D椭圆星环旋转并按口播抽离至安全侧放大聚焦+金色粒子标题联动；无真人时围绕中心产品Logo或事件标识做真3D前后穿插环绕并按口播抽卡聚焦",
+"props": "mode:'hub'(无人绕中心标识,默认)|'person'(有人绕人,须配scene.personFront:true)；hub:{brand 官方Logo, img, title 核心事件/产品名, sub, color}（hub模式必填）；items:[{title 知识点名, sub 副标, tag 短标, brand 官方Logo, img 真实截图, color, at|cue 抽卡时刻, dur 停留秒数, focusTitle 联动大字, highlight:[x,y,w,h]}]（数量严格等于当前口播知识点数，推荐3-8张，上限12张，严禁凑空卡）；focusSide:'left'(默认)|'right'|'center'(仅hub)；speed 公转角速度(默认0.48)；showHeading 是否显示金沙粒子联动大字(默认true)",
+"triggers": [
+"旋转卡片",
+"星环",
+"依次看",
+"从界面开始",
+"这几个模块",
+"这几个功能",
+"几个核心点",
+"几个知识点",
+"逐个拆解",
+"全景展示"
+],
+"status": "experimental",
+"presets": {
+"person-orbit": "有真人出镜且 scene.personFront:true 时：卡片在抠像人物双肩背后绕 3D 椭圆旋转，说到哪点就抽卡至左侧放大 + 上方金色粒子大字",
+"hub-orbit": "无真人纯口播时：围绕中心产品 Logo/事件标识做真 3D 前后穿插旋转，说到哪点抽卡至左侧放大聚焦 + 上方金色粒子大字",
+"hub-center": "无真人全景拆解/开场盘点时：卡片绕中心标识前后穿插公转，说到哪点直接推至正前方 C 位放大聚焦，中心标识退后让位"
+},
+"example": "{\"mode\": \"hub\", \"focusSide\": \"left\", \"speed\": 0.48, \"showHeading\": true, \"hub\": {\"brand\": \"antigravity\", \"title\": \"Antigravity\", \"sub\": \"核心能力全景\"}, \"items\": [{\"b"
 },
 {
 "code": "12-01",

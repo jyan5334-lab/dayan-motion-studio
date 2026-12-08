@@ -1,0 +1,329 @@
+/* 3D星环旋转抽卡（fx-orbit-cards）— 双模（person绕人 / hub绕中心标识）+ 动态语义抽卡 + 金沙粒子大字 */
+.fx-orbit-cards {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.fx-orbit-cards .oc-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 34% at 50% 56%, rgba(56, 189, 248, 0.14), transparent 72%),
+    radial-gradient(40% 24% at 50% 54%, rgba(167, 139, 250, 0.10), transparent 76%);
+}
+
+.fx-orbit-cards.is-person .oc-stage {
+  background: radial-gradient(68% 36% at 50% 58%, rgba(56, 189, 248, 0.08), transparent 72%);
+}
+
+/* 中心世界标识（mode: "hub"） */
+.fx-orbit-cards .oc-hub {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(26cqw, 34cqh);
+  min-width: 144px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqh;
+  z-index: 50;
+  will-change: transform, opacity;
+}
+
+.fx-orbit-cards .oc-hub-core {
+  position: relative;
+  width: min(14cqw, 20cqh);
+  height: min(14cqw, 20cqh);
+  min-width: 66px;
+  min-height: 66px;
+  border-radius: 26%;
+  background: radial-gradient(circle at 30% 24%, rgba(36, 56, 90, 0.96), rgba(9, 14, 26, 0.98) 72%);
+  border: 1.8px solid rgba(125, 211, 252, 0.58);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.68),
+    0 0 38px var(--oc-hub-glow, rgba(77, 163, 255, 0.36)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fx-orbit-cards .oc-hub-logo {
+  width: 58%;
+  height: 58%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px rgba(56, 189, 248, 0.35));
+}
+
+.fx-orbit-cards .oc-hub-mono {
+  font: 900 min(5.4cqw, 7.2cqh)/1 var(--f-title);
+  color: #F8FAFC;
+  letter-spacing: 0.04em;
+}
+
+.fx-orbit-cards .oc-hub-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45cqh;
+  padding: 0.9cqh 1.6cqw;
+  border-radius: 12px;
+  background: rgba(8, 13, 24, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.30);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.fx-orbit-cards .oc-hub-title {
+  font: 900 min(2.8cqw, 3.3cqh)/1.18 var(--f-title);
+  color: #FFFFFF;
+  width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.fx-orbit-cards .oc-hub-sub {
+  font: 700 min(1.65cqw, 2.0cqh)/1.25 var(--f-body);
+  color: #CBD5E1;
+  width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 3D 轨道卡片 */
+.fx-orbit-cards .oc-card {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  border-radius: min(1.8cqmin, 14px);
+  background: linear-gradient(160deg, #162136 0%, #0B111E 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  border-bottom: 3px solid var(--c-accent, #38BDF8);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  will-change: transform, opacity, filter;
+}
+
+.fx-orbit-cards .oc-card.is-focus {
+  border-width: 2px;
+  border-color: var(--c-accent, #38BDF8);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.80),
+    0 0 38px rgba(56, 189, 248, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+.fx-orbit-cards .oc-c-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8cqw;
+  padding: 0.95cqh 1.2cqw;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: min(1.6cqmin, 12px) min(1.6cqmin, 12px) 0 0;
+  flex-shrink: 0;
+}
+
+.fx-orbit-cards .oc-c-dots {
+  display: inline-flex;
+  gap: 0.42cqmin;
+  flex-shrink: 0;
+}
+
+.fx-orbit-cards .oc-c-dots i {
+  width: 0.72cqmin;
+  height: 0.72cqmin;
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  display: block;
+}
+.fx-orbit-cards .oc-c-dots i:nth-child(1) { background: #FF5F56; }
+.fx-orbit-cards .oc-c-dots i:nth-child(2) { background: #FFBD2E; }
+.fx-orbit-cards .oc-c-dots i:nth-child(3) { background: #27C93F; }
+
+.fx-orbit-cards .oc-c-tag {
+  font: 800 min(1.45cqw, 1.8cqh)/1.1 var(--f-body);
+  padding: 0.25em 0.62em;
+  border-radius: 999px;
+  background: var(--c-accent, #38BDF8);
+  color: #09101D;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 有真实截图时的展示区 */
+.fx-orbit-cards .oc-c-media {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #070B14;
+  overflow: hidden;
+}
+
+.fx-orbit-cards .oc-c-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fx-orbit-cards .oc-c-hlbox {
+  position: absolute;
+  border: 2.5px solid #F97316;
+  border-radius: 6px;
+  background: rgba(249, 115, 22, 0.14);
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.55);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* 无截图时的高定暗黑 UI 卡片主体（零手画线、零裁切） */
+.fx-orbit-cards .oc-c-ui {
+  flex: 1;
+  min-height: 0;
+  padding: 1.25cqh 1.4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.85cqh;
+  box-sizing: border-box;
+}
+
+.fx-orbit-cards .oc-c-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-width: 0;
+}
+
+.fx-orbit-cards .oc-c-icon {
+  width: min(3.4cqw, 4.4cqh);
+  height: min(3.4cqw, 4.4cqh);
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 24%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fx-orbit-cards .oc-c-icon img {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+
+.fx-orbit-cards .oc-c-ttl {
+  font: 900 min(2.25cqw, 2.85cqh)/1.2 var(--f-title);
+  color: #FFFFFF;
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.fx-orbit-cards .oc-c-sub {
+  font: 700 min(1.42cqw, 1.85cqh)/1.34 var(--f-body);
+  color: #CBD5E1;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 截图底部标题条 */
+.fx-orbit-cards .oc-c-foot {
+  padding: 0.85cqh 1.2cqw;
+  background: rgba(9, 14, 26, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqh;
+  flex-shrink: 0;
+}
+
+.fx-orbit-cards .oc-c-foot-t {
+  font: 800 min(1.85cqw, 2.3cqh)/1.18 var(--f-title);
+  color: #FFFFFF;
+  word-break: break-word;
+}
+
+.fx-orbit-cards .oc-c-foot-s {
+  font: 700 min(1.32cqw, 1.68cqh)/1.2 var(--f-body);
+  color: #94A3B8;
+  word-break: break-word;
+}
+
+/* 抽卡联动大字（暖金大号 + 内部附着金色微粒） */
+.fx-orbit-cards .oc-heading-wrap {
+  position: absolute;
+  z-index: 130;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 44cqw;
+}
+
+.fx-orbit-cards.is-focus-right .oc-heading-wrap {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.fx-orbit-cards.is-focus-center .oc-heading-wrap {
+  align-items: center;
+  text-align: center;
+  max-width: 78cqw;
+}
+
+.fx-orbit-cards .oc-heading-pill {
+  position: relative;
+  padding: 0.65cqh 1.8cqw;
+  border-radius: 12px;
+  background: rgba(8, 13, 24, 0.94);
+  border: 1.5px solid rgba(254, 240, 138, 0.62);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 24px rgba(253, 224, 71, 0.18);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.fx-orbit-cards .oc-heading-txt {
+  font: 900 min(5.4cqw, 6.8cqh)/1.12 var(--f-title);
+  color: #FEF08A;
+  letter-spacing: 0.03em;
+  display: block;
+  word-break: break-word;
+}
+
+/* 金色消散微粒层（作为 heading-pill 的子元素附着，0 editcheck 告警） */
+.fx-orbit-cards .oc-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.fx-orbit-cards .oc-sparks i {
+  position: absolute;
+  border-radius: 50%;
+  background: #FDE047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.9);
+  opacity: 0;
+  will-change: transform, opacity;
+}

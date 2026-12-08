@@ -23,7 +23,14 @@
 - **先找现成的**（catalog），找不到再现做；现做的动效要画"这一句话里的那个东西"，不要做通用面板。
 - **行业模板包**：`dms.py pack list` 看本机装了哪些包；选题属于那个行业就在 edit.json 写 `"packs": ["包名"]`（scaffold 加 `--packs`），模板写 `"template": "<包名>:<模板 id>"`。新动效通用的存主库，行业专属的 `effect new --pack <包名>`。规范见 `references/motion-templates.md`。
 - **剪辑台能改、改了不坏**：新动效按 `references/editable.md` 十条做（连线用 `DMS.link` 自动跟随、装饰做成被装饰元素的子元素、文字自适应不出框、flex / grid 互相让位、数字和图形同参数、可编辑元素写 `data-edit`），`effect check` 自带可编辑性体检，不通过不能入库；用户丢来的卡片 / 动效先升级再入库。
-- **328 张原卡（`dayan` 组件）与 94 个动效协同混用（原则：优先高质量，绝不强行匹配）**：`assets/dayan-library.html` 已随仓库完整随附，默认 `dms.py catalog` 与 `--batch` 均开启全库联合召回（`src='all'`，同时检索 40 个组件 + 94 个动效 + 334 张原卡）；**编排时永远把视觉质量与语义贴合放第一位——只有原卡板式真正贴合当前口播与画幅且对比度/密度达标时才调用，严禁为了“用原卡”而强行凑数匹配**；选用时须跑 `dms.py card <卡号>` 列出样板字，用 `replace` 全部换成本期口播内容后看样张核对。
+- **328 张原卡（`dayan` 组件）与 105 个动效协同混用（原则：优先高质量，绝不强行匹配）**：`assets/dayan-library.html` 已随仓库完整随附，默认 `dms.py catalog` 与 `--batch` 均开启全库联合召回（`src='all'`，同时检索 40 个组件 + 105 个动效 + 334 张原卡）；**编排时永远把视觉质量与语义贴合放第一位——只有原卡板式真正贴合当前口播与画幅且对比度/密度达标时才调用，严禁为了“用原卡”而强行凑数匹配**；选用时须跑 `dms.py card <卡号>` 列出样板字，用 `replace` 全部换成本期口播内容后看样张核对。
+- **跨模型通用素材与第 11–15 条硬边界（2026-12-09 v1.20.0 锁死进 `lint` + `direct`）**：
+  1. **去 AI 生视频，改为联网真实图片 + 免版权/官方视频节选**：不依赖任何 AI 视频生成模型；宏观/微观/科学/抽象意象优先联网取 Pexels/Pixabay/Coverr（CC0）、NASA/ESA、YouTube 官方科普 3–8 秒静音视频节选或 Wikimedia/NASA 实拍图（登记 `素材来源.json`，挂载 `media` 必带 `@` 前缀）；拿不到则用或现做高精 Canvas 2D / SVG 语义动画，严禁退回文字卡；
+  2. **第 11 条 · 反文字卡堆叠 & 反“大框小字”**：泛用纯文字卡（`checklist`/`chips`/`flow`/`compare`/`stamp`/`number`/`title`/`quote` 等）作主画面的段落全片占比**硬封顶 ≤ 35%**（`direct`【文字卡堆叠过度】硬拦）；`number` 仅放真实数字，严禁塞 `CEO`/`核心`/`H1` 空壳词（`lint` 硬拦）；
+  3. **第 12 条 · 评论与长文截图完整无裁切**：操作录屏继续局部 `zoom` 放大居中；网友评论、AI 完整回答、公告长文一律 `fit: "contain"` + `selfZoom: true`（或 `fx-editorial-doc`）全文展示，严禁盲目放大裁切（`direct` 自动区分并拦截）；
+  4. **第 13 条 · 开篇呼吸感（禁 1–2s 闪切）**：有真人首选第 0 秒真人直出 + 局部抠像背后巨字（`fx-depth-word` + `personFront: true`）；纯标题开场至少停留 ≥ 2.5s 并推荐配合 `fx-title-dock` 停靠边角（`lint` 硬拦无真人开篇纯标题段 `< 2.2s`）；
+  5. **第 14 条 · 单行横排 & 工程防呆**：标题/标签能单行绝不换行、能横排绝不竖排；`media` 引用顶层 `media` 表必带 `@` 前缀、`glow-quote` 矮框（`h ≤ 0.16`）必显式设 `size ≤ 28`（`lint` 硬拦）；
+  6. **第 15 条 · 2 分钟以上长片渲染前 24 帧接触表双检**：最终 60fps 渲染前必出 24 帧 `stills/contact.jpg`，Agent 先逐帧目视排查空白框/`undefined`/切人头/压字，再发用户确认后才启动渲染。
 - **密度**：每分钟至少 15–20 个动效；一两句话（4–10 秒）换一次画面；每分钟 2–3 种背景，文字墙换皮肤（`look: "wall-jade"` 等 16 套）。
 - **必须看图**：`stills` 出接触表后逐张看；`plan` 看编排单；`direct` 导演检查做到 0 条建议；`sweep` 0 报错，然后才能 `render`。
 - **主体要大、字要清楚，前景与背景严禁近色（死规则，2026-12-07 v1.19.1 锁死进引擎与双门禁）**：1080p 下正文 ≥ 28px，前景文案/数字/动效与背景必须具备绝对对比度（深黑底配纯白/高亮反差色，绝不允许橙底配橙字、蓝底配青字或高饱和彩底配同色系字）；对于 `bg-burst` 双色放射与 `bg-solid` 渐变背景，`sweep` 与 `direct` 均强制逐个色标取最坏 WCAG 对比度硬拦（绝不做双色平均掩盖撞色）。编写自定义动效调用 `classList.toggle(cls, force)` 时，第二参数必须显式转布尔（`Boolean(...)`），严禁传入可能为 `undefined` 的短路表达式导致 60fps 逐帧闪烁。
@@ -51,7 +58,7 @@ python scripts/dms.py direct proj
 python scripts/dms.py sweep proj
 python scripts/dms.py audio proj
 python scripts/dms.py render proj 成片.mp4 --workers 2   # 渲染完自动出封面
-python scripts/dms.py export proj
+python scripts/dms.py export proj --install-jianying   # 导出 PR/达芬奇 XML + 剪映 11.9+ 原生可编辑草稿（自动入轨）
 ```
 
 完整可复现的范例：`examples/claude-vs-codex/`（`make_edit.py` 生成 edit.json，`plan.md` 是它的编排单）。

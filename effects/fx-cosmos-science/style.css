@@ -1,0 +1,38 @@
+.fx-cosmos-science {
+  width: 100%; height: 100%;
+  container-type: size;
+  display: flex; align-items: center; justify-content: center;
+}
+.cs-root {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column; gap: clamp(8px, 1.8cqh, 16px);
+  padding: clamp(14px, 2.8cqmin, 26px);
+  border-radius: clamp(14px, 2.4cqmin, 24px);
+  background: rgba(6, 9, 18, 0.90);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+  overflow: hidden; box-sizing: border-box;
+}
+.cs-bg-img {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  opacity: 0.28; filter: contrast(1.1) saturate(1.1); pointer-events: none;
+}
+.cs-top, .cs-stage, .cs-foot { position: relative; z-index: 2; }
+.cs-top { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.cs-title {
+  font-size: clamp(15px, 3.2cqmin, 28px); font-weight: 900; color: #FFFFFF;
+  white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+}
+.cs-stage { flex: 1; min-height: 0; width: 100%; }
+.cs-cv { width: 100%; height: 100%; display: block; }
+.cs-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+}
+.cs-pill {
+  font-size: clamp(12px, 2.3cqmin, 20px); font-weight: 800; color: #F8FAFC;
+  padding: clamp(5px, 1cqh, 8px) clamp(12px, 2cqw, 20px);
+  border-radius: 999px; white-space: nowrap;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+.cs-r { border-color: rgba(251, 191, 36, 0.55); color: #FDE68A; }

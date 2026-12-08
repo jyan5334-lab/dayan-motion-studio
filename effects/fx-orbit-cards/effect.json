@@ -1,0 +1,143 @@
+{
+ "id": "fx-orbit-cards",
+ "name": "3D星环旋转抽卡",
+ "use": "口播串讲多个知识点、模块、功能或案例时（按实际语义动态生成3到12张卡，绝不凑数）：有人出镜时卡片在人物身后沿3D椭圆星环旋转并按口播抽离至安全侧放大聚焦+金色粒子标题联动；无真人时围绕中心产品Logo或事件标识做真3D前后穿插环绕并按口播抽卡聚焦",
+ "created": "2026-12-07",
+ "version": "1.0.0",
+ "status": "experimental",
+ "cat": "11 浮窗·画中画",
+ "triggers": [
+  "旋转卡片",
+  "星环",
+  "依次看",
+  "从界面开始",
+  "这几个模块",
+  "这几个功能",
+  "几个核心点",
+  "几个知识点",
+  "逐个拆解",
+  "全景展示"
+ ],
+ "props": "mode:'hub'(无人绕中心标识,默认)|'person'(有人绕人,须配scene.personFront:true)；hub:{brand 官方Logo, img, title 核心事件/产品名, sub, color}（hub模式必填）；items:[{title 知识点名, sub 副标, tag 短标, brand 官方Logo, img 真实截图, color, at|cue 抽卡时刻, dur 停留秒数, focusTitle 联动大字, highlight:[x,y,w,h]}]（数量严格等于当前口播知识点数，推荐3-8张，上限12张，严禁凑空卡）；focusSide:'left'(默认)|'right'|'center'(仅hub)；speed 公转角速度(默认0.48)；showHeading 是否显示金沙粒子联动大字(默认true)",
+ "boundaries": [
+  "【动态数量铁律】items 长度必须严格等于当前段落实际口播知识点数量（推荐 3–8 张，硬上限 12 张），严禁为了凑热闹塞入无关空卡或重复卡。",
+  "【语义抽卡铁律】每个知识点卡片必须绑定 at 或 cue（与口播关键词精准对齐），说到哪一个知识点才旋转抽出哪一张卡，禁止全部同时弹出或无节奏空转。",
+  "【有人模式铁律】有真人出镜时必须使用 mode:'person'（或 preset:'person-orbit'），且所在 scene 必须开启 personFront:true（人物在前、星环在后）；focusSide 避开人物主体（人物居中用 left，人物偏左用 right），严禁遮挡人脸、手部与底部字幕区。",
+  "【无人模式铁律】无真人纯口播时必须使用 mode:'hub'（或 preset:'hub-orbit' / 'hub-center'），且必须提供 hub.brand 或 hub.title 定义中心旋转标识，严禁留空让卡片绕空气旋转。",
+  "【真实素材降级铁律】有真实官网/软件截图时填 img（支持 @mediaId）；没有真实截图时不填 img，改填 brand + title + sub + tag 自动渲染暗黑高定 UI 卡片，严禁伪造图片路径。"
+ ],
+ "ref": "风格 F · 参考视频 3D 绕体卡片星环 + 语义旋转抽卡放大 + 金沙粒子大字联动（有人绕人 / 无人绕中心标识双模）",
+ "presets": {
+  "person-orbit": {
+   "use": "有真人出镜且 scene.personFront:true 时：卡片在抠像人物双肩背后绕 3D 椭圆旋转，说到哪点就抽卡至左侧放大 + 上方金色粒子大字",
+   "props": {
+    "mode": "person",
+    "focusSide": "left",
+    "speed": 0.44,
+    "showHeading": true
+   }
+  },
+  "hub-orbit": {
+   "use": "无真人纯口播时：围绕中心产品 Logo/事件标识做真 3D 前后穿插旋转，说到哪点抽卡至左侧放大聚焦 + 上方金色粒子大字",
+   "props": {
+    "mode": "hub",
+    "focusSide": "left",
+    "speed": 0.48,
+    "showHeading": true
+   }
+  },
+  "hub-center": {
+   "use": "无真人全景拆解/开场盘点时：卡片绕中心标识前后穿插公转，说到哪点直接推至正前方 C 位放大聚焦，中心标识退后让位",
+   "props": {
+    "mode": "hub",
+    "focusSide": "center",
+    "speed": 0.48,
+    "showHeading": true
+   }
+  }
+ },
+ "example": {
+  "dur": 6.4,
+  "props": {
+   "mode": "hub",
+   "focusSide": "left",
+   "speed": 0.48,
+   "showHeading": true,
+   "hub": {
+    "brand": "antigravity",
+    "title": "Antigravity",
+    "sub": "核心能力全景"
+   },
+   "items": [
+    {
+     "brand": "antigravity",
+     "title": "界面",
+     "sub": "多智能体工作区与任务面板",
+     "tag": "01",
+     "color": "#38BDF8",
+     "at": 0.65,
+     "dur": 1.65
+    },
+    {
+     "brand": "gemini",
+     "title": "模型",
+     "sub": "Gemini 4 Neon 与旗舰 Carbon",
+     "tag": "02",
+     "color": "#A78BFA",
+     "at": 2.4,
+     "dur": 1.65
+    },
+    {
+     "brand": "claude",
+     "title": "协作",
+     "sub": "Claude 与多模型无缝切换",
+     "tag": "03",
+     "color": "#F59E0B",
+     "at": 4.15,
+     "dur": 1.8
+    },
+    {
+     "brand": "cursor",
+     "title": "代码",
+     "sub": "实时终端执行与重构验证",
+     "tag": "04",
+     "color": "#34D399"
+    },
+    {
+     "brand": "github",
+     "title": "部署",
+     "sub": "自动化测试与一键发布",
+     "tag": "05",
+     "color": "#60A5FA"
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.03,
+    0.04,
+    0.94,
+    0.74
+   ],
+   "portrait": [
+    0.03,
+    0.07,
+    0.94,
+    0.66
+   ]
+  }
+ },
+ "editable": {
+  "checked": "2026-12-07 10:57",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-07 10:57",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "11-09"
+}

@@ -1,0 +1,66 @@
+.fx-title-dock {
+  --td-fg: #FFFFFF;
+  --td-gold: #FBBF24;
+  --td-gold-soft: #FDE68A;
+  --td-cyan: #38BDF8;
+  width: 100%; height: 100%;
+  container-type: size;
+  display: flex; align-items: center; justify-content: center;
+}
+.td-stage {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.td-backdrop {
+  position: absolute; inset: 0; border-radius: clamp(14px, 2.5cqmin, 26px);
+  background: radial-gradient(ellipse at 50% 42%, rgba(28, 36, 56, 0.78), rgba(7, 10, 18, 0.92) 72%);
+  pointer-events: none;
+}
+.td-card {
+  position: relative; z-index: 2;
+  max-width: 92%;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: clamp(10px, 2.2cqh, 22px);
+  padding: clamp(18px, 3.8cqmin, 38px) clamp(24px, 4.8cqw, 56px);
+  border-radius: clamp(16px, 2.8cqmin, 28px);
+  border: 1.5px solid rgba(251, 191, 36, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(14px);
+  box-sizing: border-box;
+}
+.td-eyebrow {
+  font-size: clamp(12px, 2.2cqmin, 20px);
+  font-weight: 800; letter-spacing: 0.16em;
+  color: var(--td-cyan);
+  white-space: nowrap;
+}
+.td-title {
+  font-size: clamp(28px, 7.6cqmin, 76px);
+  font-weight: 900; line-height: 1.15;
+  color: var(--td-fg);
+  white-space: nowrap;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.62);
+}
+.td-sub {
+  font-size: clamp(15px, 3.2cqmin, 32px);
+  font-weight: 800; line-height: 1.25;
+  color: #0B0F19;
+  background: linear-gradient(135deg, #FDE68A, #F59E0B);
+  padding: clamp(5px, 1cqh, 10px) clamp(14px, 2.6cqw, 28px);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.td-tags {
+  display: flex; flex-direction: row; flex-wrap: nowrap;
+  align-items: center; justify-content: center;
+  gap: clamp(8px, 1.8cqw, 18px);
+}
+.td-tag {
+  font-size: clamp(12px, 2.2cqmin, 20px);
+  font-weight: 700; color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: clamp(4px, 0.8cqh, 8px) clamp(10px, 1.8cqw, 18px);
+  border-radius: 999px;
+  white-space: nowrap;
+}

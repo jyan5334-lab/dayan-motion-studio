@@ -1,0 +1,51 @@
+{
+ "id": "fx-cosmos-science",
+ "name": "生命科学与黑洞宇宙推演",
+ "cat": "04",
+ "use": "讲到生命科学、基因 DNA、天文学、黑洞、宇宙深处推演计算或百年科学难题被 AI 极短时间算通时的电影级 Canvas 2D 科学动画",
+ "triggers": [
+  "生命科学",
+  "基因",
+  "天文学",
+  "黑洞",
+  "宇宙",
+  "手算",
+  "算通"
+ ],
+ "params": "mode 'dna-cosmos'(DNA双螺旋+黑洞星轨) | 'century-solve'(百年手算公式流 vs AI算力光束瞬间解通)；title 顶部单行标；leftTag 左标；rightTag 右标；bgImg 可选NASA真实深空/黑洞底图",
+ "example": {
+  "box": {
+   "landscape": [
+    0.05,
+    0.08,
+    0.9,
+    0.65
+   ],
+   "portrait": [
+    0.04,
+    0.08,
+    0.92,
+    0.56
+   ]
+  },
+  "props": {
+   "mode": "dna-cosmos",
+   "title": "微观生命基因 × 宏观黑洞宇宙推演",
+   "leftTag": "生命科学 · DNA 双螺旋",
+   "rightTag": "天文学 · 黑洞引力推演"
+  }
+ },
+ "code": "04-14",
+ "editable": {
+  "checked": "2026-12-08 20:26",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-08 20:26",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

@@ -1,4 +1,4 @@
-# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能（v1.19.2）
+# 大琰DAYAN Motion Studio · AI 口播自动剪辑技能（v1.21.0）
 
 把一条口播原片（或纯音频/纯录屏）交给 AI 助手，说一句"帮我剪辑好"，它会先通过**交互式弹窗卡片**分 5 步让你点选规格（支持自定义输入），再自动完成转写、去口误气口、中英双语字幕、语义编排 MG 动画、高拟真实景交互与机制可视化动画、录屏放大聚焦、转场音效与 60 帧渲染，同步输出可继续精修的剪辑工程（剪映 / Premiere / 达芬奇）与语义驱动横竖版封面。
 
@@ -8,9 +8,24 @@
 
 ---
 
-## 核心能力（v1.19.2 最新特性）
+## 核心能力（v1.21.0 最新特性）
 
-- **内置 328 张原卡库完整随仓接通 + 全库联合召回（v1.19.2）**：恢复内置 `assets/dayan-library.html`（已脱敏 `@XXX1` 占位）并重新生成 `references/catalog.md` 全部 468 项全量索引；同步修复 `dms.py catalog --batch` 默认跳过原卡且评分压低 `原卡库` 权重的检索断层，确保每条新片自动在「40 引擎组件 + 94 定制动效 + 328 原卡库」之间混合编排。
+- **剪映专业版原生可编辑草稿直出 + 无损轻量 RGBA 透明 `.mov`（v1.21.0，剪映 11.9.3 实测全轨通过）**：
+  - `dms.py export` 在保留 Premiere / 达芬奇 XML 的同时，自动生成 **`deliver/剪映草稿/<标题>_剪映草稿/`** 与便携式 **`一键导入剪映.bat`**（自动探测本机剪映草稿目录并按当前真实路径重写素材地址，拷贝到任何盘符/电脑均不报素材丢失）；支持 `dms.py export proj --install-jianying` 一键直装到本机剪映草稿库；
+  - 点开剪映直接全轨自动就位、随意更改：**V0 隐藏备用纯口播原片**（点亮即可替换局部包装）、**V1 按分镜切段无字幕主画面**、**V2 分镜切段透明动效轨**、**A1 人声 / A2 音效 / A3 配乐独立 48kHz WAV 音轨**、**T1 中文字幕 + T2 英文字幕剪映原生文本轨道**（非烧死画面，双击直接改字/字体/样式）；
+  - `dms.py overlay` 与 `render.mjs` 新增 **`--codec png`**（无损 RGBA PNG-in-MOV，零重编码封装，剪映 11.9+ 实测 100% 透明不黑底且体积仅为 ProRes 4444 的 1/4）。
+
+- **跨模型通用实拍图与视频节选取材 + 第 11–15 条代码级硬门禁（v1.20.0）**：
+  - **去掉 AI 视频生成依赖，全面跨模型通用**：宏观/微观/科学/城市/抽象意象（如 DNA、黑洞、芯片算力、采访空镜）优先联网获取 **CC0 / 公有领域 / 官方 3–8 秒静音视频节选**（Pexels / Pixabay / Coverr / NASA / ESA / YouTube 官方频道）或 **Wikimedia / NASA 高清实拍图**（全部写入 `素材来源.json`），无合适实拍或网络受限时直接用或现写高精 Canvas 2D / SVG 语义动画演活意象，**严禁退回文字卡片堆叠**；
+  - **第 11–15 条硬边界全部锁进 `lint` + `direct` 代码级硬拦截**：
+    1. **反文字卡堆叠与反“大框小字”**：泛用纯文字卡（`checklist`/`chips`/`flow`/`compare`/`stamp`/`number`/`title`/`quote` 等）作主画面占比全片硬封顶 `≤ 35%`（`direct`【文字卡堆叠过度】硬拦），`number` 仅放真实数字严禁塞 `CEO`/`AI`/`核心`/`H1` 空壳词（`lint` 硬拦）；
+    2. **评论与长文截图完整无裁切**：`direct` 智能区分软件操作录屏与原文阅读截图（网友评论、AI 完整回答、长文公告），豁免原文 `fit: "contain"` 全图展示，并硬拦原文图盲目 `zoom > 1.2` 裁切文字（【原文截图裁切】）；
+    3. **开篇节奏与呼吸感**：有真人首选第 0 秒真人直出 + 局部抠像背后立体巨字（`fx-depth-word` + `personFront: true`）；纯标题开场 `dur < 2.2s` 闪切由 `lint` 直接硬拦；
+    4. **单行横排与工程防呆**：`lint` 硬拦 `media` 表资源漏写 `@` 前缀（防透明空白框）与 `glow-quote` 矮框（`h ≤ 0.16`）未显式设 `size ≤ 28`；
+    5. **渲染前 24 帧接触表双重验收**：≥ 2 分钟长片最终渲染前必须先出 24 帧 `stills/contact.jpg` 目视自查并经用户确认。
+  - **新增 11 套原创 Canvas 2D / SVG 语义动效入库（全过四画幅 `effect check` + `editcheck` 0 error / 0 warn，动效库扩至 105 个）**：`fx-venn-insight`（技术∩人性交汇维恩图）、`fx-title-dock`（标题驻留平滑停靠）、`fx-ai-wave-rise`（AI 能力浪潮跃升）、`fx-code-flow-live`（代码自检实时闭环）、`fx-cosmos-science`（DNA/黑洞微观宏观科学演化）、`fx-crutch-vs-engine`（断裂拐杖 vs 咬合双齿轮引擎）、`fx-prompt-dispatch`（7 模型神经并发调度）、`fx-editorial-doc`（社论长文卡片高清展示）、`fx-watershed-ridge`（三道分水岭等高线进阶）、`fx-human-ai-loop`（人机决策校验双循环）、`fx-digital-tribute`（数字时代微光地球致敬）。
+
+- **内置 328 张原卡库完整随仓接通 + 全库联合召回（v1.19.2）**：恢复内置 `assets/dayan-library.html`（已脱敏 `@XXX1` 占位）并重新生成 `references/catalog.md` 全部 479 项全量索引；同步修复 `dms.py catalog --batch` 默认跳过原卡且评分压低 `原卡库` 权重的检索断层，确保每条新片自动在「40 引擎组件 + 105 定制动效 + 334 原卡库」之间混合编排。
 
 - **引擎稳定性与绝对对比度双锁（v1.19.1）**：彻底根治 `flow` 流程步骤组件未传 `highlightLast` 时的 30Hz 闪烁问题并升级四步双行紧凑排版；新增 `amber-contrast` 纯白高反差主题并重校 `a-amber`/`a-red`/`a-cobalt`/`a-blue` 放射与渐变底色，杜绝任何前景与背景近色撞车；`sweep` 与 `direct` 同步升级为**多色标/双射线逐色取最坏 WCAG 对比度硬门禁**，再也不漏拦“橙底橙字”类低对比画面。
 
@@ -22,7 +37,7 @@
 
 - **硬边界第 9 条：语义驱动高定开场背景（6 套内置高能轮换 + 主题不合必须现做 + 代码级质量门禁）**：在经典 `a-red` 红色放射光基础上，新增 3 套纯 Canvas 2D 高冲击背景动效（`fx-bg-vortex` 赛博霓虹透视隧道、`fx-bg-radar` 暗红警戒雷达冲击波、`fx-bg-prism` 电影级斜切棱镜光束）与 5 套 `LOOKS` 开场预设（`a-cobalt` 电光钴蓝放射、`a-amber` 黑金熔岩射线、`o-vortex`、`o-radar`、`o-prism`）；当口播主题不适配内置 6 套时，AI 必须按整篇口播语义现做专属高定 `fx-bg-*` 动态背景，并由 `direct`【开场背景质量不足】与 `effect check`（拦截 `Math.random` / 静态壳 / CSS `transition`）双层代码锁死质量底线；同步新增 `#04-06 fx-api-kill-switch`（API 连夜拉闸与生态防火墙透视）与 `douyin.svg` 官方矢量图标（样张见 `assets/高能开场背景_6套样张.jpg`）。
 
-- **抗膨胀 O(1) 架构（Tree-shaking 按需打包 + 全库联合低 Token 召回）**：`dms.py build` 默认递归扫描 `timeline` 按需打包动效（仅拷贝/注入本片实际用到的组件，无需全量加载全部动效，需要时可加 `--all-effects`）；`dms.py catalog` 支持中文短语分词、`--compact` 极简模式、`--batch` 默认全库联合召回（覆盖 40 组件 + 94 定制动效 + 334 原卡，按需可用 `--src fx|comp|card|core` 定向过滤）与 `--show` 单项查参，动效库扩至数百/上千个也不拖慢渲染、不浪费 Token。
+- **抗膨胀 O(1) 架构（Tree-shaking 按需打包 + 全库联合低 Token 召回）**：`dms.py build` 默认递归扫描 `timeline` 按需打包动效（仅拷贝/注入本片实际用到的组件，无需全量加载全部动效，需要时可加 `--all-effects`）；`dms.py catalog` 支持中文短语分词、`--compact` 极简模式、`--batch` 默认全库联合召回（覆盖 40 组件 + 105 定制动效 + 334 原卡，按需可用 `--src fx|comp|card|core` 定向过滤）与 `--show` 单项查参，动效库扩至数百/上千个也不拖慢渲染、不浪费 Token。
 - **全链路代码级防呆（真 DOM WCAG 对比度 + 智能孤字折行 + 框选随图锚定 + 抓图净屏）**：`sweep` 逐帧检查升级为真实 DOM 合成色 WCAG 对比度硬阻断与 `Range` 行宽比孤字折行识别（放行均衡双行、硬拦 `≤8` 字折行与孤字尾行），并覆盖 `litAt`/`revealAt`/`winnerAt`/`markAt`/`sendAt` 全部延迟亮起时刻；`fx-browser-shot` 高亮框锚定在网页截图内同步滚动且标签四向自动避边；`grab` 抓网页图自动静默隐藏底部 Cookie 条；`stamp` 亮色色条自动切深色文字、`compare` 卡片去下半截大留白；`direct` 升级真实 WCAG 校验与短片强饱和背景（`a-red`/`a-lime`）重复提醒。
 - **苹果最新款旗舰原型机 + 1:1 抖音评论区全流程交互**：所有模拟真实手机页面（`fx-phone-comment-send`、`fx-phone-comments` 及引擎内置 `phone` 组件）统一采用**苹果最新款 Pro 钛金属原型机外壳**（钛金属立体中框高光、超窄四等边 OLED 黑边、侧边 Action/音量/电源/相机控制物理键、带前摄光学反光的灵动岛与底部 Home Indicator）；`fx-phone-comment-send v2.1` 1:1 还原抖音推荐主页、半屏评论抽屉、拼音候选条与三排全键盘逐字打出关键词及作者置顶回复，已启用 `container-type: inline-size` 窄容器防溢出保护。
 
@@ -33,17 +48,17 @@
 - **画面跟着口播的字走**：字级时间码 + `cue` 对齐。说到数字就跳数字；讲对比就做滑块/分屏；讲步骤就逐格点亮；讲到现实可模拟操作（如「评论区打某某」「发消息」）自动触发**真实模拟手机/软件交互界面**（如 `fx-phone-comment-send v2.0` 完整模拟短视频动态页 → 点击评论图标 → 底部半屏抽屉评论区弹起 → 拟真拼音键盘打字发送 → 作者楼中楼回复、`fx-ai-chat-app`）；视频片头支持高定大标题开场页 `fx-hero-opener`（纯英文官方矢量 Logo 徽章 + 三级层次巨幅主标题 + 语义标签）。
 - **人物连续迁移 + 精准抠像 + 额头后方滚动大字**：全屏、侧推、侧卡、圆窗、小方窗、角落抠像（`cutout`）之间平滑过渡，按人脸自动裁切；重点段可短暂退场把全画布交给演示；支持人物前景抠像 + **额头后方纯白大字滚动穿过**（`fx-depth-word`，不压脖子、不挡脸）。
 - **真·录屏放大居中 & 精准避边圈选**：`window.zoom` 自动将目标控件平移至视口正中并夹紧不露黑边（原片自带缩放时以 `selfZoom: true` 锁定防二次叠加）；`highlight` 圈选支持 `out`/`dur` 自动退场防双框叠压，靠顶/靠右标签自动下翻/右对齐防裁切。
-- **40 个引擎组件 + 94 个动效库 + 58 个官方高清 SVG Logo + 328 张原卡**：覆盖 12 大分类（含最新入库的 `#11-09 fx-orbit-cards` 语义动态 3D 星环旋转抽卡、`fx-phone-follow` 去平台化 3 样式真实关注交互、`fx-bg-vortex` / `fx-bg-radar` / `fx-bg-prism` 高能开场背景、`fx-api-kill-switch` API 连夜拉闸与生态防火墙透视、`fx-coverflow-switch` 空间卡片轮播与总览、`fx-flip-card` 3D 正反翻转对比卡、`fx-quote-callout` 局部弹出荧光划重点、`fx-quota-bottles` 多日液位消耗告警柱、`fx-depth-word` 拱形环绕大字、`fx-win-explorer-bind` Win11 此电脑选盘模拟、`fx-ai-disk-scan` AI 盲扫全盘可视化、`fx-hero-opener` 高定大标题开场页、`fx-phone-comment-send v2.1` 真实手机动态评论区互动），并支持安装/扩展行业 Motion 模板包。
+- **40 个引擎组件 + 105 个动效库 + 58 个官方高清 SVG Logo + 334 张原卡**：覆盖 12 大分类（含 v1.20.0 最新沉淀的 11 套原创 Canvas 2D / SVG 语义动效 `fx-venn-insight` / `fx-title-dock` / `fx-ai-wave-rise` / `fx-code-flow-live` / `fx-cosmos-science` / `fx-crutch-vs-engine` / `fx-prompt-dispatch` / `fx-editorial-doc` / `fx-watershed-ridge` / `fx-human-ai-loop` / `fx-digital-tribute`，以及 `#11-09 fx-orbit-cards` 语义动态 3D 星环旋转抽卡、`fx-phone-follow` 去平台化 3 样式真实关注交互、`fx-bg-vortex` / `fx-bg-radar` / `fx-bg-prism` 高能开场背景、`fx-api-kill-switch` API 连夜拉闸与生态防火墙透视、`fx-coverflow-switch`、`fx-flip-card`、`fx-quote-callout`、`fx-quota-bottles`、`fx-depth-word`、`fx-win-explorer-bind`、`fx-ai-disk-scan`、`fx-hero-opener`、`fx-phone-comment-send v2.1` 等），并支持安装/扩展行业 Motion 模板包。
 - **动效不够就现做并沉淀**：找不到语义贴切的动效时按可编辑十条规范现做新动效，通过 **16:9 / 4:3 / 3:4 / 9:16 四画幅渲染 + `editcheck` 零错**并经确认后自动入库复用。
 - **双模极简自媒体封面系统（主力 AI 定制 `ai-gen` + 备用免额度版，均出横竖双版）**：默认主力推荐 `ai-gen`（锁脸不锁姿、横竖统一穿搭、去文字墙、Logo 环绕/3D 道具高自由度）；备用支持 `custom` / `template` 0 生图配额极简 HTML 抠像放大衬底合成与自动对比度体检。
 
 ![双模极简自媒体封面标准样张](assets/cover/custom/双模封面_标准样张.jpg)
 
 - **三道代码级硬质检闭环（杜绝有规不执行）**：
-  - `lint`：硬拦层间重叠、压人物窗、压字幕禁区、脖子区静态背后字、`fx-settings-toggle` 右沿外溢、多圈选框重叠不退场与 16:9 演示框比例失真；
-  - `direct`：16 项导演语义检查（含**第 9 条【开场背景质量不足】**、**第 7 条【机制可视化不足】**、**构图套路撞车**、**全 `look` 真 WCAG 对比度冲突**、**短片强饱和背景重复**、**录屏未放大聚焦**、**语义模拟不到位**、照抄字幕、一段两件事、画面静止、口播有画面没有、出现错位、样式单一、画面单调、版面太空、动效断档、同句重复）；
-  - `sweep`：全片按 1/30 秒逐帧真 DOM 试跑（含 `litAt`/`revealAt`/`winnerAt`/`markAt`/`sendAt` 延迟采样），硬拦真 DOM 合成色 WCAG 对比度不足、像素碰撞、文字冲出画布/圆角底框容器、短标题/孤字折行与控制台报错。
-- **声音与交付**：默认人声 + CC0 动作音效（−15 LUFS，无背景音乐；需要时可选原创配乐）；一次交付 60fps 成片、无字幕净版、**中英双语 SRT/ASS 字幕**、人声/音效分轨、Premiere/达芬奇 XML、段落标记 CSV、HTML 动画工程 zip、剪映导入说明与横竖版封面。
+  - `lint`：硬拦层间重叠、压人物窗、压字幕禁区、脖子区静态背后字、`fx-settings-toggle` 右沿外溢、多圈选框重叠不退场、**`number` 非数字空壳词**、**无真人开篇纯标题 `< 2.2s` 闪切**、**`media` 表资源漏 `@` 前缀**与 **`glow-quote` 矮框未显式设字号**；
+  - `direct`：18 项导演语义检查（含**第 11 条【文字卡堆叠过度 ≤ 35%】**、**第 12 条【原文截图裁切】**、**第 9 条【开场背景质量不足】**、**第 7 条【机制可视化不足】**、构图套路撞车、全 `look` 真 WCAG 对比度冲突、短片强饱和背景重复、录屏未放大聚焦、语义模拟不到位、照抄字幕、一段两件事、画面静止、口播有画面没有、出现错位、样式单一、画面单调、版面太空、动效断档、同句重复）；
+  - `sweep`：全片按 1/30 秒逐帧真 DOM 试跑（含 `litAt`/`revealAt`/`winnerAt`/`markAt`/`sendAt` 延迟采样），硬拦真 DOM 合成色 WCAG 对比度不足、像素碰撞、文字冲出画布/圆角底框容器、短标题/孤字折行与控制台报错；≥ 2 分钟长片额外强制 24 帧接触表渲染前目视双检。
+- **声音与交付**：默认人声 + CC0 动作音效（−15 LUFS，无背景音乐；需要时可选原创配乐）；一次交付 60fps 成片、无字幕净版、**中英双语 SRT/ASS 字幕**、人声/音效分轨、**剪映专业版原生可编辑草稿 + 一键导入脚本**（V0 备用原片 / V1 分镜切段画面 / V2 透明动效 / A1–A3 分轨 / T1–T2 原生双语字幕）、Premiere/达芬奇 XML、段落标记 CSV、HTML 动画工程 zip 与横竖版封面。
 - **品牌完全属于你**：每次新作品通过 5 步 `kickoff` 确认画幅/字幕/品牌文字墙（支持「沿用上次」或自定义主副行），技能内不写死任何个人品牌。
 
 ---
@@ -112,12 +127,12 @@ python scripts/dms.py export proj
 ## 目录结构
 
 ```
-SKILL.md          技能主规则（含全画幅通用总纲、有无真人分流、十条执行硬边界）
-CHANGELOG.md      完整版本演进记录（最新 v1.19.2）
+SKILL.md          技能主规则（含全画幅通用总纲、有无真人分流、十五条执行硬边界）
+CHANGELOG.md      完整版本演进记录（最新 v1.21.0）
 references/       编排手册、剪辑语法 playbook、双模封面规范、组件/字段/质量/音效/取材文档
 engine/           HTML 时间轴引擎（组件、转场、人物窗、抠像、字幕、58 个官方 SVG Logo）
-effects/          94 个可复用语义动效库 + index.json 自动索引
-scripts/          dms.py 命令入口、逐帧渲染器、混音、抠像、封面、导出、质检脚本
+effects/          105 个可复用语义动效库 + index.json 自动索引
+scripts/          dms.py 命令入口、逐帧渲染器、混音、抠像、封面、剪映草稿导出（dms_jianying.py）、工程打包、质检脚本
 assets/           内置 334 张原卡库（dayan-library.html）、CC0 音效包、封面骨架与极简/参考样张、文字墙示例
 examples/         完整样片工程（edit.json / cut.json / lines.txt）与行业包示例
 ```

@@ -5,7 +5,7 @@
      node render.mjs <工程目录> --stills 0.5,3,8 [--outdir stills]       抽静帧（PNG）
      node render.mjs <工程目录> --sweep 0.0333 [--from 0] [--to 末尾]      逐帧试跑查页面报错（不截图）
      node render.mjs <工程目录> --cues sfx_cues.json                       导出音效事件
-     node render.mjs <工程目录> 动效层.mov --alpha                          透明动效层（.mov = ProRes 4444，.webm = VP9 透明）
+     node render.mjs <工程目录> 动效层.mov --alpha [--codec png|prores]      透明动效层（.mov 默认 ProRes 4444，--codec png 无损轻量 RGBA 推荐剪映，.webm = VP9 透明）
    浏览器：优先 DMS_CHROME 环境变量，其次 Playwright 自带 Chromium，再找系统 Chrome / Edge。 */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -104,6 +104,7 @@ async function main() {
     const page = await openPage(browser);
     const enc = !A.alpha ? ['-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', crf, '-preset', preset, '-pix_fmt', 'yuv420p']
       : ext === '.webm' ? ['-c:v', 'png', '-i', '-', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '28', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0']
+      : String(A.codec || '').toLowerCase() === 'png' ? ['-c:v', 'png', '-i', '-', '-c:v', 'copy']
       : ['-c:v', 'png', '-i', '-', '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', '-qscale:v', '11'];
     const ff = spawn(FF, ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), ...enc, '-r', String(FPS), part], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = a; f < b; f++) {

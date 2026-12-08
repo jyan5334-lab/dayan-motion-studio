@@ -1341,8 +1341,29 @@ def cmd_lint(ns):
             lk = s.get('look'); lk_name = lk.get('name') if isinstance(lk, dict) else (lk or '')
             if L.get('c') == 'fx-mind-tree' and (lk_name in ('b-paper', 'wall-porcelain') or (isinstance(lk, dict) and lk.get('light'))):
                 warns.append(f"{s.get('id')}/fx-mind-tree: 放在浅底 {lk_name} 上叶子白字看不清，换深底或改用 panel-stack")
+            # 2026-12-09 v1.20.0 硬边界第 11 条：number 组件严禁塞非数字空壳词（如 CEO / AI / 核心 / H1）
+            if L.get('c') == 'number':
+                _nv = pr.get('value')
+                _ntx = str(pr.get('text') or '').strip()
+                if _ntx:
+                    if not re.search(r'\d', _ntx) or (_nv is None and re.fullmatch(r'[A-Za-z]{1,4}\d?', _ntx)):
+                        probs.append(f"{s.get('id')}/number: props.text=「{_ntx}」不是真实数字（硬边界第 11 条：number 只放真实数字/百分比/倍数/年份，严禁塞 CEO/AI/核心/H1 等空壳词）——请改用语义动画、真实素材或 stamp/title")
+                elif _nv is None and pr.get('to') is None:
+                    probs.append(f"{s.get('id')}/number: 缺少有效数值 value（硬边界第 11 条：严禁大框空壳）")
+            # 2026-12-09 v1.20.0 硬边界第 14 条（工程防呆 1）：引用顶层 media 表资源漏写 @ 前缀会导致渲染空白框
+            _media_keys = set((E.get('media') or {}).keys())
+            if _media_keys:
+                for _mk in ('media', 'src', 'image', 'img', 'seq'):
+                    _mv = pr.get(_mk)
+                    if isinstance(_mv, str) and not _mv.startswith('@') and _mv in _media_keys:
+                        probs.append(f"{s.get('id')}/{L.get('c')}: props.{_mk}=\"{_mv}\" 命中了顶层 media 资源表但漏写 @ 前缀（渲染会变空白框）——请改为 \"@{_mv}\"")
             # 2026-11-30 v1.17.14 硬规则 1：fx-settings-toggle 外延悬浮标注 note 在 left:100%，box 右沿 > 0.80 必被画布裁切
             _lbx = _resolve_box_for_lint(E, float(at if at is not None else s['t0']) + 0.05, b)
+            # 2026-12-09 v1.20.0 硬边界第 14 条（工程防呆 2）：glow-quote 放入矮框（h ≤ 0.16）未显式设 size ≤ 28，默认 56px 必撑破边框
+            if L.get('c') == 'glow-quote' and _lbx and _lbx[3] <= 0.16:
+                _gq_sz = pr.get('size')
+                if _gq_sz is None or (isinstance(_gq_sz, (int, float)) and _gq_sz > 28):
+                    probs.append(f"{s.get('id')}/glow-quote: 矮框高度 h={_lbx[3]:.2f} ≤ 0.16 但未显式设置 size ≤ 28（当前 size={_gq_sz}，默认 56px 会撑爆边框）——请显式加 size: 20..26")
             if L.get('c') == 'fx-settings-toggle' and str(pr.get('note') or '').strip() and _lbx and (_lbx[0] + _lbx[2]) > 0.80:
                 probs.append(f"{s.get('id')}/fx-settings-toggle: 带外延标注 note=「{pr.get('note')}」且右沿 {_lbx[0]+_lbx[2]:.2f} > 0.80，文字会冲出画布右边界——请整体左移（利用人物头顶上方空间使 x+w ≤ 0.78）或将 note 置空")
             # 2026-11-30 v1.17.14 硬规则 2：人物背后大字严禁压在脖子/脸部正中遮挡核心字，必须在额头后方或用 mode:'scroll' 横向滑过
@@ -1391,6 +1412,15 @@ def cmd_lint(ns):
                 if ix * iy > 0.04 * min(b1[2] * b1[3], b2[2] * b2[3]):
                     probs.append(f"{s.get('id')}: 图层 #{i1}({c1}) 与 #{i2}({c2}) 存在画面重叠（全画幅通用硬规则：素材与动效之间必须彻底分离，严禁重叠）")
     if D and abs(last - D) > 0.1: probs.append(f'分镜结束于 {last:.2f}s，片长 {D:.2f}s')
+    # 2026-12-09 v1.20.0 硬边界第 13 条：无真人纯标题开场段严禁 1–2s 闪切消失（至少停留 ≥ 2.2s，推荐 ≥ 2.5s 配 fx-title-dock 或第 0 秒真人直出+背后巨字）
+    if scenes:
+        _s0 = scenes[0]
+        _s0_dur = float(_s0['t1']) - float(_s0['t0'])
+        _p0_st = presenter_at(E, float(_s0['t0']) + 0.05).get('state') if _has_real_presenter(E) else 'hidden'
+        _TITLE_OPEN_COMPS = {'title', 'chapter', 'fx-hero-opener', 'fx-hook-question', 'fx-title-dock', 'fx-horizon-title', 'chips', 'stamp', 'logo', 'glow-quote', 'fx-chapter-tag'}
+        _s0_vis = [L.get('c', '') for L in _s0.get('layers', []) if not str(L.get('c', '')).startswith('bg-')]
+        if _p0_st == 'hidden' and _s0_vis and all(c in _TITLE_OPEN_COMPS for c in _s0_vis) and _s0_dur < 2.2:
+            probs.append(f"{_s0.get('id')}: 开篇纯标题段仅停留 {_s0_dur:.2f}s（< 2.2s 闪切消失，硬边界第 13 条）——请延长至 ≥ 2.5s 并优先配合 fx-title-dock 平滑停靠，或有真人时改用第 0 秒真人直出 + fx-depth-word 背后巨字")
     keys = sorted([k for k in ((E.get('presenter') or {}).get('keys') or []) if 't' in k], key=lambda k: k['t'])
     for a, b in zip(keys, keys[1:]):
         if a['t'] < 0.05 and a.get('state') == 'hidden': continue   # 允许开场第 1 秒全屏钩子封面（0.5–1.0s）后快速切入人物
@@ -1665,8 +1695,11 @@ def cmd_direct(ns):
             j = norm(c['t']).find(k)
             if j >= 0: return char_time(c, j)
         return None
-    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '语义模拟不到位': [], '机制可视化不足': [], '开场背景质量不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
+    R = {'照抄字幕': [], '一段两件事': [], '画面静止': [], '录屏未放大聚焦': [], '原文截图裁切': [], '语义模拟不到位': [], '机制可视化不足': [], '文字卡堆叠过度': [], '开场背景质量不足': [], '对比度冲突': [], '口播有画面没有': [], '出现错位': [], '字幕可读性': [], '样式单一': [], '画面单调': [], '版面太空': [], '动效断档': [], '同一句话出现两次': []}
     _UI_FOCUS_RE = re.compile(r'(点击|点开|按钮|菜单|设置|图标|顶栏|右上角|左上角|左下角|右下角|看板|弹窗|文件|输入|搜索|双击|勾选|打开|查看|额度|选项|界面|这里|这个地方|位置|窗口|切换|安装|复制|粘贴|运行|启动|进度条|圆环)')
+    _READ_DOC_SAY_RE = re.compile(r'(评论区|网友评论|留言|完整回答|原文|截图原文|全文|答复|回答说|公告|长文|评论)', re.I)
+    _READ_DOC_SRC_RE = re.compile(r'(^|[/\\_\-])(cmt|comment|comments|reply|answer|ai_|doc|article|post|tweet|news|评论|回答)', re.I)
+    _UI_OP_STRICT_RE = re.compile(r'(点击|点开|按钮|菜单|设置|顶栏|右上角|左上角|左下角|右下角|双击|勾选|切换|安装|复制|粘贴|运行|启动)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
     _FOLLOW_CTA_RE = re.compile(r'(关注我|点个关注|点关注|加个关注|点加号关注|主页看更多)')
     def _has_screen_focus(pr):
@@ -1712,21 +1745,35 @@ def cmd_direct(ns):
                     live.append((a_l, b_l))
             elif cn in DYNAMIC or pr.get('kenburns') or L.get('float'):
                 live.append((a_l, b_l))
-        # 3.5 全画幅通用 · 录屏/界面素材聚焦放大居中检查（2026-11-29 硬规则：杜绝“木瞪瞪”平铺看不清）
+        # 3.5 全画幅通用 · 录屏/界面素材聚焦放大居中检查 + 硬边界第 12 条原文阅读图（评论/AI完整回答/长文）反盲目放大裁切
         has_mag = any(L.get('c') in ('fx-cursor-tour', 'fx-magnify') for L in layers)
         if not has_mag:
             for L in layers:
                 cn = L.get('c', ''); pr = L.get('props') or {}
                 if cn not in ('window', 'media'): continue
                 if not (pr.get('seq') or pr.get('image') or pr.get('src')): continue
-                if pr.get('selfZoom'): continue   # 原录屏自带放大缩小特效时严禁二次叠加缩放，放行
                 a_l = float(L.get('at') if L.get('at') is not None else t0)
                 b_l = float(L.get('out') if L.get('out') is not None else t1)
+                seg_say = (S.get('say') or '') + ' ' + ''.join(c.get('t', '') for c in say_between(a_l, b_l))
+                _src_str = str(pr.get('image') or pr.get('src') or pr.get('media') or '')
+                _is_static_img = not pr.get('seq')
+                _is_read_doc = _is_static_img and bool(
+                    _READ_DOC_SRC_RE.search(_src_str)
+                    or (_READ_DOC_SAY_RE.search(seg_say) and not _UI_OP_STRICT_RE.search(seg_say))
+                )
+                # 硬边界第 12 条：网友评论/AI完整回答/长文公告截图严禁盲目 zoom > 1.2 裁切文字
+                if _is_read_doc and not pr.get('allowCrop'):
+                    _zs = pr.get('zoom') if isinstance(pr.get('zoom'), list) else []
+                    _max_s = max((float(k.get('s', 1) or 1) for k in _zs if isinstance(k, dict)), default=1.0)
+                    if _max_s > 1.2:
+                        R['原文截图裁切'].append(f"{sid}/{cn} ({_src_str or '原文图'}) 是评论/AI回答/长文截图却设置了 zoom s={_max_s:.2f}（硬边界第 12 条：原文阅读图严禁盲目放大裁切文字）——请移除 zoom，改用 fit:\"contain\" + selfZoom:true（或 fx-editorial-doc）完整高清展示")
+                        continue
+                if pr.get('selfZoom'): continue   # 原录屏自带放大缩小特效或显式锁定全文展示时放行
+                if _is_read_doc and pr.get('fit', 'contain') == 'contain': continue   # 硬边界第 12 条：原文阅读图完整展示豁免放大要求
                 ldur = b_l - a_l
                 if ldur < 2.5: continue
                 hz, ha = _has_screen_focus(pr)
                 if hz: continue
-                seg_say = (S.get('say') or '') + ' ' + ''.join(c.get('t', '') for c in say_between(a_l, b_l))
                 m_ui = _UI_FOCUS_RE.search(seg_say)
                 if m_ui:
                     R['录屏未放大聚焦'].append(f"{sid}/{cn} ({a_l:.1f}–{b_l:.1f}s) 口播提到「{m_ui.group(1)}」但素材木瞪瞪平铺未放大居中：请截帧叠网格量坐标，加 zoom（s 1.6–2.4，引擎自动放大居中）+ highlight/cursor；若原录屏已自带缩放特效则显式标 selfZoom: true")
@@ -1895,6 +1942,27 @@ def cmd_direct(ns):
     if T['duration'] >= 25 and len(_mech_scenes) >= 2 and not _has_mech_viz:
         sample_sids = ', '.join(S.get('id') for S in _mech_scenes[:3])
         R['机制可视化不足'].append(f"段落（{sample_sids}）涉及底层运行机制/过程演变，但全片未见机制可视化动效（全用文字卡/通用框拼凑）：按第 7 条用现有机制动效或 dms.py effect new 现做 1 个透视可视化动画（Canvas/SVG）把过程演出来")
+    # 第 11 条硬检测【文字卡堆叠过度】（v1.20.0）：泛用纯文字卡作主画面的段落全片占比硬封顶 ≤ 35%
+    _PLAIN_MAIN_COMPS = {
+        'title', 'stamp', 'chips', 'chapter', 'tags', 'strike', 'number', 'equation',
+        'quote', 'glow-quote', 'bubble', 'echo', 'namecard', 'checklist', 'flow', 'compare',
+        'fx-hook-question', 'fx-cheat-sheet', 'fx-comment-ask', 'fx-follow-card', 'fx-chapter-tag',
+    }
+    _DECOR_SKIP = {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'callout', 'sticker', 'logo'}
+    if len(scenes) >= 6:
+        _plain_sids = []
+        for S in scenes:
+            if float(S['t1']) - float(S['t0']) < 1.5: continue
+            _s_comps = [x for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and L.get('c', '') not in _DECOR_SKIP for x in _vis_comps(L)]
+            if not _s_comps: continue
+            if all(c in _PLAIN_MAIN_COMPS for c in _s_comps):
+                _plain_sids.append(S.get('id'))
+        _plain_ratio = len(_plain_sids) / len(scenes)
+        if _plain_ratio > 0.35:
+            R['文字卡堆叠过度'].append(
+                f"全片 {len(_plain_sids)}/{len(scenes)} 段（{_plain_ratio * 100:.1f}% > 35% 硬红线，如 {', '.join(_plain_sids[:8])}）主画面全是泛用纯文字卡（checklist/chips/flow/compare/stamp/number/title 等）："
+                f"按硬边界第 11 条，必须将超标段落替换为联网真实视频节选/实拍图或高精 Canvas 2D / SVG 语义动画，严禁机械翻炒文字框"
+            )
     # 第 9 条硬检测【开场背景质量不足】（v1.18.8）：无真人开场段必须选用 6 套高能开场预设或按语义定制的高质量动态背景（fx-bg-* / bg-burst / fx-horizon-title），严禁用平淡纯色或普通文字墙敷衍开场
     if not _has_real_presenter(T) and scenes and T['duration'] >= 15:
         s0 = scenes[0]
@@ -2664,9 +2732,10 @@ def cmd_check(ns):
 
 # =================================================================== export
 def cmd_overlay(ns):
-    """透明动效层：只有动画元素（无背景、无人物、无字幕），叠在原片上用。.mov = ProRes 4444（Premiere/达芬奇/FCP），.webm = VP9 透明（剪映/网页）"""
+    """透明动效层：只有动画元素（无背景、无人物、无字幕），叠在原片上用。.mov 支持 ProRes 4444（默认，PR/达芬奇/FCP/剪映）与 --codec png（无损轻量 RGBA，体积约 1/4，剪映 11+ 实测丝滑透明）"""
     P = Path(ns.project).resolve(); out = Path(ns.out or (P / '动效层_透明.mov')).resolve()
     extra = [str(out), '--alpha']
+    if getattr(ns, 'codec', None): extra += ['--codec', str(ns.codec)]
     if ns.workers: extra += ['--workers', str(ns.workers)]
     run([NODE, str(HERE / 'render.mjs'), str(P)] + extra, cwd=str(ROOT))
     (P / 'last_overlay.txt').write_text(str(out), encoding='utf-8')
@@ -2674,7 +2743,13 @@ def cmd_overlay(ns):
 
 def cmd_export(ns):
     import dms_export
-    out = dms_export.export_project(Path(ns.project).resolve(), include_frames=ns.frames, media_root=ns.media_root)
+    out = dms_export.export_project(
+        Path(ns.project).resolve(),
+        include_frames=ns.frames,
+        media_root=ns.media_root,
+        install_jianying=getattr(ns, 'install_jianying', False),
+        jianying_dir=getattr(ns, 'jianying_dir', None),
+    )
     log('导出完成 →', out)
 
 # =================================================================== main
@@ -2721,9 +2796,9 @@ def main():
     a = sp.add_parser('card', help='看一张原卡：样张 + 卡里全部可见文字（样板，按口播替换）+ 写法'); a.add_argument('id'); a.add_argument('--out'); a.add_argument('--replace', help='替换表 json：[[原文, 新文], …]')
     a = sp.add_parser('plan', help='把 edit.json / 工程整理成编排单 plan.md（每段主画面一目了然）'); a.add_argument('src'); a.add_argument('--out')
     a = sp.add_parser('cover', help='封面：A/B/C 三种风格 × 竖屏 3:4 + 横屏 4:3（有真人抠像，没有出文字 + 背景版）'); a.add_argument('project'); a.add_argument('--out'); a.add_argument('--person', choices=['auto', 'yes', 'no']); a.add_argument('--frames', help='手动指定 A,B,C 三帧的母版秒数，如 12.3,40.1,70.2')
-    a = sp.add_parser('overlay', help='导出透明动效层（.mov ProRes 4444 / .webm VP9）'); a.add_argument('project'); a.add_argument('out', nargs='?'); a.add_argument('--workers', type=int)
+    a = sp.add_parser('overlay', help='导出透明动效层（.mov ProRes 4444 / --codec png 轻量 RGBA 剪映推荐 / .webm VP9）'); a.add_argument('project'); a.add_argument('out', nargs='?'); a.add_argument('--workers', type=int); a.add_argument('--codec', choices=['prores', 'png'], help='.mov 编码：prores（ProRes 4444 默认）或 png（无损轻量 RGBA，剪映 11+ 推荐）')
     a = sp.add_parser('check'); a.add_argument('video')
-    a = sp.add_parser('export'); a.add_argument('project'); a.add_argument('--frames', action='store_true', help='连人物帧一起打包（体积大）'); a.add_argument('--media-root', dest='media_root', help='交付文件夹在用户电脑上的路径，XML 里的媒体路径按它写')
+    a = sp.add_parser('export', help='导出二次可编辑工程包（含剪映原生草稿 + Premiere/达芬奇 XML + 分轨 + 双语字幕 + HTML 工程）'); a.add_argument('project'); a.add_argument('--frames', action='store_true', help='连人物帧一起打包（体积大）'); a.add_argument('--media-root', dest='media_root', help='交付文件夹在用户电脑上的路径，XML / 剪映草稿里的媒体路径按它写'); a.add_argument('--install-jianying', dest='install_jianying', action='store_true', help='导出同时自动复制一份到本机剪映草稿目录'); a.add_argument('--jianying-dir', dest='jianying_dir', help='手动指定本机剪映草稿根目录（默认自动探测）')
     a = sp.add_parser('pack', help='行业模板包：list / install / update / new / check'); a.add_argument('action', choices=['list', 'install', 'update', 'new', 'check']); a.add_argument('target', nargs='?', help='包名、仓库地址、zip 或文件夹')
     a.add_argument('--force', action='store_true'); a.add_argument('--render', action='store_true', help='check 时按画幅出样张'); a.add_argument('--name'); a.add_argument('--industry'); a.add_argument('--dir', help='new：建在这个文件夹下（默认直接建在安装位置）')
     a = sp.add_parser('template'); a.add_argument('action', choices=['list', 'validate', 'show', 'render', 'gallery']); a.add_argument('id', nargs='?'); a.add_argument('payload', nargs='?'); a.add_argument('out', nargs='?')

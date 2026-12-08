@@ -191,6 +191,7 @@
 | `fx-stack-shots` 截图叠放展开 | "我试了好几个工具 / 做了好几版"：几张真实截图先叠成一摞落下，再像扑克牌一样扇形展开，最后一张（或指定那张）抽出放大 | imgs:[真实截图…]（2–6 张）；labels:[每张小标签]；pick 最后抽出的序号（默认最后一张，-1 不抽） |
 | `fx-sticker-pop` 贴纸印章 | 给结论盖个章 / 贴个贴纸（"已购买""亲测有效""避雷""YYDS"）：一张带白边的异形贴纸从上方拍下来、轻微回弹，边角翘起投影，可以连贴几张 | stickers:[{t 文字, x, y 位置 0–1, rot 角度, color, shape round/star/tag, at 出现时刻}] |
 | `fx-tag-callout` 吊牌标注 | 给画面里的某个东西"挂个牌子"（产品名 / 价格 / 型号 / "官方正品"）：一根细线从指定点甩出，一张带打孔和条形码的吊牌晃两下停住 | x, y 挂点（0–1，在框内）；title 主字；sub 副字；price 价格（可选）；code 条码下的编号；side left/right 吊牌朝向 |
+| `fx-orbit-cards` 3D星环旋转抽卡 | 口播串讲多个知识点/模块/功能时（按语义动态生成 3–12 张卡，严禁凑数）：有人出镜绕人旋转（须配 `scene.personFront:true`），无真人绕中心产品 Logo/事件标识做真 3D 前后穿插旋转，说到哪点就旋转抽卡放大 + 暖金粒子大字切换 | `mode`: `'hub'`（默认，必填 `hub:{brand,img,title,sub,color}`）\| `'person'`（须配 `scene.personFront:true`）；`items:[{title, sub, tag, brand, img, color, at\|cue, dur, focusTitle, highlight:[x,y,w,h]}]`（数量严格等于实际知识点数，上限 12）；`focusSide`: `'left'`\|`'right'`\|`'center'`；`speed`；`showHeading`；预设：`person-orbit` / `hub-orbit` / `hub-center` |
 
 ### 12 质感 · 调色层
 | 动效 | 什么时候用 | 字段 |

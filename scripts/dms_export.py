@@ -8,7 +8,8 @@ deliver/
   分轨/人声.wav 音效.wav 配乐.wav 配乐_鼓/贝斯/和声/旋律.wav
   剪辑工程_Premiere_达芬奇.xml   FCP7 XML（Premiere Pro、DaVinci Resolve、Final Cut 可导入）：
                            V1 纯画面，V2 透明动效层（导出过时），A1 人声，A2 音效，A3 配乐；每段一个标记点
-  动效层_透明.mov/.webm     只有动画元素的透明视频（dms.py overlay）
+  剪映草稿/<标题>_剪映草稿/    剪映专业版（5.9–11.9+ 实测兼容）原生可编辑草稿（V1 分镜切段画面 + V2 透明动效 + A1/A2/A3 分轨 + T1/T2 原生双语字幕）+ 一键导入剪映.bat
+  动效层_透明.mov           只有动画元素的透明视频（dms.py overlay --codec png|prores）
   段落标记.csv              每段开始时间 + 口播开头
   HTML动画工程.zip          完整动画工程（timeline.json 改文案/时间/颜色后可重新渲染）
   剪映导入说明.txt
@@ -47,7 +48,7 @@ def fcp7_xml(name, fps, W, H, dur, video, tracks, out, media_root=None, base=Non
            f'<audio>{a}</audio></media></sequence></xmeml>\n')
     Path(out).write_text(xml, encoding='utf-8')
 
-def export_project(P: Path, include_frames=False, media_root=None):
+def export_project(P: Path, include_frames=False, media_root=None, install_jianying=False, jianying_dir=None):
     P = Path(P); TL = json.loads((P / 'timeline.json').read_text(encoding='utf-8'))
     title = TL.get('title') or 'DAYAN'
     D = P / 'deliver'; (D / '分轨').mkdir(parents=True, exist_ok=True)
@@ -91,20 +92,55 @@ def export_project(P: Path, include_frames=False, media_root=None):
             if any(part in skip_dirs for part in rel.parts[:1]) or p.is_dir(): continue
             if p.suffix in ('.mp4', '.mov', '.webm') or p.name.endswith('.wav') and p.name.startswith('bgm_'): continue
             zf.write(p, rel.as_posix())
-    (D / '剪映导入说明.txt').write_text(
-        f"""剪映 / CapCut 里继续编辑：
-1. 新建项目，导入「{video.name}」放主轨。
-2. 导入 {'、'.join('分轨/' + k + '.wav' for k, _ in tracks)}，音频都从 0 秒对齐。
-   {'本期没有背景音乐；想加配乐，另起一条音频轨放你的曲子即可，音效和人声不受影响。' if '配乐' not in got else '想换配乐：删掉配乐那条，换成你的曲子；音效和人声不受影响。'}
-3. 文本 → 本地字幕 → 导入「{title}_字幕.srt」，在剪映里改字和样式。
-4. 剪映不能直接编辑 HTML 动画参数；要改动画（文字、时间、颜色、位置），改 HTML 动画工程里的 timeline.json / edit.json，
-   再让助手运行：python dms.py build → audio → render。
+    # 定位无包装原始剪后母版（master.mp4），供剪映草稿 V0 隐藏备用轨使用（不额外复制大文件）
+    raw_master = None
+    try:
+        ed = json.loads((P / 'edit.json').read_text(encoding='utf-8'))
+        pj = json.loads((P / 'project.json').read_text(encoding='utf-8')) if (P / 'project.json').exists() else {}
+        ed_base = Path(pj['edit']).parent if pj.get('edit') else P.parent
+        m_rel = ed.get('master')
+        if m_rel:
+            cand = (ed_base / m_rel) if not Path(m_rel).is_absolute() else Path(m_rel)
+            if cand.exists() and cand.suffix.lower() in ('.mp4', '.mov', '.mkv'):
+                raw_master = cand.resolve()
+    except Exception:
+        pass
 
-Premiere Pro / DaVinci Resolve / Final Cut：直接导入「{title}_剪辑工程_Premiere_达芬奇.xml」，
-画面在 V1，{'、'.join(f'{k}在 A{i}' for i, (k, _) in enumerate(tracks, 1))}；导出过透明动效层时它在 V2（可单独调透明度、关掉或换位置）。
-序列上每一段口播都有一个标记点（段名 + 口播开头），也可以看「{title}_段落标记.csv」。
-剪映：透明动效层用 .webm 版本（python dms.py overlay 工程 动效层.webm），拖到画中画轨即可。
-如果提示找不到媒体：选"重新链接"，指向本文件夹即可（文件名都一一对应）；
-或者让助手用 python dms.py export 工程 --media-root "你解压到的文件夹路径" 重新生成 XML。
+    # 生成剪映专业版原生可编辑草稿（V0 备用原片 + V1 按分镜切段主画面 + V2 透明动效 + A1/A2/A3 分轨 + T1/T2 原生双语字幕）
+    jy_draft = None
+    jy_installed = None
+    if video.exists():
+        import dms_jianying
+        jy_draft = dms_jianying.export_jianying_draft(
+            TL, D, video, tracks,
+            overlay=ov,
+            raw_master=raw_master,
+            media_root=media_root,
+            cover_dir=(D / '封面') if (D / '封面').exists() else None,
+        )
+        if install_jianying:
+            jy_installed = dms_jianying.install_draft_to_jianying(jy_draft, D, jianying_dir=jianying_dir)
+
+    (D / '剪映导入说明.txt').write_text(
+        f"""剪映专业版（5.9–11.9+ 实测兼容）一键打开可编辑草稿：
+1. 【推荐】直接双击「剪映草稿/一键导入剪映.bat」：自动将「{jy_draft.name if jy_draft else title + '_剪映草稿'}」
+   复制到本机剪映草稿目录，并按当前文件夹路径自动修正所有素材地址（不报素材丢失）。
+   （也可在导出时直接加参数：python dms.py export 工程 --install-jianying）
+2. 打开或重启剪映专业版，首页草稿列表直接点开该草稿，以下轨道已全部自动就位、可任意更改：
+   - V0（默认隐藏备用轨）：无包装纯口播原片，需要去掉某段动效露出真人时点亮轨道眼睛即可；
+   - V1 主画面轨：「{video.name}」已按分镜段落精准切段，可单独裁切、调色、变速、删改或替换；
+   - V2 透明动效轨（导出过透明 .mov 时自动上轨）：按分镜切段，可单独拖动位置、缩放、调透明度或隐藏；
+   - A1–A{len(tracks)} 独立音轨：{'、'.join('分轨/' + k + '.wav' for k, _ in tracks)}，互不干扰随意调音量或删除；
+     {'本期默认无配乐；想加配乐直接拖进新音频轨即可。' if '配乐' not in got else '想换配乐直接静音或替换配乐轨即可。'}
+   - T1 / T2 原生可编辑字幕轨：已自动写入剪映原生文本块（非烧死画面），双击即可直接改字、换字体、换花字样式。
+3. 如需生成透明动效层给剪映叠加：运行 python dms.py overlay 工程 动效层_透明.mov --codec png（无损轻量 RGBA，剪映 11+ 实测 100% 透明且体积仅为 ProRes 4444 的 1/4），再跑一次 dms.py export 即可自动上 V2 轨。
+4. 如需深度改动某个 HTML/Canvas 动画内部文案或数据：改「{title}_HTML动画工程.zip」里的 edit.json / timeline.json 后重渲对应段落替换即可。
+
+Premiere Pro / DaVinci Resolve / Final Cut：
+- 直接导入「{title}_剪辑工程_Premiere_达芬奇.xml」：画面在 V1，{'、'.join(f'{k}在 A{i}' for i, (k, _) in enumerate(tracks, 1))}；导出过透明动效层时在 V2。
+- 序列上每一段口播都有标记点（段名 + 口播开头），详见「{title}_段落标记.csv」。
+- 如果提示找不到媒体：选"重新链接"指向本文件夹，或用 --media-root "你的路径" 重新导出。
 """, encoding='utf-8')
+    if jy_installed:
+        print(f'· 剪映草稿已同步安装到本机草稿目录 → {jy_installed}')
     return D

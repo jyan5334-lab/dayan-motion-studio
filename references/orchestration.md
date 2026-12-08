@@ -8,8 +8,13 @@
 |---|---|
 | 动效数量 | **每分钟至少 15–20 个**（每个非背景层、每个 demo-zone 拍都算一个；每段 2–4 层：主画面 + 强调 + 辅助） |
 | 换画面频率 | **一两句话换一次画面，4–10 秒一屏**；一段超过 12 秒，段内必须翻页（`out` + 新元素、demo-zone 换拍、窗口推到新位置），否则拆段 |
-| 主画面 | 每段至少一个**非文字**主画面；只有大字 / 胶囊的段落不超过 1/4，超过 3 秒的纯文字段一律要改 |
+| 主画面 | 每段至少一个**非文字**主画面；**反文字卡堆叠硬红线（硬边界第 11 条）**：泛用纯文字卡（`checklist`/`chips`/`flow`/`compare`/`stamp`/`number`/`title`/`quote` 等）作主画面的段落全片占比**硬封顶 ≤ 35%**（`direct`【文字卡堆叠过度】硬拦），`number` 仅放真实数字严禁塞 `CEO`/`H1` 空壳词（`lint` 硬拦）；优先用真实视频节选/实拍图或高精 Canvas 2D / SVG 语义动画演活内容 |
 | 不千篇一律 | 同一个组件不超过 35% 的段落；自制动效一条片子最多用 3 段；画面组件种类 ≥ max(5, 段数 / 3) |
+| 联网取材与意象 | **跨模型通用（去 AI 生视频）**：新闻/产品找官网与 X/YouTube 实拍；宏观/微观/科学/抽象意象优先找 CC0/公有领域/官方 **3–8 秒静音视频节选**（Pexels/Pixabay/Coverr/NASA/YouTube）或实拍图（登记 `素材来源.json`，图层挂载必带 `@` 前缀）；拿不到则用高精 Canvas 2D / SVG 语义动画，严禁退回文字卡 |
+| 评论与长文展示 | **硬边界第 12 条**：软件操作录屏坚持 `zoom` 局部放大居中；**网友评论、AI 完整回答、公告长文**一律 `fit: "contain"` + `selfZoom: true`（或 `fx-editorial-doc`）全文完整高清呈现，严禁盲目放大裁切文字（`direct` 智能分流拦截） |
+| 开篇呼吸感 | **硬边界第 13 条**：有真人首选第 0 秒真人直出 + 局部抠像背后巨字（`fx-depth-word` + `personFront: true`）；纯标题开场至少停留 ≥ 2.5s 且推荐配 `fx-title-dock` 缩小停靠，严禁 1–2s 闪切（`lint` 硬拦 `< 2.2s`） |
+| 单行与工程防呆 | **硬边界第 14 条**：标题/导读条/标签能单行不换行、能横排不竖排；`media` 引用顶层资源必带 `@` 前缀、`glow-quote` 矮框（`h ≤ 0.16`）必设 `size ≤ 28`（`lint` 硬拦） |
+| 渲染前双检 | **硬边界第 15 条**：≥ 2 分钟长片渲染前必出 24 帧 `stills/contact.jpg`，Agent 逐帧目视查错并请用户确认后再跑最终 `render` |
 | 背景 | **每分钟 2–3 种背景**，全片至少 max(4, 分钟数 × 2.5) 种；同一背景连续不超过 20 秒。文字墙要换皮肤、换颜色（见第 5 节背景菜单） |
 | 开场背景 | **语义裁决 + 质量硬锁（硬边界第 9 条）**：无真人开场优先在 6 套高能开场背景（`a-red`/`a-cobalt`/`a-amber`/`o-vortex`/`o-radar`/`o-prism`）间语义轮换（相邻期不重复）；**当前主题不适合内置背景时，必须按整篇口播语义用 `dms.py effect new fx-bg-<主题>` 现做高定动态背景**（≥3 层层次、纯 `lt/t` 驱动、禁 `Math.random`/CSS `transition`、过四画幅 `effect check` 0 错），严禁用平淡纯色或普通文字墙敷衍（`direct`【开场背景质量不足】硬拦） |
 | 看得清 | 主画面占画面 30–60%；1080p 下大字 ≥ 80px、正文 ≥ 28px；前景和背景对比鲜明（浅底深字 / 深底浅字） |
@@ -57,7 +62,7 @@ ffmpeg -i work/master.mp4 -vf "fps=1/5,scale=384:-1,tile=6x5" -frames:v 3 work/s
 ## 3. 选动效：按需 CLI Top-K 召回（省 Token，严禁整份通读大目录），先用现成的再现做
 
 1. **优先用 CLI 按需召回（库涨到几百上千个也始终 O(1) Token，禁止整份读 `references/catalog.md` 或 `effects/index.json`）**：
-   - 整片一次性联合召回（默认 `src=all`，同时覆盖 40 组件 + 94 动效 + 328 张原卡）：`dms.py catalog --batch "开场提问;网页条款框选;前后对比;手机评论区打字" --limit 4`（或直接传 `--batch edit.json` / `work/subs.json`）；
+   - 整片一次性联合召回（默认 `src=all`，同时覆盖 40 组件 + 105 动效 + 334 张原卡）：`dms.py catalog --batch "开场提问;网页条款框选;前后对比;手机评论区打字" --limit 4`（或直接传 `--batch edit.json` / `work/subs.json`）；
    - 单段轻量检索：`dms.py catalog --compact 手机评论区打字`、`dms.py catalog --stage 09 --compact`（如需按类单独筛原卡/动效，可加 `--src card` / `--src fx` / `--src core`）；
    - 选中 1–3 个候选 id 后按需查完整参数：`dms.py catalog --show fx-phone-comment-send M03·2`。
 2. **仅需人工按类浏览时再参考** `references/catalog.md`（01 开场 / 02 数字 / 03 对比 / 04 流程 / 05 对话 / 09 界面 / 11 卡片标注 / 12 质感）。

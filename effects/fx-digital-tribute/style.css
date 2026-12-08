@@ -1,0 +1,30 @@
+.fx-digital-tribute {
+  width: 100%; height: 100%; container-type: size;
+  display: flex; align-items: center; justify-content: center;
+}
+.dt-root {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: clamp(8px, 1.8cqh, 16px);
+  padding: clamp(14px, 2.8cqmin, 26px);
+  border-radius: clamp(14px, 2.4cqmin, 24px);
+  background: radial-gradient(ellipse at 50% 40%, rgba(20, 26, 40, 0.88), rgba(7, 10, 18, 0.94) 75%);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  box-shadow: 0 22px 54px rgba(0,0,0,0.56);
+  box-sizing: border-box;
+}
+.dt-stage { flex: 1; min-height: 0; width: 100%; }
+.dt-cv { width: 100%; height: 100%; display: block; }
+.dt-text {
+  display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.2cqh, 12px);
+  flex-shrink: 0; text-align: center;
+}
+.dt-title {
+  font-size: clamp(16px, 4.0cqmin, 38px); font-weight: 900;
+  color: #FDE68A; white-space: nowrap;
+  text-shadow: 0 3px 16px rgba(245, 158, 11, 0.35);
+}
+.dt-sub {
+  font-size: clamp(12px, 2.3cqmin, 20px); font-weight: 700; color: #E2E8F0;
+  white-space: nowrap;
+}
