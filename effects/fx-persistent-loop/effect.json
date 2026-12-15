@@ -1,0 +1,61 @@
+{
+ "id": "fx-persistent-loop",
+ "name": "无穷大持久自主循环台",
+ "use": "讲AI点击无穷大Persistent Mode开关后不再卡住，自主连续运行最多24小时进行游戏试玩、渲染调光、数学换解法时",
+ "triggers": [
+  "无穷大",
+  "Persistent Mode",
+  "持续工作模式",
+  "24小时",
+  "自己试玩",
+  "渲染器",
+  "数学题"
+ ],
+ "created": "2026-12-13",
+ "version": "1.0.0",
+ "props": "switchAt 开关打开时刻；hours 目标小时数(默认24)；items:[{title, sub, countLabel, at}] 三条自主循环任务",
+ "example": {
+  "dur": 6.0,
+  "props": {
+   "switchAt": 0.9,
+   "hours": 24,
+   "items": [
+    {
+     "title": "游戏开发试玩",
+     "sub": "自动改参数 · 重跑测试",
+     "countLabel": "3,480 遍",
+     "at": 1.6
+    },
+    {
+     "title": "动画自建渲染器",
+     "sub": "持续微调光照效果",
+     "countLabel": "128 轮",
+     "at": 2.9
+    },
+    {
+     "title": "高难数学死磕",
+     "sub": "死胡同自动换解法",
+     "countLabel": "19 种思路",
+     "at": 4.2
+    }
+   ]
+  },
+  "box": {
+   "landscape": "zone",
+   "portrait": "zone"
+  }
+ },
+ "code": "04-14",
+ "editable": {
+  "checked": "2026-12-13 21:08",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-13 21:08",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

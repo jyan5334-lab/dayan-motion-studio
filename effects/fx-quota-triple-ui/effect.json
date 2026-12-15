@@ -1,0 +1,39 @@
+{
+ "id": "fx-quota-triple-ui",
+ "name": "ChatGPT 额度翻3倍加量不加价控制台",
+ "use": "讲OpenAI把Plus/Pro/Business用户额度翻3倍、价格一分没涨时展示真实订阅面板扩容动画",
+ "triggers": [
+  "额度",
+  "三倍",
+  "3倍",
+  "加量不加价",
+  "一分没涨",
+  "Plus",
+  "Pro",
+  "Business"
+ ],
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "props": "surgeAt 额度暴涨时刻(默认1.0)；lockAt 价格锁定时刻(默认3.0)；showPrice 是否强调价格0涨幅",
+ "example": {
+  "dur": 5.5,
+  "props": {
+   "surgeAt": 1.0,
+   "lockAt": 3.0,
+   "showPrice": true
+  }
+ },
+ "code": "11-12",
+ "editable": {
+  "checked": "2026-12-14 02:48",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 02:48",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

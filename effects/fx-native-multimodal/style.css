@@ -1,0 +1,63 @@
+.fx-native-multimodal { position: absolute; inset: 0; container-type: size; }
+.fx-native-multimodal .mm-shell {
+  position: absolute; inset: 0; border-radius: 2.8cqmin; overflow: hidden;
+  border: 1px solid rgba(148, 197, 255, 0.25); box-shadow: 0 2cqmin 6cqmin rgba(0, 0, 0, 0.48);
+  background: #0B111E;
+}
+.fx-native-multimodal .mm-pane {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 4.5cqmin 5cqmin; gap: 2.5cqmin;
+}
+.fx-native-multimodal .mm-old {
+  background: linear-gradient(155deg, #242731, #13161E); color: #E2E8F0;
+}
+.fx-native-multimodal .mm-new {
+  background: radial-gradient(110% 100% at 80% 10%, rgba(56, 189, 248, 0.24), #091326 68%);
+  color: #FFFFFF;
+}
+.fx-native-multimodal .mm-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2cqmin;
+}
+.fx-native-multimodal .mm-head strong {
+  font: 900 min(6.0cqw, 9.4cqh)/1.12 var(--title-font); letter-spacing: 0.01em;
+}
+.fx-native-multimodal .mm-badge {
+  padding: 0.8cqmin 2.2cqmin; border-radius: 999px; font: 800 min(2.8cqw, 4.6cqh)/1 var(--f-sans);
+  white-space: nowrap;
+}
+.fx-native-multimodal .mm-badge.bad { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.45); }
+.fx-native-multimodal .mm-badge.good { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.48); }
+.fx-native-multimodal .mm-old-body, .fx-native-multimodal .mm-new-body {
+  display: flex; flex-direction: column; gap: 2.2cqmin; flex: 1; justify-content: center;
+}
+.fx-native-multimodal .mm-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2cqmin; }
+.fx-native-multimodal .mm-frame {
+  border-radius: 1.8cqmin; padding: 3cqmin 1.5cqmin; text-align: center;
+  background: rgba(255, 255, 255, 0.06); border: 1px dashed rgba(255, 255, 255, 0.22);
+  display: flex; flex-direction: column; align-items: center; gap: 1cqmin;
+}
+.fx-native-multimodal .mm-frame i { font-style: normal; font: 900 min(4.6cqw, 7.2cqh)/1 var(--f-sans); color: #CBD5E1; }
+.fx-native-multimodal .mm-frame span { font: 700 min(3.2cqw, 5.0cqh)/1.1 var(--f-sans); color: #F1F5F9; white-space: nowrap; }
+.fx-native-multimodal .mm-text-strip {
+  padding: 2cqmin 2.6cqmin; border-radius: 1.4cqmin; background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12); font: 700 min(3.3cqw, 5.2cqh)/1.25 var(--f-sans); color: #CBD5E1;
+}
+.fx-native-multimodal .mm-lost-row, .fx-native-multimodal .mm-ok-row {
+  display: flex; flex-wrap: wrap; gap: 1.6cqmin;
+}
+.fx-native-multimodal .lost-chip {
+  padding: 1.2cqmin 2.4cqmin; border-radius: 999px; font: 800 min(3.0cqw, 4.8cqh)/1 var(--f-sans);
+  background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.5); white-space: nowrap;
+}
+.fx-native-multimodal .ok-chip {
+  padding: 1.2cqmin 2.4cqmin; border-radius: 999px; font: 800 min(3.0cqw, 4.8cqh)/1 var(--f-sans);
+  background: rgba(56, 189, 248, 0.22); color: #BAE6FD; border: 1px solid rgba(56, 189, 248, 0.52); white-space: nowrap;
+}
+.fx-native-multimodal .mm-canvas {
+  width: 100%; height: auto; max-height: 46cqh; border-radius: 1.8cqmin;
+  border: 1px solid rgba(56, 189, 248, 0.35); display: block;
+}
+.fx-native-multimodal .mm-sweep {
+  position: absolute; top: 0; bottom: 0; width: 3.5cqmin; pointer-events: none;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.72) 0%, rgba(56, 189, 248, 0.16) 45%, transparent 100%);
+}

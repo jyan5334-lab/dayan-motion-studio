@@ -1,0 +1,38 @@
+{
+ "id": "fx-video-rewind-scan",
+ "name": "长视频快扫与自动倒带复查器",
+ "use": "讲AI观看一小时长视频、识别快闪模糊帧并像真人一样自动倒回去高帧率重看细节时",
+ "triggers": [
+  "一小时",
+  "长视频",
+  "没看清",
+  "倒回去",
+  "再盯一遍",
+  "看走眼"
+ ],
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "props": "mode('scan'|'rewind')；rewindAt 倒带开始时刻；lockAt 锁定细节时刻；label 底部标签",
+ "example": {
+  "dur": 5.5,
+  "props": {
+   "mode": "rewind",
+   "rewindAt": 0.8,
+   "lockAt": 3.0,
+   "label": "高帧率倒带重看 · 38:14 关键细节锁定"
+  }
+ },
+ "editable": {
+  "checked": "2026-12-14 02:50",
+  "ok": true,
+  "issues": []
+ },
+ "code": "11-13",
+ "checked": "2026-12-14 02:50",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}

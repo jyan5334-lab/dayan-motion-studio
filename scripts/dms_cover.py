@@ -305,15 +305,31 @@ def make_covers(P, brand, out=None, person='auto', frames=None):
         if not f.exists(): raise SystemExit(f'✗ 封面文件找不到：{p}')
         return f
     if mode == 'ai-gen':
+        from PIL import Image
         ag = cfg.get('ai_gen') or {}
         outs = ag.get('outputs') or {}
         p_in = outs.get('portrait')
         l_in = outs.get('landscape')
         files = []
-        for tag, raw in (('竖版3比4', p_in), ('横版16比9', l_in)):
+        # 自动按输入横版图或正片画幅识别 4:3 / 16:9，避免写死 16:9
+        def _resolve(raw):
+            src_f = Path(raw) if Path(raw).is_absolute() else (base_dir / raw)
+            if not src_f.exists(): src_f = P / raw
+            return src_f
+        l_tag = '横版4比3'
+        if l_in:
+            lf = _resolve(l_in)
+            if lf.exists():
+                try:
+                    with Image.open(lf) as _im:
+                        l_tag = '横版16比9' if (_im.width / max(1, _im.height)) >= 1.55 else '横版4比3'
+                except Exception:
+                    pass
+        elif (tl.get('canvas') or {}).get('w', 1440) / max(1, (tl.get('canvas') or {}).get('h', 1080)) >= 1.55:
+            l_tag = '横版16比9'
+        for tag, raw in (('竖版3比4', p_in), (l_tag, l_in)):
             if raw:
-                src_f = Path(raw) if Path(raw).is_absolute() else (base_dir / raw)
-                if not src_f.exists(): src_f = P / raw
+                src_f = _resolve(raw)
                 if src_f.exists():
                     dst_f = out / f'封面_AI定制_{tag}{src_f.suffix.lower() or ".png"}'
                     if src_f.resolve() != dst_f.resolve(): shutil.copy2(src_f, dst_f)
@@ -322,9 +338,9 @@ def make_covers(P, brand, out=None, person='auto', frames=None):
                     log(f'⚠ AI 定制封面尚未生成：{raw}')
         if len(files) >= 2:
             sheet(files[:2], out / '封面_总览.jpg')
-            log(f'AI 定制封面 {len(files)} 张已整理 → {out}')
+            log(f'AI 定制封面 {len(files)} 张（竖版3比4 + {l_tag}）已整理 → {out}')
         else:
-            log('AI 定制生图模式（cover.mode = "ai-gen"）：请由智能体按 cover.md 调用生图模型生成横竖双版（锁脸且服装严格统一），写入 cover.ai_gen.outputs')
+            log('AI 定制生图模式（cover.mode = "ai-gen"）：请由智能体按 cover.md 调用生图模型先竖后横双图锚定生成，写入 cover.ai_gen.outputs')
         return files
     customs = []
     if mode in ('custom', 'both'):

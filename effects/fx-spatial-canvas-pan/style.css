@@ -1,0 +1,97 @@
+.fx-scp {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.6cqh;
+}
+.fx-scp .scp-hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fx-scp .scp-title {
+  font-size: clamp(16px, 2.3cqw, 30px);
+  font-weight: 900;
+  color: #FFFFFF;
+  word-break: break-word;
+}
+.fx-scp .scp-sub {
+  font-size: clamp(12px, 1.35cqw, 18px);
+  color: #94A3B8;
+  word-break: break-word;
+}
+.fx-scp .scp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: clamp(10px, 1.4cqw, 18px);
+}
+.fx-scp .scp-tile {
+  background: rgba(16, 21, 32, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: clamp(10px, 1.4cqw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  will-change: transform, opacity;
+}
+.fx-scp .scp-tile.is-focus {
+  border-color: var(--ac, #38BDF8);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.35), 0 14px 34px rgba(0, 0, 0, 0.5);
+  background: rgba(20, 28, 44, 0.98);
+}
+.fx-scp .scp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fx-scp .scp-num {
+  font-size: clamp(11px, 1.1cqw, 14px);
+  font-family: ui-monospace, monospace;
+  color: #64748B;
+  font-weight: 800;
+}
+.fx-scp .scp-badge {
+  font-size: clamp(10px, 0.95cqw, 13px);
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--ac, #38BDF8);
+  color: #0B1120;
+  word-break: break-word;
+}
+.fx-scp .scp-code {
+  font-size: clamp(22px, 3.2cqw, 44px);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--ac, #38BDF8);
+  font-family: ui-monospace, monospace;
+  word-break: break-word;
+}
+.fx-scp .scp-name {
+  font-size: clamp(13px, 1.5cqw, 20px);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.fx-scp .scp-desc {
+  font-size: clamp(11px, 1.15cqw, 15px);
+  color: #CBD5E1;
+  line-height: 1.3;
+  word-break: break-word;
+}
+@container (max-aspect-ratio: 1/1) {
+  .fx-scp .scp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

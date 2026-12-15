@@ -1,0 +1,75 @@
+{
+ "id": "fx-kinetic-behind-title",
+ "name": "人物背后波浪飘字与超级巨字",
+ "use": "1:1 复刻高定开场背后大字：支持 wave-rise（95% 通栏全宽、逐字从下往上弹性波浪升起+从左到右依次触发+停稳后失重漂浮离场，可选左下实时计数进度卡）与 mega-slam（55% 画高超级情绪巨字砸在人物身后+左下极简副标），配合 scene.personFront: true 形成电影景深。",
+ "props": "word 主巨字（中英文皆可）；mode wave-rise(波浪飘字，默认)|mega-slam(超级巨字砸场)；color 主字色（wave-rise默认#FFFFFF，mega-slam默认#FACC15）；y 纵向位置%（默认26）；stagger 逐字间隔秒（默认0.052）；floatAt 开始失重上飘秒（默认2.6，0则不飘走）；eyebrow 顶部微标（可选）；sub 左下副标（可选）；card 左下进度卡 {title,start,end,target,unit,sub}（可选）",
+ "presets": {
+  "wave-rise": {
+   "use": "开场 95% 全宽通栏波浪飘字（从下往上 + 从左往右依次弹起 + 失重微飘）",
+   "props": {
+    "mode": "wave-rise",
+    "y": 25,
+    "color": "#FFFFFF",
+    "stagger": 0.052,
+    "floatAt": 2.65
+   }
+  },
+  "mega-slam": {
+   "use": "中段爆点/转折 55% 画高超级金黄巨字压在人物正后方 + 左下副标",
+   "props": {
+    "mode": "mega-slam",
+    "y": 36,
+    "color": "#FACC15"
+   }
+  }
+ },
+ "ref": "1:1 复刻参考片 Antigravity 背后波浪飘字 + 王炸/灰色链路超级巨字",
+ "cat": "01 开场 · 标识",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 3.8,
+  "props": {
+   "word": "ANTIGRAVITY",
+   "mode": "wave-rise",
+   "y": 26,
+   "color": "#FFFFFF",
+   "eyebrow": "AI WORKFLOW · EDITION",
+   "card": {
+    "title": "上线一周年",
+    "start": "2025.11.18",
+    "end": "2026.11.18",
+    "target": 365,
+    "unit": "天",
+    "sub": "全链路自动化升级"
+   }
+  },
+  "box": {
+   "landscape": [
+    0.02,
+    0.04,
+    0.96,
+    0.74
+   ],
+   "portrait": [
+    0.02,
+    0.06,
+    0.96,
+    0.6
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "editable": {
+  "checked": "2026-12-14 20:53",
+  "ok": true,
+  "issues": []
+ },
+ "code": "01-09",
+ "checked": "2026-12-14 20:53"
+}

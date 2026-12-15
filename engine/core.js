@@ -86,6 +86,7 @@
   let stage, bgLayer, depthLayer, world, frontWorld, presLayer, fgLayer, subsLayer, hudLayer;
   const scenes = [];            // {def, root, bg, content, layers:[{def, el, inner, comp}]}
   const globals = [];           // 跨场景的常驻层（导航条、角标）
+  const globalBgs = [];         // 跨场景永动底层舞台（如 brand-wall 连续品牌水印墙，翻页永不断裂）
   let shakeImpulses = [];
   const pending = [];
 
@@ -245,7 +246,19 @@
     subsLayer = DMS.el('div', 'dms-subs', null, stage);
     hudLayer = DMS.el('div', 'dms-hud', null, stage);
     shakeImpulses = [];
-    scenes.length = 0; globals.length = 0;
+    scenes.length = 0; globals.length = 0; globalBgs.length = 0;
+    heirsDone = false;
+    if (TL.globalBackdrop) {
+      const gbRoot = DMS.el('div', 'dms-global-bg', null, bgLayer);
+      gbRoot.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
+      const gbSpec = TL.globalBackdrop === 'brand-wall' || TL.globalBackdrop === true
+        ? [{ c: 'bg-wall', props: { skin: 'platinum' } }]
+        : (Array.isArray(TL.globalBackdrop) ? TL.globalBackdrop : [TL.globalBackdrop]);
+      gbSpec.forEach(b => {
+        const bdef = typeof b === 'string' ? { c: b } : b;
+        globalBgs.push(buildLayer(Object.assign({ box: 'full', enter: 'none' }, bdef), gbRoot, null));
+      });
+    }
     (TL.scenes || []).forEach((s, i) => scenes.push(buildScene(s, i)));
     (TL.globals || []).forEach(g => globals.push(buildLayer(g, fgLayer, null)));
     DMS.presenter.init(TL.presenter || null, presLayer);
@@ -292,6 +305,11 @@
     },
     /* ---- 元素承接：两段里 share 相同的元素从旧位置变到新位置，其余内容交叉淡化 ---- */
     morph: p => ({ inc: { morph: E.inOutCubic(p) }, out: { morph: E.inOutCubic(p) } }),
+    /* ---- 活态连续舞台（v1.22.0 复刻 Tz-Kinetic）：底层品牌水印墙永动不切，前景页卡连续滑轨/共享形变 ---- */
+    'conveyor-left': p => { const k = E.inOutCubic(p); const sc = 1 - Math.sin(Math.PI * p) * 0.032; return { inc: { x: (1 - k) * W * 1.03, s: sc, keepBg: true }, out: { x: -k * W * 1.03, s: sc, keepBg: true } }; },
+    'conveyor-right': p => { const k = E.inOutCubic(p); const sc = 1 - Math.sin(Math.PI * p) * 0.032; return { inc: { x: -(1 - k) * W * 1.03, s: sc, keepBg: true }, out: { x: k * W * 1.03, s: sc, keepBg: true } }; },
+    'conveyor-up': p => { const k = E.inOutCubic(p); const sc = 1 - Math.sin(Math.PI * p) * 0.03; return { inc: { y: (1 - k) * H * 1.03, s: sc, keepBg: true }, out: { y: -k * H * 1.03, s: sc, keepBg: true } }; },
+    'stage-morph': p => ({ inc: { morph: E.inOutCubic(p), keepBg: true }, out: { morph: E.inOutCubic(p), keepBg: true } }),
     /* ---- 翻书：旧页以左边为书脊掀起翻走（越翻越暗），新页在下面由暗变亮；page-back 反向翻回来（"翻来翻去"连用） ---- */
     /* 背景层和内容层分属两层，旧页的底挡不住新页的字：翻走时新页内容在旧页快翻平时才浮现（ro 只作用于内容层），翻回时旧页内容先退掉 */
     page: p => { const k = E.inOutCubic(p);
@@ -334,35 +352,37 @@
     const tf = `translate(${x}px,${y}px) scale(${s})` + (st.ry ? ` perspective(${(W * 2.4).toFixed(0)}px) rotateY(${st.ry.toFixed(2)}deg)` : '');
     const flt = (st.b ? `blur(${st.b.toFixed(1)}px) ` : '') + (st.br != null && st.br < 0.999 ? `brightness(${st.br.toFixed(3)})` : '');
     for (const el of [S.root, S.bg, S.front]) {
+      const staticBg = el === S.bg && st.keepBg;
       el.style.display = 'block';
-      el.style.transform = tf;
-      el.style.transformOrigin = st.org || '';
+      el.style.transform = staticBg ? '' : tf;
+      el.style.transformOrigin = staticBg ? '' : (st.org || '');
       el.style.zIndex = st.z != null ? st.z : '';
-      el.style.opacity = (st.o == null ? 1 : st.o) * (el !== S.bg && st.ro != null ? st.ro : 1);
-      el.style.filter = flt.trim();
+      el.style.opacity = staticBg ? (st._role === 'in' ? clamp((st.morph != null ? st.morph : 1) * 1.4) : 1) : ((st.o == null ? 1 : st.o) * (el !== S.bg && st.ro != null ? st.ro : 1));
+      el.style.filter = staticBg ? '' : flt.trim();
       if (st.iris != null && st.iris < 1) {
         const c = DMS.presenter.center();
         el.style.clipPath = `circle(${(st.iris * Math.hypot(W, H)).toFixed(1)}px at ${c[0]}px ${c[1]}px)`;
-      } else el.style.clipPath = (el !== S.bg && st.holeClip) || st.clip || '';
+      } else el.style.clipPath = staticBg ? '' : ((el !== S.bg && st.holeClip) || st.clip || '');
       const hm = el !== S.bg && st.holeMask;
-      el.style.webkitMaskImage = el.style.maskImage = hm ? hm.image : (st.mask || '');
-      el.style.webkitMaskSize = el.style.maskSize = hm ? (hm.size || '100% 100%') : st.mask ? (st.maskSize || '100% 100%') : '';
-      el.style.webkitMaskPosition = el.style.maskPosition = hm ? (hm.pos || '0 0') : st.mask ? (st.maskPos || '0 0') : '';
-      el.style.webkitMaskRepeat = el.style.maskRepeat = hm ? (hm.repeat || 'no-repeat') : st.mask ? (st.maskPos ? 'no-repeat' : 'repeat') : '';
-      el.style.maskComposite = hm && hm.composite ? hm.composite : '';
-      el.style.webkitMaskComposite = hm && hm.composite ? 'xor' : '';
+      el.style.webkitMaskImage = el.style.maskImage = staticBg ? '' : (hm ? hm.image : (st.mask || ''));
+      el.style.webkitMaskSize = el.style.maskSize = staticBg ? '' : (hm ? (hm.size || '100% 100%') : st.mask ? (st.maskSize || '100% 100%') : '');
+      el.style.webkitMaskPosition = el.style.maskPosition = staticBg ? '' : (hm ? (hm.pos || '0 0') : st.mask ? (st.maskPos || '0 0') : '');
+      el.style.webkitMaskRepeat = el.style.maskRepeat = staticBg ? '' : (hm ? (hm.repeat || 'no-repeat') : st.mask ? (st.maskPos ? 'no-repeat' : 'repeat') : '');
+      el.style.maskComposite = staticBg ? '' : (hm && hm.composite ? hm.composite : '');
+      el.style.webkitMaskComposite = staticBg ? '' : (hm && hm.composite ? 'xor' : '');
     }
     if (st.morph != null) S.bg.style.opacity = st._role === 'in' ? clamp(st.morph * 1.4) : 1;   // 背景交叉淡化（新背景盖在旧背景上）
   }
 
-  /* 元素承接（morph）：给转场两侧的层打标记，updateLayer 里按标记移动/淡化 */
+  /* 元素承接（morph / stage-morph）：给转场两侧的层打标记，updateLayer 里按标记移动/淡化/侧滑 */
   let heirsDone = false;
+  const _shareKey = d => d.share || d.persistId || null;
   function markHeirs() {   // 承接层（静态算一次，和渲染顺序无关）：从承接开始就"已经在场"，不再播自己的入场
     heirsDone = true;
     for (let i = 1; i < scenes.length; i++) {
-      const w = sceneWindow(i); if (w.tType !== 'morph') continue;
-      const names = new Set(scenes[i - 1].layers.map(L => L.def.share).filter(Boolean));
-      scenes[i].layers.forEach(L => { if (L.def.share && names.has(L.def.share)) L._heir = { a0: w.t0 - w.tDur / 2 }; });
+      const w = sceneWindow(i); if (w.tType !== 'morph' && w.tType !== 'stage-morph') continue;
+      const names = new Set(scenes[i - 1].layers.map(L => _shareKey(L.def)).filter(Boolean));
+      scenes[i].layers.forEach(L => { const sk = _shareKey(L.def); if (sk && names.has(sk)) L._heir = { a0: w.t0 - w.tDur / 2 }; });
     }
   }
   const NOSHIFT = new Set(['window', 'media', 'phone', 'doc', 'chat', 'progress']);   // 这些组件内部是连续画面/按 cue 推进，不平移内部时间
@@ -370,14 +390,21 @@
     if (!heirsDone) markHeirs();
     scenes.forEach(S => S.layers.forEach(L => { L._mk = null; }));
     for (let i = 1; i < scenes.length; i++) {
-      const w = sceneWindow(i); if (w.tType !== 'morph') continue;
+      const w = sceneWindow(i); if (w.tType !== 'morph' && w.tType !== 'stage-morph') continue;
+      const isStage = w.tType === 'stage-morph';
       const a0 = w.t0 - w.tDur / 2, a1 = w.t0 + w.tDur / 2; if (t < a0 || t >= a1) continue;
       const k = E.inOutCubic(prog(t, a0, w.tDur)); const A = scenes[i - 1], B = scenes[i];
-      const share = {}; A.layers.forEach(L => { if (L.def.share) share[L.def.share] = L; });
-      A.layers.forEach(L => { L._mk = L.def.share && B.layers.some(M => M.def.share === L.def.share) ? { hide: true } : { fade: 1 - clamp(k * 1.8) }; });
+      const share = {}; A.layers.forEach(L => { const sk = _shareKey(L.def); if (sk) share[sk] = L; });
+      A.layers.forEach(L => {
+        const sk = _shareKey(L.def);
+        if (sk && B.layers.some(M => _shareKey(M.def) === sk)) L._mk = { hide: true };
+        else L._mk = isStage ? { fade: 1 - clamp(k * 1.7), dx: -k * W * 0.22 } : { fade: 1 - clamp(k * 1.8) };
+      });
       B.layers.forEach(L => {
-        const from = L.def.share && share[L.def.share];
-        L._mk = from ? { k, kAt: tt => E.inOutCubic(prog(tt, a0, w.tDur)), from: boxOf(from.def.box), to: boxOf(L.def.box) } : { fade: clamp((k - 0.35) / 0.65) };
+        const sk = _shareKey(L.def);
+        const from = sk && share[sk];
+        if (from) L._mk = { k, kAt: tt => E.inOutCubic(prog(tt, a0, w.tDur)), from: boxOf(from.def.box), to: boxOf(L.def.box) };
+        else L._mk = isStage ? { fade: clamp((k - 0.22) / 0.78), dx: (1 - clamp((k - 0.15) / 0.85)) * W * 0.22 } : { fade: clamp((k - 0.35) / 0.65) };
       });
     }
   }
@@ -414,6 +441,7 @@
       st = { x: ((f[0] + f[2] / 2) - (g[0] + g[2] / 2)) * W * (1 - q), y: ((f[1] + f[3] / 2) - (g[1] + g[3] / 2)) * H * (1 - q), s: sc };
     }
     if (mk && mk.fade != null) st.o = (st.o == null ? 1 : st.o) * mk.fade;
+    if (mk && mk.dx) st.x = (st.x || 0) + mk.dx;
     return st;
   }
   const LIFT = new Set(['cards', 'compare', 'window', 'phone', 'doc', 'chat', 'logo', 'media', 'quote', 'bubble', 'namecard', 'progress', 'checklist']);
@@ -532,12 +560,13 @@
     let pfIdx = -1;
     let flash = 0, line = -1;
     prepMorph(t);
+    globalBgs.forEach(L => updateLayer(L, t, t));
     scenes.forEach((S, i) => {
       const st = stateFor(i, t);
       if (!st) { S.root.style.display = 'none'; S.bg.style.display = 'none'; S.front.style.display = 'none'; return; }
       applyScene(S, st, sx, sy);
       if (i > pfIdx) pfIdx = i;
-      if (st.x || st.y) { const p = stateFor(i, t - 1 / FPS) || {}; const f = motionBlur(S.root, st, p, FPS); if (f) { S.root.style.filter = (f + S.root.style.filter).trim(); S.bg.style.filter = (motionBlur(S.bg, st, p, FPS) + S.bg.style.filter).trim(); } }
+      if (st.x || st.y) { const p = stateFor(i, t - 1 / FPS) || {}; const f = motionBlur(S.root, st, p, FPS); if (f) { S.root.style.filter = (f + S.root.style.filter).trim(); if (!st.keepBg) S.bg.style.filter = (motionBlur(S.bg, st, p, FPS) + S.bg.style.filter).trim(); } }
       if (st._fx && st._fx.flash != null) flash = Math.max(flash, st._fx.flash);
       if (st._fx && st._fx.line != null) line = st._fx.line;
       S.bgLayers.forEach(L => updateLayer(L, t, t - S.def.t0));
@@ -560,7 +589,7 @@
      4. 真实 DOM 视觉边界：同屏两个动效/素材互相重叠 = error */
   DMS.overflowCheck = async function () {
     const out = [], sr = stage.getBoundingClientRect(), k = sr.width / W;
-    const SKIP_OV = new Set(['burst', 'confetti', 'scrim', 'vignette', 'grain', 'fx-depth-word']);
+    const SKIP_OV = new Set(['burst', 'confetti', 'scrim', 'vignette', 'grain', 'fx-depth-word', 'fx-kinetic-behind-title', 'fx-chapter-rail']);
     const subCfg = (TL && TL.subtitles) || {};
     const subOn = subCfg.enabled !== false && subCfg.lang !== 'none' && (subCfg.cues || []).length > 0;
     const isPort = H > W;

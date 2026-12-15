@@ -1,0 +1,79 @@
+{
+ "id": "fx-conveyor-pages",
+ "name": "水平连续翻页画廊滑轨",
+ "use": "1:1 复刻博主水平滑轨连续翻页：将多张产品网页/演示窗口/数据页排成一条水平画廊传送带，按口播节奏平滑左推居中放大，旧页自然滑出左界、右侧始终露出下一页边角预告，告别生硬切屏；支持传入真实截图（img）或纯结构化产品界面卡。",
+ "props": "pages 页卡数组 [{title,badge,url,headline,desc,metric,metricLabel,accent,img,callout}]; stepDur 每页停留切换周期秒（默认1.55）；slideDur 翻页滑动耗时秒（默认0.58）；zoomAt 可选局部推近聚焦时刻（秒）",
+ "ref": "1:1 复刻参考片 7个宝藏订阅 水平滑轨连续翻页",
+ "cat": "08 演示 · 网页",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 4.8,
+  "props": {
+   "stepDur": 1.5,
+   "slideDur": 0.55,
+   "pages": [
+    {
+     "title": "AnyToCopy",
+     "badge": "API",
+     "url": "anytocopy.com/extract",
+     "headline": "全网 50+ 平台视频一键转口播文案",
+     "desc": "粘贴链接即自动提取逐字稿、时间轴与热点拆解结构",
+     "metric": "50+",
+     "metricLabel": "支持主流平台",
+     "accent": "#38BDF8",
+     "callout": "完整口播转写"
+    },
+    {
+     "title": "BulkPublish",
+     "badge": "MCP",
+     "url": "bulkpublish.io/channels",
+     "headline": "一次上传自动分发 8 大海内外频道",
+     "desc": "按各平台封面比例与标题长度自动适配，解放重复操作",
+     "metric": "8×",
+     "metricLabel": "多平台同步效率",
+     "accent": "#A78BFA",
+     "callout": "全自动分发"
+    },
+    {
+     "title": "Agent Hub",
+     "badge": "CLI",
+     "url": "studio.local/workflow",
+     "headline": "全部工具打通成一条 24h 自动化流水线",
+     "desc": "口播提取、剪辑包装到多端分发由 AI Agent 一键调度",
+     "metric": "24h",
+     "metricLabel": "无人值守运行",
+     "accent": "#FACC15",
+     "callout": "端到端闭环"
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.03,
+    0.08,
+    0.94,
+    0.68
+   ],
+   "portrait": [
+    0.03,
+    0.12,
+    0.94,
+    0.54
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "editable": {
+  "checked": "2026-12-14 20:59",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 20:59",
+ "code": "08-06"
+}

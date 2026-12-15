@@ -1,5 +1,24 @@
 # 更新记录
 
+- **1.22.0**（2026-12-14 AI 封面黄金标准全面升级 + 活态连续翻页舞台引擎 `preset: "living-stage"` + 7 套 1:1 复刻高定动效模板入库，动效库扩至 **118 个**）：
+  - **AI 自动生成封面黄金标准升级（`references/cover.md` + `scripts/dms_cover.py` + 3 张官方黄金样板入库）**：
+    - 支持每期动态重选不同授权人物底图，适配任意客户与出镜者；
+    - 新增人物「动作可控」双模式 `cover.ai_gen.pose_mode`：**`custom`**（100% 锁人脸五官/眼镜/特征痣与肤质，自由设定手势动作、穿搭与 3D 发光道具交互）与 **`preserve-pose`**（不设定新动作，保留原照姿势与服装，仅重构暗场电影级冷暖轮廓光、环境反光与完整封面包装）；
+    - 固化「反套话爆款钩子公式」（禁用“掀桌子/杀疯了”等空词，必含痛点反差 + 流量大词 + 真实数字）与「先竖 3:4 质检零错字 → 双图锚定独立重排横版 4:3/16:9 同款穿搭」SOP；
+    - 修复 `scripts/dms_cover.py` `ai-gen` 模式横版命名写死 `横版16比9` 的问题，改为自动按画幅输出 `封面_AI定制_横版4比3` 或 `横版16比9` 并拼装 `封面_总览.jpg`；沉淀 `参考样式_AI双版黄金样板_竖3比4.jpg`、`参考样式_AI双版黄金样板_横4比3.jpg`、`参考样式_AI双版黄金样板_总览.jpg` 入库。
+  - **引擎级「活态连续舞台」升级（`engine/core.js` + `scripts/dms.py` + `examples/living-stage-demo.json`）**：
+    - 新增全局永动底布 `globalBackdrop: "brand-wall"` 与一键预设 `preset: "living-stage"`，深炭黑斜排品牌水印墙跨段永不断裂，换客户仅改 `brand.wall`；
+    - 新增 4 种连续翻页/形变转场：**`conveyor-left` / `conveyor-right` / `conveyor-up`**（底布静止连贯，前景页卡如画廊滑轨连续推进）与 **`stage-morph`**（同名 `share`/`persistId` 图层自动 FLIP 弹性缩移承接，新旧配角平滑侧滑进出）；
+    - 新增 4 段联调范例 `examples/living-stage-demo.json`，通过 `dms.py lint` + `dms.py build` + `dms.py sweep` 29 帧 0 错误验证。
+  - **1:1 复刻高定活态 7 件套动效全部过四画幅 `effect check` + `editcheck` 0 error / 0 warn 入库**：
+    - `fx-kinetic-behind-title`（95% 全宽通栏波浪飘字从下往上/从左往右级联 + 失重漂浮 + 55% 超级巨字砸场，人物居中压字）、`fx-conveyor-pages`（水平连续翻页画廊滑轨）、`fx-stage-compare-morph`（单窗左缩变双窗实时对比）、`fx-poker-deck-fan`（3D 黑金发牌翻面与弧形手牌扇面）、`fx-receipt-ticker`（实拍热敏小票打印与贴纸）、`fx-chapter-rail`（顶部常驻章节导航进度条）、`fx-spatial-canvas-pan`（多平台延展与元素周期表逐格亮灯）；
+    - 同步固化官方实演视频优先、全片大字号下限与全屏真人互动片尾等实战经验为硬边界第 16–17 条；
+    - 同步重建 [effects/index.json](effects/index.json)（118 个动效）与 [references/catalog.md](references/catalog.md)（共 492 项：组件 40 · 动效库 118 · 原卡 334），生成展示总览 [assets/活态连续翻页_7件套样张.jpg](assets/活态连续翻页_7件套样张.jpg)，全面同步 `SKILL.md`、`AGENTS.md`、`README.md`、`CHANGELOG.md`、`package.json` 至 `v1.22.0`。
+
+- **1.21.1**（2026-12-14 新增 6 套原创拟真交互语义动效入库，动效库扩至 **111 个**）：
+  - 新增 6 套通过四画幅（16:9 / 4:3 / 3:4 / 9:16）`effect check` + `editcheck` 0 error / 0 warn 检验的语义动效：`fx-native-multimodal`（旧抽帧拼凑 vs 原生多模态融合对比）、`fx-persistent-loop`（`∞` 无穷大 24h 持久自主循环台）、`fx-video-rewind-scan`（1 小时超长视频快扫预警与物理倒带放大镜复查器）、`fx-agent-stuck-vs-loop`（传统 AI 做两步卡死停摆模拟终端）、`fx-math-branch-solver`（高难数学多路径自动回溯求解树）、`fx-quota-triple-ui`（ChatGPT Plus/Pro/Business 额度翻 3 倍加量不加价控制台）；
+  - 同步重建 [effects/index.json](effects/index.json)（111 个动效）与 [references/catalog.md](references/catalog.md)（共 485 项：组件 40 · 动效库 111 · 原卡 334），并同步更新 `README.md`。
+
 - **1.21.0**（2026-12-09 二次可编辑工程包新增「剪映专业版原生可编辑草稿」直出 + `--codec png` 无损轻量透明 `.mov`，剪映 11.9.3 实测全轨通过）：
   - **新增剪映原生草稿导出器（`scripts/dms_jianying.py` + `scripts/dms_export.py`）**：
     - `dms.py export` 在保留 Premiere / 达芬奇 FCP7 XML 的基础上，自动在交付包中生成 **`剪映草稿/<标题>_剪映草稿/`**（明文标准 `draft_content.json` + `draft_meta_info.json` + `draft_cover.jpg`，经剪映 11.9.3 实测直接加载全轨无报错）；

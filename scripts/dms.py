@@ -1494,8 +1494,8 @@ def cmd_lint(ns):
         if k.get('state') == 'side':
             end = pk[i + 1]['t'] if i + 1 < len(pk) else (E.get('duration') or 1e9)
             if end - k['t'] > 20: warns.append(f"人物窗 {k['t']}s 起侧移了 {end - k['t']:.0f}s：侧移是讲解时的临时状态，建议 ≤ 20s 后回到全屏或换圆窗")
-    # 转场：类型要认识；morph 要有同名 share 层
-    TRANS = {'cut', 'fade', 'push-left', 'push-right', 'push-up', 'zoom-in', 'zoom-out', 'whip', 'flash', 'line', 'iris', 'slide-up', 'wipe-diag', 'split', 'rect', 'blinds', 'text-mask', 'morph', 'page', 'page-back'}
+    # 转场：类型要认识；morph / stage-morph 要有同名 share / persistId 层
+    TRANS = {'cut', 'fade', 'push-left', 'push-right', 'push-up', 'zoom-in', 'zoom-out', 'whip', 'flash', 'line', 'iris', 'slide-up', 'wipe-diag', 'split', 'rect', 'blinds', 'text-mask', 'morph', 'stage-morph', 'conveyor-left', 'conveyor-right', 'conveyor-up', 'page', 'page-back'}
     used = {}
     for i, s in enumerate(scenes):
         tr = s.get('transition') or {}
@@ -1503,13 +1503,13 @@ def cmd_lint(ns):
         if not ty: continue
         used[ty] = used.get(ty, 0) + 1
         if ty not in TRANS: probs.append(f"{s.get('id')}: 不认识的转场 {ty}（可用：{' '.join(sorted(TRANS))}）")
-        if ty == 'morph' and i > 0:
-            a = {L.get('share') for L in scenes[i - 1].get('layers', []) if L.get('share')}
-            b = {L.get('share') for L in s.get('layers', []) if L.get('share')}
-            if not (a & b): warns.append(f"{s.get('id')}: morph 转场但和上一段没有同名 share 层，会退化成叠化")
-    for ty in ('morph', 'text-mask'):
+        if ty in ('morph', 'stage-morph') and i > 0:
+            a = {L.get('share') or L.get('persistId') for L in scenes[i - 1].get('layers', []) if L.get('share') or L.get('persistId')}
+            b = {L.get('share') or L.get('persistId') for L in s.get('layers', []) if L.get('share') or L.get('persistId')}
+            if not (a & b): warns.append(f"{s.get('id')}: {ty} 转场但和上一段没有同名 share/persistId 层，会退化成普通切换")
+    for ty in ('text-mask',):
         if used.get(ty, 0) > max(2, len(scenes) // 5): warns.append(f"{ty} 用了 {used[ty]} 次，重点时刻才用，建议 ≤ {max(2, len(scenes) // 5)} 次")
-    base_types = [k for k in used if k not in ('cut', 'line', 'iris', 'morph', 'text-mask', 'page-back')]   # 录屏闪切、结尾展开、承接、字幕镂空是功能性转场，不算
+    base_types = [k for k in used if k not in ('cut', 'line', 'iris', 'morph', 'stage-morph', 'text-mask', 'page-back', 'conveyor-right')]   # 功能性/承接/回翻转场不算常规重复
     if len(base_types) > 3: warns.append(f"常规转场用了 {len(base_types)} 种（{' '.join(base_types)}），建议 2–3 种为主")
     if warns: print('⚠ 建议：\n  ' + '\n  '.join(warns))
     sys.exit(1 if probs else 0)
@@ -1634,7 +1634,7 @@ def visual_monotony(T):
 
 
 CONTENT_SKIP = {'bg-wall', 'bg-solid', 'bg-glow', 'bg-grid', 'bg-paper', 'bg-film', 'bg-hud', 'bg-burst', 'bg-thumbs', 'bg-watermark', 'bg-stars', 'subtitle', 'fx-conveyor',
-    'fx-vignette', 'fx-light-leak', 'fx-film-grain', 'fx-color-grade', 'fx-scanlines', 'fx-play-sprite', 'fx-chapter-tag',
+    'fx-vignette', 'fx-light-leak', 'fx-film-grain', 'fx-color-grade', 'fx-scanlines', 'fx-play-sprite', 'fx-chapter-tag', 'fx-chapter-rail',
     'fx-bg-aurora', 'fx-bg-dotwave', 'fx-bg-tilt-words', 'fx-bg-spotlight', 'fx-bg-blueprint',
     'fx-glitch-hit', 'fx-zoom-burst', 'fx-shutter', 'fx-swipe-bands', 'fx-light-sweep'}
 def layout_density(T):
@@ -2420,8 +2420,10 @@ def cmd_build(ns):
           'brand': brand_of(E, Path(ns.edit).resolve().parent), 'signature': E.get('signature', {'enabled': False, 'name': brand_of(E, Path(ns.edit).resolve().parent).get('name', '')}), 'presenter': pres, 'subtitles': tl_sub, 'scenes': scenes, 'camera': E.get('camera', []),
           'sfx': E.get('sfx', []), 'globals': E.get('globals', []), 'previewAudio': 'mix.wav', 'dayanLibrary': 'assets/dayan-library.html'}
     E.pop('_words', None)
-    for k in ('motionBlur', 'lift', 'sheen', 'depth'):
+    for k in ('motionBlur', 'lift', 'sheen', 'depth', 'globalBackdrop', 'preset'):
         if k in E: TL[k] = E[k]
+    if TL.get('preset') == 'living-stage' and not TL.get('globalBackdrop'):
+        TL['globalBackdrop'] = 'brand-wall'
     # 动效变体：图层写 "preset": "<变体名>"，取 effect.json 里 presets 的参数打底，图层自己的 props 覆盖（相似需求做成变体，不另建新动效）
     fx_meta = {}
     for d in effect_dirs(active_packs(E, scenes)):

@@ -1,0 +1,159 @@
+{
+  "schema": "dayan-edit/1",
+  "title": "活态连续翻页母版样片 · Living Stage Demo",
+  "preset": "living-stage",
+  "globalBackdrop": "brand-wall",
+  "canvas": { "w": 1440, "h": 1080, "fps": 30 },
+  "theme": "dark-tech",
+  "brand": { "name": "大琰DAYAN", "wall": ["大琰DAYAN-AI", "DAYAN · LIVING STAGE"], "mark": "琰" },
+  "signature": { "enabled": false, "name": "大琰DAYAN", "pos": "tl" },
+  "duration": 14.0,
+  "presenter": { "keys": [{ "t": 0, "state": "hidden" }] },
+  "subtitles": { "enabled": false, "lang": "none" },
+  "music": { "mode": "none" },
+  "globals": [
+    {
+      "c": "fx-chapter-rail",
+      "box": [0.16, 0.02, 0.68, 0.07],
+      "props": {
+        "steps": ["开场飘字", "连续翻页", "舞台形变", "抽卡矩阵"],
+        "schedule": [0, 3.6, 7.2, 10.6],
+        "accent": "#38BDF8"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1_open",
+      "t0": 0.0,
+      "t1": 3.6,
+      "layers": [
+        {
+          "c": "fx-kinetic-behind-title",
+          "at": 0.1,
+          "box": [0.02, 0.09, 0.96, 0.72],
+          "props": {
+            "word": "ANTIGRAVITY",
+            "mode": "wave-rise",
+            "y": 28,
+            "color": "#FFFFFF",
+            "eyebrow": "LIVING STAGE · V1.22",
+            "card": {
+              "title": "全链路自动化升级",
+              "start": "2025.11",
+              "end": "2026.12",
+              "target": 365,
+              "unit": "天",
+              "sub": "换客户只需替换文案与素材"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2_conveyor",
+      "t0": 3.6,
+      "t1": 7.2,
+      "transition": { "type": "conveyor-left", "dur": 0.65 },
+      "layers": [
+        {
+          "c": "fx-conveyor-pages",
+          "at": 3.7,
+          "box": [0.03, 0.11, 0.94, 0.72],
+          "props": {
+            "stepDur": 1.6,
+            "slideDur": 0.55,
+            "pages": [
+              {
+                "title": "页面 01 · 核心痛点",
+                "badge": "LIVE",
+                "url": "studio.local/page-1",
+                "headline": "永动品牌水印墙 + 水平连续翻页",
+                "desc": "底层舞台不切黑，页卡像画廊滑轨一样丝滑推进",
+                "metric": "60fps",
+                "metricLabel": "丝滑连贯",
+                "accent": "#38BDF8",
+                "callout": "向右露出下一页"
+              },
+              {
+                "title": "页面 02 · 多端复用",
+                "badge": "MULTI",
+                "url": "studio.local/page-2",
+                "headline": "替换 JSON 即可秒换任意客户品牌",
+                "desc": "同一套活态动效骨架，一比一复刻高定质感",
+                "metric": "100%",
+                "metricLabel": "参数化换皮",
+                "accent": "#FACC15",
+                "callout": "零重构成本"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3_morph",
+      "t0": 7.2,
+      "t1": 10.6,
+      "transition": { "type": "conveyor-left", "dur": 0.65 },
+      "layers": [
+        {
+          "c": "fx-stage-compare-morph",
+          "at": 7.3,
+          "box": [0.03, 0.12, 0.94, 0.70],
+          "props": {
+            "splitAt": 1.0,
+            "symbol": "≈",
+            "relation": "一比一复刻",
+            "left": {
+              "title": "旧版硬切包装",
+              "badge": "BEFORE",
+              "headline": "段落独立硬切、小字躲头显局促",
+              "metrics": [
+                { "k": "空间连续度", "v": "分段割裂" },
+                { "k": "开场气场", "v": "偏小气" }
+              ],
+              "accent": "#94A3B8"
+            },
+            "right": {
+              "title": "新版活态舞台",
+              "badge": "V1.22",
+              "headline": "永动底布 + 水平翻页 + 共享形变",
+              "metrics": [
+                { "k": "空间连续度", "v": "全程贯通" },
+                { "k": "开场气场", "v": "95% 通栏" }
+              ],
+              "accent": "#FACC15"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "s4_deck",
+      "t0": 10.6,
+      "t1": 14.0,
+      "transition": { "type": "conveyor-left", "dur": 0.65 },
+      "layers": [
+        {
+          "c": "fx-poker-deck-fan",
+          "at": 10.7,
+          "box": [0.04, 0.12, 0.92, 0.70],
+          "props": {
+            "title": "博主同款 1:1 活态 7 件套已全部入库",
+            "fanAt": 1.35,
+            "focusIdx": 0,
+            "items": [
+              { "name": "波浪巨字", "tag": "开场", "glyph": "✦", "verdict": "必用", "accent": "#EF4444" },
+              { "name": "连续翻页", "tag": "滑轨", "glyph": "⇄", "accent": "#38BDF8" },
+              { "name": "双窗形变", "tag": "对比", "glyph": "≈", "accent": "#FACC15" },
+              { "name": "3D翻牌", "tag": "盘点", "glyph": "◆", "accent": "#A78BFA" },
+              { "name": "热敏小票", "tag": "账单", "glyph": "¥", "accent": "#10B981" },
+              { "name": "无限矩阵", "tag": "族谱", "glyph": "❖", "accent": "#F97316" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

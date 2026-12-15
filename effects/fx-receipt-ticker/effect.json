@@ -1,0 +1,68 @@
+{
+ "id": "fx-receipt-ticker",
+ "name": "实拍开场热敏小票与贴纸弹入",
+ "use": "1:1 复刻博主实拍开场叠层小票与贴纸：热敏纸风格清单自上而下逐行打印弹入（适合订阅账单、花费明细、工具清单），底部实时跳动合计金额，配合倾斜弹出的高对比贴纸印章（如 NO ADS / 全程无广）。",
+ "props": "title 顶部标题（如我的部分账单）；date 右上角日期（如11月）；items 行项数组 [{label,val}]；totalLabel 合计标签（如合计/每月）；totalNum 合计目标数字（如2960）；currency 货币符号（默认¥）；note 底部小字说明；sticker 贴纸主词（如NO ADS，可选）；stickerSub 贴纸副词（如全程无广 · 自掏腰包，可选）",
+ "ref": "1:1 复刻参考片 锐评新一代AI应用 开场打印小票 + 7个宝藏订阅 NO ADS 贴纸",
+ "cat": "02 数据 · 增长",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 4.0,
+  "props": {
+   "title": "我的部分账单",
+   "date": "12月",
+   "items": [
+    {
+     "label": "月订阅 Pro",
+     "val": "US$220"
+    },
+    {
+     "label": "月订阅 Plus",
+     "val": "US$60"
+    },
+    {
+     "label": "会员套餐 · 1个月",
+     "val": "¥240"
+    },
+    {
+     "label": "积分充值",
+     "val": "¥500"
+    }
+   ],
+   "totalLabel": "合计 · 每月≈",
+   "totalNum": 2960,
+   "currency": "¥",
+   "note": "全部自费实测 · 真实使用体验",
+   "sticker": "NO ADS",
+   "stickerSub": "全程无广 · 自掏腰包"
+  },
+  "box": {
+   "landscape": [
+    0.04,
+    0.08,
+    0.34,
+    0.66
+   ],
+   "portrait": [
+    0.06,
+    0.08,
+    0.56,
+    0.54
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "02-08",
+ "editable": {
+  "checked": "2026-12-14 20:49",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 20:49"
+}

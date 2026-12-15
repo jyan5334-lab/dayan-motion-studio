@@ -1,0 +1,79 @@
+{
+ "id": "fx-stage-compare-morph",
+ "name": "单窗左缩变双窗实时对比",
+ "use": "1:1 复刻博主舞台连续形变对比：前半段先在舞台中央大图展示方案 A 窗口；到达 splitAt 时刻不切屏，方案 A 平滑缩小移至左侧，右侧无缝滑入同款 macOS 窗口展示方案 B，中间弹起发光关系徽章（≈ / VS / →），一气呵成演活对比关系。",
+ "props": "left 左侧窗 {title,badge,headline,metrics:[{k,v}],note,accent}; right 右侧窗 {title,badge,headline,metrics:[{k,v}],note,accent}; symbol 中间关系符（默认≈）; relation 中间结论短词（默认非常接近）; splitAt 缩移分裂时刻秒（默认1.35）",
+ "ref": "1:1 复刻参考片 Antigravity 做的 ≈ Claude 做的 舞台连续形变",
+ "cat": "03 对比 · 权衡",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 4.2,
+  "props": {
+   "splitAt": 1.2,
+   "symbol": "≈",
+   "relation": "非常接近",
+   "left": {
+    "title": "Antigravity 做的",
+    "badge": "GEMINI 4",
+    "headline": "全自动套用工作流与高定审美",
+    "metrics": [
+     {
+      "k": "生成耗时",
+      "v": "15 分钟"
+     },
+     {
+      "k": "周额度消耗",
+      "v": "仅 1%"
+     }
+    ],
+    "note": "仅输入口播原片 + 字幕即出成片",
+    "accent": "#38BDF8"
+   },
+   "right": {
+    "title": "Claude 做的",
+    "badge": "CLAUDE",
+    "headline": "对标手工精剪级动态排版质量",
+    "metrics": [
+     {
+      "k": "画面完成度",
+      "v": "95%+"
+     },
+     {
+      "k": "动效连贯性",
+      "v": "全连续"
+     }
+    ],
+    "note": "同套视觉规范下两代旗舰表现高度逼近",
+    "accent": "#FACC15"
+   }
+  },
+  "box": {
+   "landscape": [
+    0.03,
+    0.09,
+    0.94,
+    0.66
+   ],
+   "portrait": [
+    0.03,
+    0.1,
+    0.94,
+    0.56
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "03-09",
+ "editable": {
+  "checked": "2026-12-14 20:48",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 20:48"
+}

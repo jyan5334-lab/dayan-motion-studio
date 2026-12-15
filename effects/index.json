@@ -1,5 +1,5 @@
 {
-"count": 105,
+"count": 118,
 "effects": [
 {
 "code": "01-01",
@@ -115,6 +115,21 @@
 "example": "{\"eyebrow\": \"AI ERA · DEEP DIALOGUE\", \"title\": \"AI 时代，人该何去何从？\", \"sub\": \"实测 6 大主流平台 · 7 个 AI 的深度回答\", \"tags\": [\"90后深度对谈\", \"6平台真实测评\", \"网友清醒共鸣\"], \"dockAt\": 2.6, \"do"
 },
 {
+"code": "01-09",
+"id": "fx-kinetic-behind-title",
+"name": "人物背后波浪飘字与超级巨字",
+"stage": "01",
+"use": "1:1 复刻高定开场背后大字：支持 wave-rise（95% 通栏全宽、逐字从下往上弹性波浪升起+从左到右依次触发+停稳后失重漂浮离场，可选左下实时计数进度卡）与 mega-slam（55% 画高超级情绪巨字砸在人物身后+左下极简副标），配合 scene.personFront: true 形成电影景深。",
+"props": "word 主巨字（中英文皆可）；mode wave-rise(波浪飘字，默认)|mega-slam(超级巨字砸场)；color 主字色（wave-rise默认#FFFFFF，mega-slam默认#FACC15）；y 纵向位置%（默认26）；stagger 逐字间隔秒（默认0.052）；floatAt 开始失重上飘秒（默认2.6，0则不飘走）；eyebrow 顶部微标（可选）；sub 左下副标（可选）；card 左下进度卡 {title,start,end,target,unit,sub}（可选）",
+"triggers": [],
+"status": "candidate",
+"presets": {
+"wave-rise": "开场 95% 全宽通栏波浪飘字（从下往上 + 从左往右依次弹起 + 失重微飘）",
+"mega-slam": "中段爆点/转折 55% 画高超级金黄巨字压在人物正后方 + 左下副标"
+},
+"example": "{\"word\": \"ANTIGRAVITY\", \"mode\": \"wave-rise\", \"y\": 26, \"color\": \"#FFFFFF\", \"eyebrow\": \"AI WORKFLOW · EDITION\", \"card\": {\"title\": \"上线一周年\", \"start\": \"2025.11.18\", "
+},
+{
 "code": "02-01",
 "id": "fx-donut",
 "name": "环形占比",
@@ -211,6 +226,18 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"title\": \"短短 3–4 个月 · 全球 AI 生产力跨代爆发\", \"leftLabel\": \"今年上半年 · 尚不完美\", \"rightLabel\": \"下半年 · 全面爆发\", \"nodes\": [{\"name\": \"豆包工作\", \"tag\": \"国内效率\", \"color\": \"#38BDF8\"}, {"
+},
+{
+"code": "02-08",
+"id": "fx-receipt-ticker",
+"name": "实拍开场热敏小票与贴纸弹入",
+"stage": "02",
+"use": "1:1 复刻博主实拍开场叠层小票与贴纸：热敏纸风格清单自上而下逐行打印弹入（适合订阅账单、花费明细、工具清单），底部实时跳动合计金额，配合倾斜弹出的高对比贴纸印章（如 NO ADS / 全程无广）。",
+"props": "title 顶部标题（如我的部分账单）；date 右上角日期（如11月）；items 行项数组 [{label,val}]；totalLabel 合计标签（如合计/每月）；totalNum 合计目标数字（如2960）；currency 货币符号（默认¥）；note 底部小字说明；sticker 贴纸主词（如NO ADS，可选）；stickerSub 贴纸副词（如全程无广 · 自掏腰包，可选）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"我的部分账单\", \"date\": \"12月\", \"items\": [{\"label\": \"月订阅 Pro\", \"val\": \"US$220\"}, {\"label\": \"月订阅 Plus\", \"val\": \"US$60\"}, {\"label\": \"会员套餐 · 1个月\", \"val\": \"¥240\""
 },
 {
 "code": "02-09",
@@ -338,6 +365,38 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"title\": \"别把 AI 当甩掉脑子的拐杖 · 跑出人机良性循环\", \"leftTitle\": \"✗ 思维拐杖 · 能力退化\", \"rightTitle\": \"✓ 辅助引擎 · 良性循环\"}"
+},
+{
+"code": "03-08",
+"id": "fx-native-multimodal",
+"name": "原生视听多模态融合",
+"stage": "11",
+"use": "讲旧AI抽静止帧+语音转文字丢失细节，而新模型直接将画面、声音、语调与动作原生融合理解时",
+"props": "revealAt/revealCue 切换到原生融合时刻；leftTitle 旧方式标题；rightTitle 新方式标题",
+"triggers": [
+"原生视听",
+"静止截图",
+"干巴巴的文字",
+"语气环境音",
+"动作连贯性",
+"看懂视频",
+"听懂声音"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"revealAt\": 2.4}"
+},
+{
+"code": "03-09",
+"id": "fx-stage-compare-morph",
+"name": "单窗左缩变双窗实时对比",
+"stage": "03",
+"use": "1:1 复刻博主舞台连续形变对比：前半段先在舞台中央大图展示方案 A 窗口；到达 splitAt 时刻不切屏，方案 A 平滑缩小移至左侧，右侧无缝滑入同款 macOS 窗口展示方案 B，中间弹起发光关系徽章（≈ / VS / →），一气呵成演活对比关系。",
+"props": "left 左侧窗 {title,badge,headline,metrics:[{k,v}],note,accent}; right 右侧窗 {title,badge,headline,metrics:[{k,v}],note,accent}; symbol 中间关系符（默认≈）; relation 中间结论短词（默认非常接近）; splitAt 缩移分裂时刻秒（默认1.35）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"splitAt\": 1.2, \"symbol\": \"≈\", \"relation\": \"非常接近\", \"left\": {\"title\": \"Antigravity 做的\", \"badge\": \"GEMINI 4\", \"headline\": \"全自动套用工作流与高定审美\", \"metrics\": [{\"k\": \"生成耗"
 },
 {
 "code": "04-01",
@@ -534,6 +593,26 @@
 "example": "{\"mode\": \"dna-cosmos\", \"title\": \"微观生命基因 × 宏观黑洞宇宙推演\", \"leftTag\": \"生命科学 · DNA 双螺旋\", \"rightTag\": \"天文学 · 黑洞引力推演\"}"
 },
 {
+"code": "04-14",
+"id": "fx-persistent-loop",
+"name": "无穷大持久自主循环台",
+"stage": "11",
+"use": "讲AI点击无穷大Persistent Mode开关后不再卡住，自主连续运行最多24小时进行游戏试玩、渲染调光、数学换解法时",
+"props": "switchAt 开关打开时刻；hours 目标小时数(默认24)；items:[{title, sub, countLabel, at}] 三条自主循环任务",
+"triggers": [
+"无穷大",
+"Persistent Mode",
+"持续工作模式",
+"24小时",
+"自己试玩",
+"渲染器",
+"数学题"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"switchAt\": 0.9, \"hours\": 24, \"items\": [{\"title\": \"游戏开发试玩\", \"sub\": \"自动改参数 · 重跑测试\", \"countLabel\": \"3,480 遍\", \"at\": 1.6}, {\"title\": \"动画自建渲染器\", \"sub\": \"持续微调光照效果\","
+},
+{
 "code": "04-15",
 "id": "fx-human-ai-loop",
 "name": "人机双循环校验引擎",
@@ -587,6 +666,18 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"stage\": 0, \"title\": \"AI 时代 · 普通人的三道分水岭\", \"sub\": \"用与不用 → 人机双循环 → 硬实力与实战经验\"}"
+},
+{
+"code": "04-18",
+"id": "fx-poker-deck-fan",
+"name": "3D黑金发牌翻面与弧形扇面抽卡",
+"stage": "04",
+"use": "1:1 复刻博主标志性 AI 盘点/红黑榜发牌动效：第 1 阶段由黑金菱形卡背逐张 3D rotateY 翻面发牌并实时更新计数（如 1/6→6/6）；第 2 阶段（fanAt）整排白底卡片聚拢成微微拱起的 3D 扑克手牌扇面，并对焦点卡（focusIdx）抬升点名加红/黑榜标签。",
+"props": "title 顶部引导标题（如今天主要讲 AI Agent）；items 卡片数组 [{name,tag,glyph,verdict,accent}]（推荐 4–7 张）；fanAt 聚拢成弧形扇面时刻秒（默认1.75）；focusIdx 点名抬升的卡片序号（从0开始，可选）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"今天主要盘点 6 大 AI Agent\", \"fanAt\": 1.65, \"focusIdx\": 0, \"items\": [{\"name\": \"Claude\", \"tag\": \"Agent\", \"glyph\": \"✦\", \"verdict\": \"红榜\", \"accent\": \"#EF4444\"},"
 },
 {
 "code": "05-01",
@@ -680,6 +771,18 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"platform\": \"douyin\", \"brand\": \"antigravity\", \"author\": \"大琰DAYAN\", \"videoTitle\": \"如果感兴趣，评论区打「想要」，我教你！\", \"likes\": \"1.2w\", \"count\": 128, \"favs\": \"8.6k\", \"shares\""
+},
+{
+"code": "05-08",
+"id": "fx-chapter-rail",
+"name": "顶部常驻章节导航进度条",
+"stage": "05",
+"use": "1:1 复刻博主全片顶部极细章节胶囊进度条（如 下载 → 会员 → 启动 → 中文 → 迁移）：可挂载到全局 globals 或单场景顶部，随时间 schedule 自动亮灯推进当前章节，让长视频结构一目了然。",
+"props": "steps 章节名数组（3–6 项）; active 当前静态激活索引（从0开始）; schedule 可选全局时间节点数组（秒，如 [0, 35, 90, 150, 210]，到达该秒自动点亮对应章节）; accent 高亮色（默认#38BDF8）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"steps\": [\"下载\", \"会员\", \"启动\", \"中文\", \"迁移\"], \"schedule\": [0, 0.7, 1.4, 2.1, 2.9], \"accent\": \"#38BDF8\"}"
 },
 {
 "code": "06-01",
@@ -874,6 +977,18 @@
 "example": "{\"title\": \"荣耀永远属于创造它的普通劳动者\", \"sub\": \"庞大的数字世界 · 终究由人类亲手缔造\"}"
 },
 {
+"code": "07-10",
+"id": "fx-spatial-canvas-pan",
+"name": "无限画布网格延展与周期表点亮",
+"stage": "07",
+"use": "1:1 复刻博主多平台延展（4→8平台）与元素周期表逐格亮灯推拉动效：先展示核心主列（如前 3–4 格），到达 expandAt 时刻无缝延展亮出完整矩阵（6–8 格），并聚焦点亮 focusIndices 主力节点，适合产品族谱、多平台矩阵与生态能力盘点。",
+"props": "title 左上主标题；sub 副标说明；tiles 网格单元数组 [{code,badge,name,desc,accent}]（4–8项）；initialCount 初始先亮格数（默认3或4）；expandAt 完整展开时刻秒（默认1.35）；focusIndices 最终高亮聚焦索引数组（如 [0,2]）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"title\": \"主力模型族谱 · 逐格点亮\", \"sub\": \"日常只盯核心主力，效率与成本一次拉满\", \"initialCount\": 3, \"expandAt\": 1.3, \"focusIndices\": [0, 2], \"tiles\": [{\"code\": \"C\", \"badge\": \"ULTRA\", \"n"
+},
+{
 "code": "08-01",
 "id": "fx-glitch-hit",
 "name": "故障闪切",
@@ -932,6 +1047,18 @@
 "status": "candidate",
 "presets": {},
 "example": "{\"cx\": 0.5, \"cy\": 0.5}"
+},
+{
+"code": "08-06",
+"id": "fx-conveyor-pages",
+"name": "水平连续翻页画廊滑轨",
+"stage": "08",
+"use": "1:1 复刻博主水平滑轨连续翻页：将多张产品网页/演示窗口/数据页排成一条水平画廊传送带，按口播节奏平滑左推居中放大，旧页自然滑出左界、右侧始终露出下一页边角预告，告别生硬切屏；支持传入真实截图（img）或纯结构化产品界面卡。",
+"props": "pages 页卡数组 [{title,badge,url,headline,desc,metric,metricLabel,accent,img,callout}]; stepDur 每页停留切换周期秒（默认1.55）；slideDur 翻页滑动耗时秒（默认0.58）；zoomAt 可选局部推近聚焦时刻（秒）",
+"triggers": [],
+"status": "candidate",
+"presets": {},
+"example": "{\"stepDur\": 1.5, \"slideDur\": 0.55, \"pages\": [{\"title\": \"AnyToCopy\", \"badge\": \"API\", \"url\": \"anytocopy.com/extract\", \"headline\": \"全网 50+ 平台视频一键转口播文案\", \"desc\": \"粘"
 },
 {
 "code": "08-08",
@@ -1410,6 +1537,83 @@
 "hub-center": "无真人全景拆解/开场盘点时：卡片绕中心标识前后穿插公转，说到哪点直接推至正前方 C 位放大聚焦，中心标识退后让位"
 },
 "example": "{\"mode\": \"hub\", \"focusSide\": \"left\", \"speed\": 0.48, \"showHeading\": true, \"hub\": {\"brand\": \"antigravity\", \"title\": \"Antigravity\", \"sub\": \"核心能力全景\"}, \"items\": [{\"b"
+},
+{
+"code": "11-10",
+"id": "fx-agent-stuck-vs-loop",
+"name": "传统AI中途卡死停摆模拟终端",
+"stage": "11",
+"use": "讲以前用AI干复杂工作做两步就卡住停在那等你催、必须人工反复干预时",
+"props": "stallAt 卡死弹窗时刻(默认3.5)",
+"triggers": [
+"干大活",
+"做两步就卡住",
+"停在那等你催",
+"中断",
+"人工催促"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"stallAt\": 3.4}"
+},
+{
+"code": "11-11",
+"id": "fx-math-branch-solver",
+"name": "高难数学多路径自动回溯求解树",
+"stage": "11",
+"use": "讲AI做高难数学题一条路走不通会自动回溯切换下一套解法、持续死磕直到证毕时",
+"props": "solveAt 最终证毕时刻(默认5.6)；rate 最终成功率(默认78.5)",
+"triggers": [
+"数学题",
+"一条路走不通",
+"死胡同",
+"切换下一套解法",
+"死磕",
+"解出来"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"solveAt\": 5.2, \"rate\": 78.5}"
+},
+{
+"code": "11-12",
+"id": "fx-quota-triple-ui",
+"name": "ChatGPT 额度翻3倍加量不加价控制台",
+"stage": "11",
+"use": "讲OpenAI把Plus/Pro/Business用户额度翻3倍、价格一分没涨时展示真实订阅面板扩容动画",
+"props": "surgeAt 额度暴涨时刻(默认1.0)；lockAt 价格锁定时刻(默认3.0)；showPrice 是否强调价格0涨幅",
+"triggers": [
+"额度",
+"三倍",
+"3倍",
+"加量不加价",
+"一分没涨",
+"Plus",
+"Pro",
+"Business"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"surgeAt\": 1.0, \"lockAt\": 3.0, \"showPrice\": true}"
+},
+{
+"code": "11-13",
+"id": "fx-video-rewind-scan",
+"name": "长视频快扫与自动倒带复查器",
+"stage": "11",
+"use": "讲AI观看一小时长视频、识别快闪模糊帧并像真人一样自动倒回去高帧率重看细节时",
+"props": "mode('scan'|'rewind')；rewindAt 倒带开始时刻；lockAt 锁定细节时刻；label 底部标签",
+"triggers": [
+"一小时",
+"长视频",
+"没看清",
+"倒回去",
+"再盯一遍",
+"看走眼"
+],
+"status": "candidate",
+"presets": {},
+"example": "{\"mode\": \"rewind\", \"rewindAt\": 0.8, \"lockAt\": 3.0, \"label\": \"高帧率倒带重看 · 38:14 关键细节锁定\"}"
 },
 {
 "code": "12-01",

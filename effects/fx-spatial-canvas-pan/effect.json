@@ -1,0 +1,94 @@
+{
+ "id": "fx-spatial-canvas-pan",
+ "name": "无限画布网格延展与周期表点亮",
+ "use": "1:1 复刻博主多平台延展（4→8平台）与元素周期表逐格亮灯推拉动效：先展示核心主列（如前 3–4 格），到达 expandAt 时刻无缝延展亮出完整矩阵（6–8 格），并聚焦点亮 focusIndices 主力节点，适合产品族谱、多平台矩阵与生态能力盘点。",
+ "props": "title 左上主标题；sub 副标说明；tiles 网格单元数组 [{code,badge,name,desc,accent}]（4–8项）；initialCount 初始先亮格数（默认3或4）；expandAt 完整展开时刻秒（默认1.35）；focusIndices 最终高亮聚焦索引数组（如 [0,2]）",
+ "ref": "1:1 复刻参考片 7个宝藏订阅 4→8平台延展 + Antigravity入门 元素周期表逐格点亮",
+ "cat": "07 架构 · 系统",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 4.2,
+  "props": {
+   "title": "主力模型族谱 · 逐格点亮",
+   "sub": "日常只盯核心主力，效率与成本一次拉满",
+   "initialCount": 3,
+   "expandAt": 1.3,
+   "focusIndices": [
+    0,
+    2
+   ],
+   "tiles": [
+    {
+     "code": "C",
+     "badge": "ULTRA",
+     "name": "Carbon",
+     "desc": "深度推理旗舰",
+     "accent": "#FACC15"
+    },
+    {
+     "code": "H",
+     "badge": "FAST",
+     "name": "Hydrogen",
+     "desc": "日常高性价比",
+     "accent": "#38BDF8"
+    },
+    {
+     "code": "Ne",
+     "badge": "PRO",
+     "name": "Neon",
+     "desc": "主战全能主力",
+     "accent": "#22D3EE"
+    },
+    {
+     "code": "Ar",
+     "badge": "CODE",
+     "name": "Argon",
+     "desc": "复杂工程专项",
+     "accent": "#A78BFA"
+    },
+    {
+     "code": "O",
+     "badge": "OMNI",
+     "name": "Omni",
+     "desc": "原生多模态视听",
+     "accent": "#FB7185"
+    },
+    {
+     "code": "G",
+     "badge": "LIVE",
+     "name": "Genie",
+     "desc": "实时交互仿真",
+     "accent": "#34D399"
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.04,
+    0.08,
+    0.92,
+    0.68
+   ],
+   "portrait": [
+    0.03,
+    0.1,
+    0.94,
+    0.56
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "07-10",
+ "editable": {
+  "checked": "2026-12-14 20:49",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 20:49"
+}

@@ -1,0 +1,84 @@
+{
+ "id": "fx-poker-deck-fan",
+ "name": "3D黑金发牌翻面与弧形扇面抽卡",
+ "use": "1:1 复刻博主标志性 AI 盘点/红黑榜发牌动效：第 1 阶段由黑金菱形卡背逐张 3D rotateY 翻面发牌并实时更新计数（如 1/6→6/6）；第 2 阶段（fanAt）整排白底卡片聚拢成微微拱起的 3D 扑克手牌扇面，并对焦点卡（focusIdx）抬升点名加红/黑榜标签。",
+ "props": "title 顶部引导标题（如今天主要讲 AI Agent）；items 卡片数组 [{name,tag,glyph,verdict,accent}]（推荐 4–7 张）；fanAt 聚拢成弧形扇面时刻秒（默认1.75）；focusIdx 点名抬升的卡片序号（从0开始，可选）",
+ "ref": "1:1 复刻参考片 锐评新一代AI应用 3D黑金发牌翻面 + 弧形手牌扇面",
+ "cat": "04 列表 · 卡片",
+ "created": "2026-12-14",
+ "version": "1.0.0",
+ "example": {
+  "dur": 4.2,
+  "props": {
+   "title": "今天主要盘点 6 大 AI Agent",
+   "fanAt": 1.65,
+   "focusIdx": 0,
+   "items": [
+    {
+     "name": "Claude",
+     "tag": "Agent",
+     "glyph": "✦",
+     "verdict": "红榜",
+     "accent": "#EF4444"
+    },
+    {
+     "name": "ChatGPT",
+     "tag": "Agent",
+     "glyph": "◎",
+     "accent": "#10B981"
+    },
+    {
+     "name": "Gemini",
+     "tag": "Agent",
+     "glyph": "◆",
+     "accent": "#38BDF8"
+    },
+    {
+     "name": "Grok Bot",
+     "tag": "Agent",
+     "glyph": "⟁",
+     "accent": "#A78BFA"
+    },
+    {
+     "name": "千问",
+     "tag": "Agent",
+     "glyph": "❖",
+     "accent": "#6366F1"
+    },
+    {
+     "name": "豆包",
+     "tag": "Agent",
+     "glyph": "●",
+     "accent": "#F59E0B"
+    }
+   ]
+  },
+  "box": {
+   "landscape": [
+    0.04,
+    0.1,
+    0.92,
+    0.64
+   ],
+   "portrait": [
+    0.03,
+    0.12,
+    0.94,
+    0.54
+   ]
+  }
+ },
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ],
+ "code": "04-18",
+ "editable": {
+  "checked": "2026-12-14 21:00",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-14 21:00"
+}

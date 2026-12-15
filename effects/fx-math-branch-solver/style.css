@@ -1,0 +1,9 @@
+.fx-mbs{position:relative;width:100%;height:100%;container-type:size;overflow:hidden;border-radius:2cqw;background:linear-gradient(160deg,#0A1020 0%,#101B33 100%);border:1px solid rgba(56,189,248,.35);box-shadow:0 1.4cqw 4cqw rgba(0,0,0,.55);font-family:var(--font-sans,'PingFang SC','Microsoft YaHei',sans-serif);color:#F8FAFC;display:flex;flex-direction:column;padding:2.4cqw 2.8cqw;box-sizing:border-box;gap:1.8cqh}
+.fx-mbs-hd{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.fx-mbs-ttl{font-size:3.1cqw;font-weight:800;color:#F8FAFC}
+.fx-mbs-st{font-family:ui-monospace,Consolas,monospace;font-size:2.5cqw;font-weight:800;color:#FDE047;background:rgba(15,23,42,.92);padding:.6cqh 1.6cqw;border-radius:999px;border:1px solid rgba(250,204,21,.5);white-space:nowrap}
+.fx-mbs-st.ok{color:#6EE7B7;border-color:#34D399;background:rgba(6,78,59,.6)}
+.fx-mbs-svg{width:100%;flex:1 1 auto;min-height:0;display:block}
+.fx-mbs-ft{display:flex;align-items:center;justify-content:space-between;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25);border-radius:1.2cqw;padding:1.4cqh 2.2cqw;flex:0 0 auto}
+.fx-mbs-ft b{font-size:2.7cqw;color:#7DD3FC;font-weight:700}
+.fx-mbs-ft span{font-family:ui-monospace,Consolas,monospace;font-size:3.2cqw;font-weight:900;color:#6EE7B7}

@@ -1,0 +1,40 @@
+{
+ "id": "fx-native-multimodal",
+ "name": "原生视听多模态融合",
+ "use": "讲旧AI抽静止帧+语音转文字丢失细节，而新模型直接将画面、声音、语调与动作原生融合理解时",
+ "triggers": [
+  "原生视听",
+  "静止截图",
+  "干巴巴的文字",
+  "语气环境音",
+  "动作连贯性",
+  "看懂视频",
+  "听懂声音"
+ ],
+ "created": "2026-12-13",
+ "version": "1.0.0",
+ "props": "revealAt/revealCue 切换到原生融合时刻；leftTitle 旧方式标题；rightTitle 新方式标题",
+ "example": {
+  "dur": 5.5,
+  "props": {
+   "revealAt": 2.4
+  },
+  "box": {
+   "landscape": "zone",
+   "portrait": "zone"
+  }
+ },
+ "code": "03-08",
+ "editable": {
+  "checked": "2026-12-13 21:09",
+  "ok": true,
+  "issues": []
+ },
+ "checked": "2026-12-13 21:09",
+ "layouts": [
+  "16:9",
+  "4:3",
+  "3:4",
+  "9:16"
+ ]
+}
