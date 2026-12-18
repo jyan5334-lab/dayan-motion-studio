@@ -1,0 +1,92 @@
+.fx-car {
+  position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden;
+  font-family: var(--f-sans, "Microsoft YaHei", sans-serif);
+}
+.fx-car .car-wrap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2.2cqh;
+  padding: 1.8cqh 1.4cqw;
+}
+.fx-car .car-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4cqh 1.8cqw; border-radius: 1.4cqmin;
+  background: rgba(15,23,42,.92); border: 1px solid rgba(56,189,248,.35);
+}
+.fx-car .car-htit { display: flex; align-items: center; gap: 1cqw; font: 900 min(2.1cqw, 3.6cqh)/1 var(--f-title); color: #F8FAFC; }
+.fx-car .car-dot { width: 1.3cqmin; height: 1.3cqmin; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8; }
+.fx-car .car-cnt {
+  padding: .7cqh 1.3cqw; border-radius: 99px; background: rgba(239,68,68,.2); border: 1px solid #F87171;
+  color: #FCA5A5; font: 800 min(1.7cqw, 2.9cqh)/1 var(--f-sans);
+}
+.fx-car .car-grid {
+  position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 2.2cqw; min-height: 0;
+}
+.fx-car .car-doc {
+  position: relative; background: #FFFFFF; border-radius: 1.6cqmin; overflow: hidden;
+  border: 2px solid rgba(148,163,184,.45); box-shadow: 0 2cqh 5cqh rgba(0,0,0,.45);
+  display: flex; flex-direction: column;
+}
+.fx-car .car-doc.dk { background: #0F172A; }
+.fx-car .car-dbar {
+  padding: 1.4cqh 1.4cqw; font: 800 min(1.55cqw, 2.7cqh)/1 var(--f-sans);
+  color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;
+}
+.fx-car .car-dbar.word { background: #1E40AF; }
+.fx-car .car-dbar.xlsx { background: #15803D; }
+.fx-car .car-dbar.erp { background: #B91C1C; }
+.fx-car .car-dbody {
+  flex: 1; padding: 2.2cqh 1.4cqw; display: flex; flex-direction: column; justify-content: space-between; gap: 2cqh; color: #1E293B;
+}
+.fx-car .car-dfoot {
+  padding: 1.2cqh 1.2cqw; border-radius: .9cqmin; background: #F1F5F9; border: 1px dashed #CBD5E1;
+  font: 700 min(1.2cqw, 2.0cqh)/1.3 var(--f-sans); color: #475569;
+}
+.fx-car .car-blk {
+  padding: 1.8cqh 1.2cqw; border-radius: 1.1cqmin; background: #F8FAFC;
+  border: 1.5px solid #CBD5E1; display: flex; flex-direction: column; gap: .9cqh;
+}
+.fx-car .car-blk.hit {
+  background: #FEF2F2; border-color: #EF4444; box-shadow: 0 0 0 3px rgba(239,68,68,.18);
+}
+.fx-car .car-blk.warn {
+  background: #FFFBEB; border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,.18);
+}
+.fx-car .car-blab { font: 700 min(1.3cqw, 2.2cqh)/1.1 var(--f-sans); color: #64748B; }
+.fx-car .car-bval { font: 900 min(2.0cqw, 3.4cqh)/1.25 var(--f-sans); color: #0F172A; }
+.fx-car .car-blk.hit .car-bval { color: #B91C1C; }
+.fx-car .car-blk.warn .car-bval { color: #B45309; }
+.fx-car .car-bsub { font: 600 min(1.25cqw, 2.1cqh)/1.3 var(--f-sans); color: #475569; }
+
+.fx-car .car-erp-img { position: relative; flex: 1; overflow: hidden; background: #0F172A; }
+.fx-car .car-erp-img img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 86% 24%; display: block;
+  transform-origin: 84% 28%;
+}
+.fx-car .car-lock {
+  position: absolute; left: 10%; top: 18%; width: 80%; height: 42%;
+  border: 3px solid #EF4444; border-radius: 1.2cqmin;
+  background: rgba(239,68,68,.12); box-shadow: 0 0 24px rgba(239,68,68,.55);
+}
+.fx-car .car-lock-tag {
+  position: absolute; left: 50%; bottom: -4.4cqh; transform: translateX(-50%);
+  white-space: nowrap; padding: .9cqh 1.4cqw; border-radius: 99px;
+  background: #DC2626; color: #FFFFFF; font: 900 min(1.55cqw, 2.6cqh)/1 var(--f-sans);
+  box-shadow: 0 1cqh 2.5cqh rgba(220,38,38,.5);
+}
+
+.fx-car .car-beam {
+  position: absolute; top: 0; bottom: 0; width: 4px; z-index: 6;
+  background: linear-gradient(180deg, transparent, #38BDF8 15%, #38BDF8 85%, transparent);
+  box-shadow: 0 0 22px 6px rgba(56,189,248,.65);
+}
+.fx-car .car-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 7;
+}
+.fx-car .car-wire { fill: none; stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(0 0 8px currentColor); }
+.fx-car .car-pill {
+  position: absolute; z-index: 8; transform: translate(-50%, -50%);
+  padding: 1.1cqh 1.6cqw; border-radius: 99px; white-space: nowrap;
+  font: 900 min(1.75cqw, 3.0cqh)/1 var(--f-sans); color: #FFFFFF;
+  box-shadow: 0 1.4cqh 3.2cqh rgba(0,0,0,.55);
+}
+.fx-car .car-pill.p1 { left: 32%; top: 34%; background: #B91C1C; border: 2px solid #FCA5A5; }
+.fx-car .car-pill.p2 { left: 32%; top: 76%; background: #B45309; border: 2px solid #FDE68A; }

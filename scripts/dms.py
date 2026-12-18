@@ -456,15 +456,17 @@ def face_track(video, out_path, step=0.25):
 
 # =================================================================== scaffold（分镜草稿 + 语义提示）
 SEM = [
-    ('number', r'(\d+(\.\d+)?\s*(%|万|亿|千|百|个|条|分钟|秒|小时|天|倍|块|元|美金|token|K|k)|百分之[一二三四五六七八九十\d]+|[一二三四五六七八九十百千万两]+(个|条|种|步|分钟|倍|万|亿))', '大数字 number / 仪表 gauge / 条形对比 bars（数字落在说出数字的那个字，提前 0.1–0.2s）'),
+    ('ui_scene', r'(文件夹|目录|Word|周报|PDF|合同|Excel|统计表|表格|飞书|钉钉|企业微信|微信群|聊天记录|后台|看板|千川|本地推|聚光|微信豆|ADQ|订单|报销单|截图|打码|马赛克|网页|官网|软件|界面|剪映|终端|代码|表单|控制台|工作台)', '【真实界面必做】2× 真实软件仿真界面 + window/media 或专属交互动效（fx-multi-drop-ingest / fx-ai-chat-app / fx-terminal / fx-browser-shot），严禁退回纯文字卡'),
+    ('mechanism', r'(原理|机制|底层|汇入|一股脑.{0,4}丢|交叉对账|对账|比对|查缺补漏|过滤|拦截|改写|编译|自动排版|转换|抓取|实时盯|监控|扫描|阻断|卡死|自动剪辑|算.{0,3}账)', '【强逻辑动画必做】用动态连接线/激光扫描/实时拦截改写等机制动效演活因果过程（fx-multi-drop-ingest / fx-cross-audit-radar / fx-slop-filter / fx-price-eq / fx-ai-disk-scan / 或现做 fx-*），严禁用静态 flow/checklist 敷衍'),
+    ('number', r'(\d+(\.\d+)?\s*(%|万|亿|千|百|个|条|分钟|秒|小时|天|倍|块|元|美金|token|K|k)|百分之[一二三四五六七八九十\d]+|[一二三四五六七八九十百千万两]+(个|条|种|步|分钟|倍|万|亿))', '大数字 number（仅放真实数字）/ 仪表 gauge / 条形对比 bars / 算账小票 fx-price-eq（提前 0.1–0.2s）'),
     ('emotion', r'(夯爆|太.{0,2}了|震惊|绝了|离谱|天哪|我的天|oh my god|OMG|哇|卧槽|牛|炸裂|疯了|吓|爽|兴奋|喜欢)', '印章 stamp / 巨字 title(slam) / 贴纸 sticker / 彩纸 confetti；人物可推近 punch-in'),
-    ('enum', r'(第一|第二|第三|首先|其次|然后|接着|最后|一是|二是|三是|另外)', '章节号 chapter / 清单 checklist / 流程 flow；常驻导航 nav 更新当前项'),
-    ('contrast', r'(不是.{0,10}而是|但是|可是|其实|反而|没想到|以前.{0,8}现在|对比|区别|vs|VS|甩.{0,6}几条街)', '对比卡 compare（胜者高亮）/ 划掉改写 strike / 条形收缩 bars'),
-    ('process', r'(步骤|流程|先.{0,8}再|一步|工作流|调用|生成|上传|发布|整理|导出|渲染)', '流程 flow / 进度 progress / 节点网络 nodes'),
-    ('product', r'([A-Za-z][A-Za-z0-9\.\- ]{1,20}|小红书|抖音|飞书|剪映|豆包|即梦|微信|视频号|B站)', 'Logo 卡 logo / 软件窗口 window（有录屏优先用真录屏）'),
-    ('quote', r'(他说|她说|它说|我说|网友|评论|有人问|私信)', '对话 chat / 引用 quote / 气泡 bubble'),
-    ('question', r'(吗|呢|为什么|怎么|如何|是不是|对不对|什么)$', '问题卡 bubble / 巨字提问 title；人物回到全屏或大圆窗'),
-    ('cta', r'(关注|点赞|收藏|评论区|转发|下期|再见|拜拜|敬请期待|三连)', '结尾 CTA：fx-follow-card / fx-next-episode / fx-end-brand；人物大圆窗居中'),
+    ('enum', r'(第一|第二|第三|首先|其次|然后|接着|最后|一是|二是|三是|另外)', '优先配真实仿真界面或专属机制动效 + 顶部常驻进度条 fx-chapter-rail（严禁只放纯文字清单）'),
+    ('contrast', r'(不是.{0,10}而是|但是|可是|其实|反而|没想到|以前.{0,8}现在|对比|区别|vs|VS|甩.{0,6}几条街)', '优先左右真实画面对照（window/media）或 fx-stage-compare-morph / fx-spec-table（口播说左/右须严格对齐方位）'),
+    ('process', r'(步骤|流程|先.{0,8}再|一步|工作流|调用|生成|上传|发布|整理|导出|渲染)', '优先真实操作界面/终端编译（fx-terminal）或带流光连线的机制动画（fx-multi-drop-ingest / nodes），减少静态纯文字 flow'),
+    ('product', r'([A-Za-z][A-Za-z0-9\.\- ]{1,20}|小红书|抖音|飞书|剪映|豆包|即梦|微信|视频号|B站)', '真实产品界面仿真/录屏 + 官方矢量图标 logo（有对话用 fx-ai-chat-app）'),
+    ('quote', r'(他说|她说|它说|我说|网友|评论|有人问|私信)', '真实对话窗 fx-ai-chat-app / 手机评论区 fx-phone-comment-send / 引用 quote'),
+    ('question', r'(吗|呢|为什么|怎么|如何|是不是|对不对|什么)$', '开场侧推大标题（两行留清晰行距）或 fx-hook-question；人物回到全屏或侧推'),
+    ('cta', r'(关注|点赞|收藏|评论区|转发|下期|再见|拜拜|敬请期待|三连)', '结尾真实手机交互：评论用 fx-phone-comment-send / 关注用 fx-phone-follow（苹果 Pro 原型机去平台化三套样式，严禁旧 fx-follow-card）'),
     ('time', r'(以前|现在|未来|昨天|今天|明天|每天|每晚|周|月|年|\d+点)', '时间线 timeline / 时钟卡；前后对比'),
 ]
 
@@ -481,19 +483,24 @@ def semantic_hints(text):
         if k not in seen: seen.add(k); out.append(h)
     return out
 
-PRIO = ['number', 'emotion', 'contrast', 'enum', 'quote', 'question', 'process', 'product', 'cta']
+PRIO = ['ui_scene', 'mechanism', 'number', 'emotion', 'contrast', 'enum', 'quote', 'question', 'process', 'product', 'cta']
 def draft_layers(scenes, words, landscape=True):
     """按语义提示给每段放草稿元素（draft:true），都用 cue 对齐到说出关键词的那个字。
-    这是起点不是成品：导演按 playbook 改文案、删多余、补承接。"""
+    这是起点不是成品：导演按 playbook 与硬边界第 18 条优先替换为真实仿真界面与逻辑机制动画。"""
     box = 'left' if landscape else 'upper'
     for i, S in enumerate(scenes):
         t0, t1 = S['t0'], S['t1']; dur = t1 - t0
         S['bg'] = [{'c': 'bg-wall', 'props': {'skin': 'gold'}}]
         if i: S['transition'] = {'type': 'push-left', 'dur': 0.6}
+        _h_kinds = {h['kind'] for h in S.get('hints', [])}
+        if _h_kinds & {'ui_scene', 'mechanism'}:
+            _words = ' / '.join(h['word'] for h in S.get('hints', []) if h['kind'] in ('ui_scene', 'mechanism'))[:40]
+            S['_todo'] = f"【硬边界第18条必做】本段涉及「{_words}」，必须配 2× 真实仿真界面或强逻辑连接线/扫描机制动效（严禁保留纯文字卡片敷衍）"
         quota = max(1, min(4, int(dur / 2.6))); used = []; lay = []
         for kind in PRIO:
             for h in S['hints']:
                 if h['kind'] != kind or len(lay) >= quota: continue
+                if kind in ('ui_scene', 'mechanism'): continue   # 由 _todo 明确强制导演选用真实界面或机制动效，不塞文字卡误导
                 w = h['word']
                 if kind == 'number' and (re.fullmatch(r'[一两]?(个|条|种|步|分钟|倍)', w) or re.search(r'[几上数好近]' + re.escape(w), S['say'])): continue   # "一个""几十条"不是要上屏的数字
                 if kind == 'enum' and w in ('然后', '接着', '另外', '最后'): continue     # 口头连接词，不是列举
@@ -1702,6 +1709,16 @@ def cmd_direct(ns):
     _UI_OP_STRICT_RE = re.compile(r'(点击|点开|按钮|菜单|设置|顶栏|右上角|左上角|左下角|右下角|双击|勾选|切换|安装|复制|粘贴|运行|启动)')
     _COMMENT_CTA_RE = re.compile(r'评论区.{0,8}(打|扣|留|输入|发|敲|回复)')
     _FOLLOW_CTA_RE = re.compile(r'(关注我|点个关注|点关注|加个关注|点加号关注|主页看更多)')
+    _REAL_UI_SCENE_RE = re.compile(r'(文件夹|目录|Word|周报|PDF|合同|Excel|统计表|表格|飞书|钉钉|企业微信|微信群|聊天记录|后台|看板|千川|本地推|聚光|微信豆|ADQ|订单|报销单|截图|打码|马赛克|网页|官网|软件|界面|剪映|终端|代码|表单|控制台|工作台)', re.I)
+    _TEXT_ONLY_COMPS = {'title', 'stamp', 'strike', 'type', 'chips', 'equation', 'tags', 'chapter', 'namecard', 'bubble', 'echo', 'quote', 'glow-quote', 'number', 'checklist', 'flow', 'compare', 'cards', 'fx-myth-fact', 'fx-before-after', 'fx-hook-question', 'fx-cheat-sheet', 'fx-comment-ask', 'fx-follow-card', 'fx-chapter-tag', 'fx-cta-buttons', 'fx-title-dock', 'fx-stage-compare-morph', 'fx-spec-table'}
+    def _is_plain_text_layer(L):
+        c = str(L.get('c', ''))
+        if c in _TEXT_ONLY_COMPS: return True
+        if c == 'fx-conveyor-pages':
+            pgs = (L.get('props') or {}).get('pages') or []
+            img_cnt = sum(1 for pg in pgs if isinstance(pg, dict) and pg.get('img'))
+            return img_cnt < max(2, (len(pgs) + 1) // 2)
+        return False
     def _has_screen_focus(pr):
         zs = pr.get('zoom') if isinstance(pr.get('zoom'), list) else []
         has_zoom = any((isinstance(k, dict) and float(k.get('s', 1) or 1) >= 1.25) for k in zs)
@@ -1789,6 +1806,13 @@ def cmd_direct(ns):
             _cnames = {L.get('c', '') for L in layers}
             if 'fx-follow-card' in _cnames or not (_cnames & {'fx-phone-follow', 'fx-phone-comment-send', 'fx-cta-buttons', 'window', 'media'}):
                 R['语义模拟不到位'].append(f"{sid} 口播提到「{_FOLLOW_CTA_RE.search(_seg_full_say).group(0)}」，画面使用了老旧扁平卡片或缺少真实手机关注模拟：请改用 fx-phone-follow（苹果 Pro 原型机 1:1 去平台化真实关注交互：profile 个人主页 / feed-plus 右侧红加号 / popup-card 半屏主页抽屉）")
+        _mid_p = presenter_at(T, (t0 + t1) / 2).get('state', 'hidden') if _has_real_presenter(T) else 'hidden'
+        if _REAL_UI_SCENE_RE.search(_seg_full_say) and _mid_p != 'full':
+            _vis_ls = [L for L in layers if not str(L.get('c', '')).startswith('bg-') and L.get('c', '') not in {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'callout', 'sticker', 'logo'}]
+            _has_real_ui = any(not _is_plain_text_layer(L) for L in _vis_ls)
+            if not _has_real_ui:
+                _hit_ui = _REAL_UI_SCENE_RE.search(_seg_full_say).group(0)
+                R['语义模拟不到位'].append(f"{sid} 口播提到具体软件/真实场景「{_hit_ui}」，但画面仅用纯文字卡片或无图翻页卡敷衍：请按硬边界第 18 条制作 2× 真实仿真界面并配交互/机制动效（window / media / fx-multi-drop-ingest / fx-cross-audit-radar / fx-ai-chat-app / fx-terminal 等），严禁纯文字卡替代")
         for L in layers:   # 演示区：自己在动的一拍（录屏/打字/进度/动效库动效等）从这一拍开始到下一拍
             if L.get('c') != 'demo-zone': continue
             bs = sorted([b for b in (L.get('props') or {}).get('beats') or [] if isinstance(b.get('at'), (int, float))], key=lambda b: b['at'])
@@ -1930,38 +1954,56 @@ def cmd_direct(ns):
     for sig, sids in _layout_sigs.items():
         if len(scenes) >= 5 and len(sids) >= 3:
             R['样式单一'].append(f"多段（{', '.join(sids)}）重复使用同一左右/上下分栏骨架 {sig}：至少拆换 1–2 段为全屏聚焦/上下对比/居中主视觉，避免千篇一律")
-    # 第 7 条硬检测【机制可视化不足】（v1.18.5）：讲到底层机制/运行原理/封顶/冷却/额度消耗等过程时，严禁全片只用 flow/checklist/compare/chips 纯文字卡拼凑
-    _MECH_SAY_RE = re.compile(r'(原理|机制|底层|冷却|迭代|自训|雪崩|重发|偷跑|扫描|上下文|上限|封顶|配额|额度池|合并|阻断|卡死)')
-    _PLAIN_CARDS = {'title', 'chips', 'checklist', 'flow', 'compare', 'stamp', 'number', 'fx-hook-question', 'fx-hero-opener', 'fx-cheat-sheet', 'fx-cta-buttons', 'fx-comment-ask', 'fx-before-after'}
-    _mech_scenes = [S for S in scenes if _MECH_SAY_RE.search(S.get('say') or '')]
-    _has_mech_viz = any(
-        (str(L.get('c', '')).startswith('fx-') and L.get('c') not in _PLAIN_CARDS and L.get('c') not in ('fx-browser-shot', 'fx-phone-comment-send', 'fx-phone-comments'))
-        or L.get('c') in ('nodes', 'timeline', 'gauge', 'bars', 'stacks')
-        for S in scenes for L in S.get('layers', [])
-    )
-    if T['duration'] >= 25 and len(_mech_scenes) >= 2 and not _has_mech_viz:
-        sample_sids = ', '.join(S.get('id') for S in _mech_scenes[:3])
-        R['机制可视化不足'].append(f"段落（{sample_sids}）涉及底层运行机制/过程演变，但全片未见机制可视化动效（全用文字卡/通用框拼凑）：按第 7 条用现有机制动效或 dms.py effect new 现做 1 个透视可视化动画（Canvas/SVG）把过程演出来")
-    # 第 11 条硬检测【文字卡堆叠过度】（v1.20.0）：泛用纯文字卡作主画面的段落全片占比硬封顶 ≤ 35%
-    _PLAIN_MAIN_COMPS = {
-        'title', 'stamp', 'chips', 'chapter', 'tags', 'strike', 'number', 'equation',
-        'quote', 'glow-quote', 'bubble', 'echo', 'namecard', 'checklist', 'flow', 'compare',
-        'fx-hook-question', 'fx-cheat-sheet', 'fx-comment-ask', 'fx-follow-card', 'fx-chapter-tag',
-    }
+    # 第 7 & 18 条硬检测【机制可视化不足】（v1.23.1 升级为逐段硬查，不再因全片有 1 个柱状图就放行）：
+    # 凡某段口播涉及动态逻辑/因果过程（汇入/对账/扫描/过滤/拦截/改写/编译/监控/算账等），本段本身必须有真实机制动画或真界面演示，严禁只放纯文字卡
+    _MECH_SAY_RE = re.compile(r'(原理|机制|底层|冷却|迭代|自训|雪崩|重发|偷跑|扫描|上下文|上限|封顶|配额|额度池|合并|阻断|卡死|汇入|一股脑.{0,4}丢|交叉对账|对账|比对|查缺补漏|过滤|拦截|改写|编译|自动排版|转换|抓取|实时盯|监控|自动剪辑|算.{0,3}账|拦死)')
+    _NON_MECH_VISUALS = {'bars', 'fx-rank-bars', 'fx-browser-shot', 'fx-phone-comment-send', 'fx-phone-comments', 'fx-phone-follow'}
+    for S in scenes:
+        if float(S['t1']) - float(S['t0']) < 2.2: continue
+        _m_hit = _MECH_SAY_RE.search(S.get('say') or '')
+        if not _m_hit: continue
+        _s_ls = [L for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and L.get('c', '') not in {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'callout', 'sticker', 'logo'}]
+        _has_scene_mech = any(
+            (not _is_plain_text_layer(L) and str(L.get('c', '')) not in _NON_MECH_VISUALS)
+            for L in _s_ls
+        )
+        if not _has_scene_mech:
+            R['机制可视化不足'].append(
+                f"{S.get('id')} 口播涉及动态逻辑/机制过程「{_m_hit.group(0)}」，但本段仅使用纯文字卡/静态框拼凑（已废弃“全片有1个图就放行”漏洞）："
+                f"按硬边界第 7/18 条，请本段改用强逻辑机制动效（fx-multi-drop-ingest / fx-cross-audit-radar / fx-slop-filter / fx-price-eq / fx-terminal / nodes 或 dms.py effect new 现做）把过程演出来"
+            )
+    # 第 11 & 18 条硬检测【文字卡堆叠过度】（v1.23.1：含无图 fx-conveyor-pages / fx-myth-fact / fx-before-after，全片占比收紧至 ≤ 25% 且严禁连续两段核心讲解全是纯文字卡）
     _DECOR_SKIP = {'burst', 'confetti', 'scrim', 'vignette', 'grain', 'callout', 'sticker', 'logo'}
-    if len(scenes) >= 6:
+    if len(scenes) >= 4:
         _plain_sids = []
+        _consec_plain = []
+        _run = []
         for S in scenes:
-            if float(S['t1']) - float(S['t0']) < 1.5: continue
-            _s_comps = [x for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and L.get('c', '') not in _DECOR_SKIP for x in _vis_comps(L)]
-            if not _s_comps: continue
-            if all(c in _PLAIN_MAIN_COMPS for c in _s_comps):
+            _sdur = float(S['t1']) - float(S['t0'])
+            if _sdur < 1.5: continue
+            _mid_pst = presenter_at(T, (float(S['t0']) + float(S['t1'])) / 2).get('state', 'hidden') if _has_real_presenter(T) else 'hidden'
+            if _mid_pst == 'full':
+                _run = []; continue
+            _s_ls = [L for L in S.get('layers', []) if not str(L.get('c', '')).startswith('bg-') and L.get('c', '') not in _DECOR_SKIP]
+            if not _s_ls:
+                _run = []; continue
+            if all(_is_plain_text_layer(L) for L in _s_ls):
                 _plain_sids.append(S.get('id'))
+                if _sdur >= 4.0:
+                    _run.append(S.get('id'))
+                    if len(_run) == 2: _consec_plain.append(list(_run))
+                    elif len(_run) > 2: _consec_plain[-1].append(S.get('id'))
+            else:
+                _run = []
         _plain_ratio = len(_plain_sids) / len(scenes)
-        if _plain_ratio > 0.35:
+        if _plain_ratio > 0.25:
             R['文字卡堆叠过度'].append(
-                f"全片 {len(_plain_sids)}/{len(scenes)} 段（{_plain_ratio * 100:.1f}% > 35% 硬红线，如 {', '.join(_plain_sids[:8])}）主画面全是泛用纯文字卡（checklist/chips/flow/compare/stamp/number/title 等）："
-                f"按硬边界第 11 条，必须将超标段落替换为联网真实视频节选/实拍图或高精 Canvas 2D / SVG 语义动画，严禁机械翻炒文字框"
+                f"全片 {len(_plain_sids)}/{len(scenes)} 段（{_plain_ratio * 100:.1f}% > 25% 硬红线，如 {', '.join(_plain_sids[:8])}）主画面全是泛用纯文字卡（含无图翻页卡/翻转文字卡）："
+                f"按硬边界第 11/18 条，必须将超标段落替换为 2× 真实仿真界面、实拍视频节选或强逻辑机制动画，严禁机械翻炒文字框"
+            )
+        for grp in _consec_plain:
+            R['文字卡堆叠过度'].append(
+                f"连续 {len(grp)} 段核心讲解（{' → '.join(grp)}）全部仅用纯文字卡片：严禁连续多段堆叠文字卡，至少将其中的核心卖点段替换为真实仿真界面或逻辑连接线动画"
             )
     # 第 9 条硬检测【开场背景质量不足】（v1.18.8）：无真人开场段必须选用 6 套高能开场预设或按语义定制的高质量动态背景（fx-bg-* / bg-burst / fx-horizon-title），严禁用平淡纯色或普通文字墙敷衍开场
     if not _has_real_presenter(T) and scenes and T['duration'] >= 15:
@@ -2314,7 +2356,7 @@ def cmd_build(ns):
             if (P / 'talk').exists(): shutil.rmtree(P / 'talk')
             (P / 'talk').mkdir()
             sc = 'scale=-2:min(ih\\,1440)' if info['h'] >= info['w'] else 'scale=min(iw\\,1920):-2'
-            log(f'抽取人物帧 {pfps:.2f}fps …'); run([FF, '-v', 'error', '-y', '-i', str(master), '-vf', f'fps={pfps:.4f},{sc}', '-q:v', '3', str(P / 'talk' / '%06d.jpg')])
+            log(f'抽取人物帧 {pfps:.2f}fps …'); run([FF, '-v', 'error', '-y', '-i', str(master), '-vf', f'fps={pfps:.4f},{sc}', '-q:v', '1', '-qmin', '1', str(P / 'talk' / '%06d.jpg')])
             (P / 'talk' / '.stamp').write_text(stamp)
         if info['audio']: run([FF, '-v', 'error', '-y', '-i', str(master), '-vn', '-ac', '2', '-ar', '48000', str(P / 'voice.wav')])
         nfr = len(list((P / 'talk').glob('*.jpg')))
@@ -2622,6 +2664,7 @@ def cmd_render(ns):
     if reuse: log('画面未改动，复用 picture.mp4（只重新烧字幕和混音）')
     else:
         args = [str(pic), '--crf', str(ns.crf or 16), '--preset', ns.preset or 'medium']
+        if getattr(ns, 'lossless_png', False): args += ['--lossless-png']
         if ns.workers: args += ['--workers', str(ns.workers)]
         if not burn: args += ['--audio', 'mix.wav']
         _node_render(P, args)
@@ -2779,7 +2822,7 @@ def main():
     a = sp.add_parser('stills'); a.add_argument('project'); a.add_argument('times')
     a = sp.add_parser('audio'); a.add_argument('project'); a.add_argument('--music-volume', dest='music_volume', type=float)
     a = sp.add_parser('sweep', help='逐帧试跑查页面报错（渲染前跑）'); a.add_argument('project'); a.add_argument('--step', type=float, default=1 / 30); a.add_argument('--from', dest='start', type=float); a.add_argument('--to', dest='end', type=float); a.set_defaults(fn=cmd_sweep)
-    a = sp.add_parser('render'); a.add_argument('project'); a.add_argument('out'); a.add_argument('--workers', type=int); a.add_argument('--preset', default='medium'); a.add_argument('--crf', type=int, default=16); a.add_argument('--reuse', action='store_true', help='画面没改时复用已渲染的 picture.mp4，只重做字幕和声音'); a.add_argument('--no-cover', dest='no_cover', action='store_true', help='不顺带出封面')
+    a = sp.add_parser('render'); a.add_argument('project'); a.add_argument('out'); a.add_argument('--workers', type=int); a.add_argument('--preset', default='medium'); a.add_argument('--crf', type=int, default=16); a.add_argument('--lossless-png', dest='lossless_png', action='store_true', help='无损 PNG 帧管道直压 H.264（消除细小文档文字与肤色压缩噪点）'); a.add_argument('--reuse', action='store_true', help='画面没改时复用已渲染的 picture.mp4，只重做字幕和声音'); a.add_argument('--no-cover', dest='no_cover', action='store_true', help='不顺带出封面')
     a = sp.add_parser('grab', help='联网取材：check 检查连接情况、allow/deny（首次问一次）、shot 网页截图、image 网页配图、clip 视频截几秒（待用户确认）、ok/no 确认、list')
     a.add_argument('action', choices=['allow', 'deny', 'status', 'check', 'shot', 'image', 'clip', 'ok', 'no', 'list']); a.add_argument('target', nargs='?', help='网址或文件')
     a.add_argument('--to', default='素材', help='存到哪个文件夹（默认 ./素材，来源记在里面的 素材来源.json）'); a.add_argument('--name')

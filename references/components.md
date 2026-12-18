@@ -119,6 +119,7 @@
 | `fx-scale-balance` 天平称重 | 讲权衡、性价比、哪边更重（"花的钱 vs 得到的""时间 vs 质量"）：天平摆动，两边托盘依次放上砝码卡，横梁倾向更重的一边并晃动停稳 | left / right：{t 名称, w 权重（数值，决定倾斜）, sub 说明}；verdict 结论（挂在下沉的一边） |
 | `fx-spec-table` 参数对比表 | 多维度比较两三个选项（价格、速度、画质、能不能商用）：表头落下，逐行展开，每行胜出的格子亮起，最后一列总结胜者盖章 | cols:[选项名…]；rows:[{t 维度, v:[各选项的值…], win 胜出列序号}]；winner 最终胜者列序号；winText 盖章文字 |
 | `fx-vs-split` VS 对撞 | 两方硬碰硬（工具 A vs 工具 B、国内 vs 海外、老办法 vs 新办法）：左右两块色板从两侧冲进来撞在中线，闪光后 VS 字砸出，两边各列 2–3 个要点 | left / right：{name 名称, img 真实 logo（可选）, color, points:[要点]}；vs 中间字 |
+| `fx-slop-filter` AI 黑话实时拦截改写机 | 讲反 AI 味硬校验、拦死赋能/抓手/闭环并改写成真实人话：红色扫描闸门扫过 AI 草稿逐个画红叉拦截，经发光流光箭头实时吐出硬核业务人话 | buzzwords；rewrites:[{t, hl}]；scanAt；scanDur；outAt |
 
 ### 04 流程 · 关系
 | 动效 | 什么时候用 | 字段 |
@@ -128,6 +129,8 @@
 | `fx-funnel` 转化漏斗 | 讲层层筛选、转化率（"1000 人看到 → 100 人点进 → 10 人下单"）：漏斗一层层从上往下展开，每层数字滚动，右侧标出层间转化率，底部出口亮起 | levels:[{t 名称, v 数值}]；unit；showRate 是否标转化率（默认是）；color |
 | `fx-mind-tree` 结构树 | 讲一件事分几块、每块又包含什么（"这套课教 3 件事，每件 2–3 个要点"）：根节点在左，分支曲线向右生长，二级节点逐个展开，最后高亮一个重点分支 | root 根；branches:[{t 分支, leaves:[叶子…]}]；focus 高亮第几个分支（可选）；color |
 | `fx-step-pager` 步骤进度条 | 讲"从 A 到 B 要几步、现在走到第几步"（"从构思到成片 7 步"）：一排编号方块，亮到当前步，起点终点挂说明，进度线跟着推进；可按口播逐步推进 | n 总步数；at:[每一步点亮的时刻…]（或 every 间隔）；start / end 两端说明；current 停在第几步（默认全部）；color |
+| `fx-multi-drop-ingest` 多源真实界面连线汇入 AI | 讲多格式资料（Word周报文件夹、Excel统计表、飞书、打码后台截图）不用整理直接丢给 AI：4 套真实软件界面逐拍滑入+光标框选，随后缩聚沿 4 条带粒子发光连接线汇入 AI 上传框 | items:[{img, tag, short, color, at, sel}]；convergeAt；aiTitle；aiSub；doneText |
+| `fx-cross-audit-radar` 跨文档交叉对账激光连线 | 讲交叉对账、两表数字打架、立项无下文、截图金额打码：三份真实文件并排激光横扫，红色发光逻辑连接线逐拍击穿矛盾并放大锁定马赛克打码金额 | img；title；scanAt；scanDur；conflictAt；dropAt；redactAt |
 
 ### 05 引用 · 社媒
 | 动效 | 什么时候用 | 字段 |

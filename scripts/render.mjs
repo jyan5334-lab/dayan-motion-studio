@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 大琰DAYAN Motion Studio — 逐帧渲染器
    用法：
-     node render.mjs <工程目录> <输出.mp4> [--fps 60] [--from 0] [--to 末尾] [--audio mix.wav] [--workers 2] [--crf 16] [--preset medium]
+     node render.mjs <工程目录> <输出.mp4> [--fps 60] [--from 0] [--to 末尾] [--audio mix.wav] [--workers 2] [--crf 16] [--preset medium] [--lossless-png]
      node render.mjs <工程目录> --stills 0.5,3,8 [--outdir stills]       抽静帧（PNG）
      node render.mjs <工程目录> --sweep 0.0333 [--from 0] [--to 末尾]      逐帧试跑查页面报错（不截图）
      node render.mjs <工程目录> --cues sfx_cues.json                       导出音效事件
@@ -102,14 +102,15 @@ async function main() {
     const ext = A.alpha ? (out.toLowerCase().endsWith('.webm') ? '.webm' : '.mov') : '.mp4';
     const part = path.join(tmp, `part${w}${ext}`); parts[w] = part;
     const page = await openPage(browser);
-    const enc = !A.alpha ? ['-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', crf, '-preset', preset, '-pix_fmt', 'yuv420p']
+    const usePng = Boolean(A['lossless-png']);
+    const enc = !A.alpha ? ['-c:v', usePng ? 'png' : 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', crf, '-preset', preset, '-pix_fmt', 'yuv420p']
       : ext === '.webm' ? ['-c:v', 'png', '-i', '-', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '28', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0']
       : String(A.codec || '').toLowerCase() === 'png' ? ['-c:v', 'png', '-i', '-', '-c:v', 'copy']
       : ['-c:v', 'png', '-i', '-', '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', '-qscale:v', '11'];
     const ff = spawn(FF, ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), ...enc, '-r', String(FPS), part], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = a; f < b; f++) {
       await frameAt(page, f / FPS);
-      const buf = A.alpha ? await page.screenshot({ type: 'png', omitBackground: true }) : await page.screenshot({ type: 'jpeg', quality: 94 });
+      const buf = A.alpha ? await page.screenshot({ type: 'png', omitBackground: true }) : usePng ? await page.screenshot({ type: 'png' }) : await page.screenshot({ type: 'jpeg', quality: 94 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       done++;
       if (done % (FPS * 2) === 0) { const el = (Date.now() - t0) / 1000; process.stdout.write(`\r渲染 ${done}/${N} 帧  ${(done / el).toFixed(1)} fps  剩余≈${((N - done) / (done / el)).toFixed(0)}s   `); }

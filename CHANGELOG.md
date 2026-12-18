@@ -1,5 +1,18 @@
 # 更新记录
 
+- **1.23.0**（2026-12-18 固化硬边界第 18–20 条「真实办公软件仿真 + 强逻辑机制动画 + 无损防噪点渲染链路」+ 3 套机制动效入库，动效库扩至 **121 个**）：
+  - **3 套强逻辑机制动效入库（`effects/` + `effects/index.json` + `references/catalog.md`）**：
+    - `fx-multi-drop-ingest`（4 套 2× 真实办公软件界面逐拍透视登场 + 光标拖选 + 4 路带粒子发光 SVG 贝塞尔连线汇入 AI 上传框）；
+    - `fx-cross-audit-radar`（三份真实文件并排青色激光横扫 + 红色发光逻辑连接线击穿口径冲突/断尾立项 + 放大锁定像素马赛克打码金额）；
+    - `fx-slop-filter`（AI 黑话实时扫描拦截改写机：红线闸门逐个拦死空洞黑话，经流光箭头实时吐出硬核业务人话）。
+  - **新增硬边界第 18–20 条并锁进代码门禁（`SKILL.md` / `AGENTS.md` / `references/orchestration.md` / `scripts/dms.py` / `scripts/render.mjs`）**：
+    - **第 18 条（真实软件仿真 + 逻辑连接动画 + 入口/出口全链堵漏）**：
+      - `dms.py scaffold` 新增最高优先级 `ui_scene` 与 `mechanism` 语义识别，自动在分镜草稿写 `_todo` 强制提示真实界面/机制动效，并移除 `cta` 中已禁用的 `fx-follow-card` 残留；
+      - `dms.py direct`【机制可视化不足】由“全片有 1 个柱状图就放行”升级为**逐段硬查**；【语义模拟不到位】扩展为全行业通用真界面触发器（Word/Excel/PDF/合同/文件夹/飞书/微信群/千川/聚光/后台看板/订单/打码/代码/终端等）；【文字卡堆叠过度】将无图 `fx-conveyor-pages`、`fx-myth-fact`、`fx-before-after` 纳入纯文字卡统计，占比硬红线收紧至 `≤ 25%` 并拦截连续 2 段及以上纯文字卡；
+    - **第 19 条（方位强对齐 + 行距与防裁切）**：口播明确说“左边/右边”时主画面须摆在对应半屏；双行色块主标题必须留出清晰行距不粘连；放大高光标签不切窗口左右沿、弹起叠卡不撞顶部进度条、卡片简介无尾行孤字；
+    - **第 20 条（防噪点无损画质链路）**：`dms.py build` 人物抽帧默认升级为 `-q:v 1 -qmin 1`；`render.mjs` 与 `dms.py render` 原生新增 `--lossless-png` 无损 PNG 帧管道直压 H.264，彻底消除细小文档文字与肤色压缩噪点。
+  - **全量同步**：同步更新 `SKILL.md`、`AGENTS.md`、`references/orchestration.md`、`references/components.md`、`references/catalog.md`、`README.md`、`CHANGELOG.md` 与 `package.json` 至 `v1.23.0`。
+
 - **1.22.0**（2026-12-14 AI 封面黄金标准全面升级 + 活态连续翻页舞台引擎 `preset: "living-stage"` + 7 套 1:1 复刻高定动效模板入库，动效库扩至 **118 个**）：
   - **AI 自动生成封面黄金标准升级（`references/cover.md` + `scripts/dms_cover.py` + 3 张官方黄金样板入库）**：
     - 支持每期动态重选不同授权人物底图，适配任意客户与出镜者；

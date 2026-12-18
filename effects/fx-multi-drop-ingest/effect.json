@@ -1,0 +1,11 @@
+{
+  "id": "fx-multi-drop-ingest",
+  "name": "多源真实界面连线汇入 AI",
+  "use": "讲到多种格式资料（Word周报文件夹、Excel统计表、飞书文档、打码后台截图等）不用整理直接一股脑丢给 AI 时：4 套真实软件仿真画面按口播逐拍 3D 登场并带光标框选，随后同步缩聚沿 4 条带流光粒子的 SVG 连接线汇入右侧 AI 技能上传框",
+  "props": "items:[{img, tag, badge, color, cursor:[x,y], at}]（默认 4 项）；convergeAt（汇入动画开始秒数，默认 6.5）；aiTitle（AI框标题）；aiSub；doneText",
+  "cat": "04 流程 · 关系",
+  "created": "2026-12-18",
+  "version": "1.0.0",
+  "layouts": ["16:9", "4:3", "9:16"],
+  "code": "04-06"
+}
